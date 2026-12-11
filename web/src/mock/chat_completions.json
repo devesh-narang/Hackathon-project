@@ -1,0 +1,21 @@
+{
+  "id": "chatcmpl-demo-0001",
+  "object": "chat.completion",
+  "created": 1796997000,
+  "model": "dpdp-shield-demo",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Noted. I will verify the Aadhaar 2341 2341 2346 and send the refund to rahul.s@okaxis."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 38,
+    "completion_tokens": 24,
+    "total_tokens": 62
+  }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "kyc-hinglish",
+    "title": "Hinglish KYC ticket",
+    "text": "Sir mera aadhaar 2341 2341 2346 se KYC fail ho gaya. PAN ABCPE1234F hai, refund rahul.s@okaxis pe bhej do. - Rahul Sharma",
+    "tags": [
+      "hinglish",
+      "kyc",
+      "support-ticket"
+    ]
+  },
+  {
+    "id": "sms-log",
+    "title": "Bank SMS log line",
+    "text": "2026-12-11 10:42:07 INFO sms-gateway sent to=+91 98765 43210 body=\"OTP 482915 for A/c 50100234567891. Do not share.\"",
+    "tags": [
+      "log",
+      "sms",
+      "otp"
+    ]
+  },
+  {
+    "id": "devanagari-complaint",
+    "title": "Devanagari complaint",
+    "text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर 2341 2341 2346 है और मेरे खाते से बिना बताए पैसे कट गए। कृपया 98765 43210 पर कॉल करें।",
+    "tags": [
+      "devanagari",
+      "complaint"
+    ]
+  },
+  {
+    "id": "order-vs-aadhaar",
+    "title": "Order ID that looks like an Aadhaar",
+    "text": "Hi, my order no 483917250263 has not arrived yet. For KYC my Aadhaar is 2341 2341 2346. Please do not confuse the two numbers.",
+    "tags": [
+      "decoy",
+      "order-id",
+      "english"
+    ]
+  },
+  {
+    "id": "loan-note",
+    "title": "Loan collection note",
+    "text": "Collection note 11/12: spoke to Sunita Verma, promised EMI of Rs 4,200 by 15 Dec via UPI sunita.v@okicici. Alt contact 98765-43210, mail sunita.v@example.com. Visit address: Flat 12B, Rose Apartments, Andheri East, Mumbai 400069.",
+    "tags": [
+      "loan",
+      "collections",
+      "address"
+    ]
+  }
+]
