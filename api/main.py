@@ -1,8 +1,9 @@
 """DPDP-Shield API.
 
-/api/redact and /api/restore run the real rules engine (shield.engine). The other
-endpoints are still stubs that serve the hard-coded example responses in
-shared/examples/, so the frontend can build against the final paths and shapes.
+/api/redact and /api/restore run the real engine (shield.engine), and /v1/* is the
+OpenAI-compatible gateway (api/gateway.py). The other endpoints are still stubs that
+serve the hard-coded example responses in shared/examples/, so the frontend can build
+against the final paths and shapes.
 Request bodies are validated per shared/contract.md; errors are {error:{code, message}}.
 
 Privacy: this module never logs request bodies, and error messages never echo the input.
@@ -21,6 +22,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from shield import engine
 
+from .gateway import router as gateway_router
+
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "shared" / "examples"
 # Origins allowed to call the API from a browser. Add the Vercel URL when it exists.
 ALLOWED_ORIGINS = ["http://localhost:5173"]
@@ -38,8 +41,6 @@ EXAMPLES = {
         "samples",
         "compare",
         "metrics",
-        "chat_completions",
-        "models",
     )
 }
 SAMPLE_IDS = {s["id"] for s in EXAMPLES["samples"]}
@@ -78,12 +79,6 @@ class CompareRequest(BaseModel):
         if self.text is None and self.sample_id is None:
             raise ValueError("send either text or sample_id")
         return self
-
-
-class ChatRequest(BaseModel):
-    model: str | None = None
-    messages: list[dict]
-    stream: bool | None = None  # the gateway forces non-streaming either way
 
 
 # ---- errors: always {error:{code, message}} ----
@@ -150,12 +145,5 @@ def metrics():
     return EXAMPLES["metrics"]
 
 
-@app.post("/v1/chat/completions")
-def chat_completions(_: ChatRequest):
-    # The real gateway sends the count of masked items in this header.
-    return JSONResponse(content=EXAMPLES["chat_completions"], headers={"x-dpdp-shield": "2"})
-
-
-@app.get("/v1/models")
-def models():
-    return EXAMPLES["models"]
+# POST /v1/chat/completions and GET /v1/models: the OpenAI-compatible gateway.
+app.include_router(gateway_router)
