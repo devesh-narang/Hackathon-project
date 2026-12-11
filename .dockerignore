@@ -1,0 +1,34 @@
+# Keep the image small and free of secrets, test data and anything the API does not run.
+.git
+.gitignore
+.env
+.env.*
+.venv
+.venv*/
+venv/
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.claude
+.oxcode-memory
+*.egg-info
+build/
+dist/
+
+ml/
+web/
+desktop/
+docs/
+tests/
+deploy/
+models/
+node_modules/
+
+# data/: only what the API serves. Never the frozen held-out set.
+data/*
+!data/samples.json
+!data/results.json
+!data/compare_precomputed.json
+data/test_heldout.jsonl

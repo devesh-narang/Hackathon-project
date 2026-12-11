@@ -10,6 +10,7 @@ Privacy: this module never logs request bodies, and error messages never echo th
 """
 
 import json
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -25,8 +26,21 @@ from shield import engine
 from .gateway import router as gateway_router
 
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "shared" / "examples"
-# Origins allowed to call the API from a browser. Add the Vercel URL when it exists.
-ALLOWED_ORIGINS = ["http://localhost:5173"]
+DEFAULT_ORIGINS = ["http://localhost:5173"]
+
+
+def parse_origins(value: str | None) -> list[str]:
+    """Browser origins allowed by CORS, from ``ALLOWED_ORIGINS`` (comma-separated).
+
+    Empty or unset gives the local Vite dev server only. Credentials are never allowed
+    (see the middleware below), so even a ``*`` here cannot expose cookies.
+    """
+    origins = [o.strip().rstrip("/") for o in (value or "").split(",") if o.strip()]
+    return origins or list(DEFAULT_ORIGINS)
+
+
+# Set ALLOWED_ORIGINS on Render to the Vercel URL (plus localhost for development).
+ALLOWED_ORIGINS = parse_origins(os.environ.get("ALLOWED_ORIGINS"))
 
 
 def _load(name: str):
@@ -49,6 +63,7 @@ app = FastAPI(title="DPDP-Shield", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,  # no cookies or auth headers cross-origin, ever
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
     # Lets the browser read the gateway's masked-item count.

@@ -1,0 +1,28 @@
+# Render Blueprint: the API + rules engine as a free Docker web service.
+# Values are set in the Render dashboard (sync: false), never in this file.
+services:
+  - type: web
+    name: dpdp-shield-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Comma-separated browser origins, e.g. https://dpdp-shield.vercel.app,http://localhost:5173
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Fine-tuned model endpoint on Modal (POST /extract). Empty = rules only, fallback_used=true.
+      - key: MODEL_URL
+        sync: false
+      # Gateway upstream (any OpenAI-compatible API). Empty = demo mode.
+      - key: UPSTREAM_BASE_URL
+        sync: false
+      - key: UPSTREAM_API_KEY
+        sync: false
+      - key: GATEWAY_DEMO_MODE
+        sync: false
+      # HMAC key for the log_file preset's [TYPE:abcd] tags. Set a long random value.
+      - key: SHIELD_HMAC_KEY
+        sync: false
