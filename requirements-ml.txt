@@ -1,0 +1,4 @@
+-r requirements.txt
+# Only for ml/extract_names.py (downloads ai4bharat/naamapadam). Not needed on Render.
+datasets==5.2.0
+huggingface_hub==2.7.0

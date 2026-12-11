@@ -26,3 +26,9 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Long lines in the city/building tables are data, not code.
+"ml/fakes.py" = ["E501"]
+# Template strings are one line each so they stay readable as data.
+"ml/heldout_templates.py" = ["E501"]
