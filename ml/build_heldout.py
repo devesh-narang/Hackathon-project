@@ -1,7 +1,10 @@
 """Build and check the FROZEN test set, data/test_heldout.jsonl (300 rows).
 
-    python ml/build_heldout.py            # write the file (refuses to overwrite it)
-    python ml/build_heldout.py --check    # validate the existing file, change nothing
+    python -m ml.build_heldout            # write the file (refuses to overwrite it)
+    python -m ml.build_heldout --check    # validate the existing file, change nothing
+
+Run it with ``-m`` from the repo root: it imports sibling modules as ``ml.*``, so running
+``python ml/build_heldout.py`` directly fails with "No module named 'ml'".
 
 Rules from AGENTS.md: never train on this file, never upload it to Adaption, never "fix" it.
 Once it is committed, treat it as read-only. To change the 30 handwritten tickets BEFORE it is

@@ -12,7 +12,7 @@ Rules for this file
 
 Editing the 30 "handwritten" tickets
 ------------------------------------
-Edit the strings below, then rebuild (see ml/build_heldout.py). Do not hand-edit the .jsonl:
+Edit the strings below, then rebuild with `python -m ml.build_heldout --force`. Do not hand-edit the .jsonl:
 its character offsets would go stale. Slots are documented in ml/fakes.py (SLOTS).
 {SLOT#n} repeats one value; {AADHAAR_PLAIN}, {PHONE_PLAIN} and {CARD_PLAIN} give digits only.
 """

@@ -91,7 +91,7 @@ def test_handwritten_rows_are_marked_and_complete(rows):
 
 def test_file_is_reproducible_from_the_templates_and_seed(rows):
     # If this fails after you edited ml/heldout_templates.py, rebuild with
-    # `python ml/build_heldout.py --force`. If you did not, the frozen file was changed.
+    # `python -m ml.build_heldout --force`. If you did not, the frozen file was changed.
     assert bh.build_rows() == rows
 
 
