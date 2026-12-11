@@ -1,0 +1,170 @@
+{
+  "_note": "Illustrative stub data in the right shape. Not real outputs of these systems. Real values come from ml/eval.py.",
+  "sample_id": "kyc-hinglish",
+  "results": {
+    "regex": {
+      "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - Rahul Sharma",
+      "spans": [
+        {
+          "start": 17,
+          "end": 31,
+          "label": "AADHAAR",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 57,
+          "end": 67,
+          "label": "PAN",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 80,
+          "end": 94,
+          "label": "UPI",
+          "source": "rule",
+          "confidence": 0.98,
+          "action": "masked"
+        }
+      ],
+      "latency_ms": 2
+    },
+    "presidio": {
+      "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - Rahul Sharma",
+      "spans": [
+        {
+          "start": 17,
+          "end": 31,
+          "label": "AADHAAR",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 57,
+          "end": 67,
+          "label": "PAN",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        }
+      ],
+      "latency_ms": 120
+    },
+    "indic_pii": {
+      "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - Rahul Sharma",
+      "spans": [
+        {
+          "start": 17,
+          "end": 31,
+          "label": "AADHAAR",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 57,
+          "end": 67,
+          "label": "PAN",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        }
+      ],
+      "latency_ms": 40
+    },
+    "privacy_filter": {
+      "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN ABCPE1234F hai, refund rahul.s@okaxis pe bhej do. - [NAME_1]",
+      "spans": [
+        {
+          "start": 17,
+          "end": 31,
+          "label": "AADHAAR",
+          "source": "model",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 109,
+          "end": 121,
+          "label": "NAME",
+          "source": "model",
+          "confidence": 0.93,
+          "action": "masked"
+        }
+      ],
+      "latency_ms": 310
+    },
+    "base_qwen": {
+      "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - [NAME_1]",
+      "spans": [
+        {
+          "start": 17,
+          "end": 31,
+          "label": "AADHAAR",
+          "source": "model",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 57,
+          "end": 67,
+          "label": "PAN",
+          "source": "model",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 109,
+          "end": 121,
+          "label": "NAME",
+          "source": "model",
+          "confidence": 0.93,
+          "action": "masked"
+        }
+      ],
+      "latency_ms": 2400
+    },
+    "finetuned": {
+      "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - [NAME_1]",
+      "spans": [
+        {
+          "start": 17,
+          "end": 31,
+          "label": "AADHAAR",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 57,
+          "end": 67,
+          "label": "PAN",
+          "source": "rule",
+          "confidence": 0.99,
+          "action": "masked"
+        },
+        {
+          "start": 80,
+          "end": 94,
+          "label": "UPI",
+          "source": "rule",
+          "confidence": 0.98,
+          "action": "masked"
+        },
+        {
+          "start": 109,
+          "end": 121,
+          "label": "NAME",
+          "source": "model",
+          "confidence": 0.93,
+          "action": "masked"
+        }
+      ],
+      "latency_ms": 950
+    }
+  }
+}

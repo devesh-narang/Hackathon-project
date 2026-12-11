@@ -1,0 +1,5 @@
+-r requirements.txt
+# Tests and lint. httpx is needed by FastAPI's TestClient.
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.7

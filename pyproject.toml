@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpdp-shield"
+version = "0.1.0"
+description = "Finds Indian personal data in text and replaces it with reversible placeholders."
+readme = "README.md"
+requires-python = ">=3.11"
+license-files = ["LICENSE"]
+# The shield engine has no runtime dependencies; the API's are in requirements.txt.
+dependencies = []
+
+[tool.setuptools.packages.find]
+# Only the engine is installable. api/ and ml/ run from the repo root.
+include = ["shield*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
