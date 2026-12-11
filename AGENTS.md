@@ -12,7 +12,7 @@
 **DPDP-Shield** finds Indian personal data in text and replaces it with placeholders, *before* that text is logged, shared or sent to an AI tool. It can put the real values back later.
 
 - **Detects:** Aadhaar, PAN, UPI ID, phone, email, bank account, card number, OTP, names and addresses, in English, Hinglish and Devanagari.
-- **Engine:** fixed-format IDs are caught by regex plus checksum validators (Verhoeff for Aadhaar, Luhn for cards). Names, addresses and unclear numbers are handled by a small fine-tuned model (Qwen3.5-0.8B + a LoRA adapter trained with Adaption AutoScientist).
+- **Engine:** fixed-format IDs are caught by regex plus checksum validators (Verhoeff for Aadhaar, Luhn for cards). Names, addresses and unclear numbers are handled by a small fine-tuned model (Qwen3.5-2B + a LoRA adapter trained with Adaption AutoScientist; 0.8B is not offered there).
 - **Ways to use it:**
   1. A live **web playground** (the hackathon live link).
   2. A **desktop tray app** with a hotkey (`Ctrl+Shift+M`) and a clipboard guard.

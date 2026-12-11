@@ -44,8 +44,13 @@ Scenarios, spread evenly: KYC-failure support tickets; refund disputes; bank SMS
 notifications and their logs; call-centre agent notes; loan-collection notes; app and JSON log
 lines; prompts someone would paste into ChatGPT asking for help with a customer message.
 
-Language mix: English, Hinglish (Hindi written in Roman script mixed with English), Hindi in
-Devanagari, and mixed Devanagari plus Roman script in the same message.
+Write the message itself, exactly as the customer, agent, bank or app would write it. Do not
+write instructions such as "Write a reply..." or "Draft a JSON log...": the only exception is the
+ChatGPT scenario, where the prompt is what the person pastes into ChatGPT.
+
+Language mix, roughly equal quarters: English; Hinglish (Hindi written in Roman script mixed with
+English); Hindi in Devanagari script; mixed Devanagari plus Roman script in the same message.
+When the message is Hindi, write it in Devanagari letters, not a description of it.
 
 Use only slot tokens {_SLOT_LIST}. Never write real-looking numbers or names. Vary script, tone and
 length (from one short SMS line to a few sentences, or one JSON log line). Include decoys like
@@ -53,16 +58,37 @@ length (from one short SMS line to a few sentences, or one JSON log line). Inclu
 written: uppercase, in curly braces, never translated.
 """
 
+# The pilot ran with an earlier version of DATASET_PROMPT. After it, two paragraphs were added
+# (write the message itself; equal language quarters), because 24% of pilot rows were
+# instructions and only 9% contained Devanagari.
+# A third job adds what the first two lack most: Devanagari/mixed script, names and addresses
+# (the model's main job, since rules cannot catch them) and log lines.
+HINDI_FOCUS = """
+This batch has a focus. At least half of the messages are in Devanagari or mixed Devanagari plus
+Roman script. Most messages mention a person by {NAME} and many include {ADDRESS} or {DOB}. About
+a quarter are app, server or JSON log lines. Keep including decoys {ORDER_ID}, {UTR} and {UAN}.
+"""
+
 JOBS = {
-    # name: (rows, idempotency key, display name)
-    "pilot": (200, "dpdp-templates-pilot-v1", "dpdp-shield templates pilot"),
-    "main": (900, "dpdp-templates-main-v1", "dpdp-shield templates main"),
-}
+    # name: (rows, idempotency key, display name, dataset prompt)
+    "pilot": (200, "dpdp-templates-pilot-v1", "dpdp-shield templates pilot", DATASET_PROMPT),
+    "main": (900, "dpdp-templates-main-v1", "dpdp-shield templates main", DATASET_PROMPT),
+    "hindi": (
+        600, "dpdp-templates-hindi-v1", "dpdp-shield templates hindi",
+        DATASET_PROMPT + HINDI_FOCUS,
+    ),
+}  # fmt: skip
 STATE_FILE = RAW_DIR / "invent_jobs.json"  # dataset ids of started jobs
 TEMPLATES_OUT = ROOT / "ml" / "templates.jsonl"
 
 _BRACED = re.compile(r"\{([^{}\n]{1,40})\}")
 _LONG_DIGITS = re.compile(r"\d[\d\s-]{5,}\d")  # 7+ digit-ish runs look like a real ID
+# Dates and times are not IDs: "2023-10-27T10:15:30Z", "27/10/2023", "10:15:30". Removed before
+# the ID check so JSON log lines with timestamps are kept.
+_DATES_TIMES = re.compile(
+    r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?"
+    r"|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}:\d{2}(?::\d{2})?"
+)
 _EMAILISH = re.compile(r"[\w.+-]+@[\w-]+")  # an inline email or UPI handle, not a slot
 
 
@@ -78,7 +104,7 @@ def check_template(text: str) -> tuple[bool, str]:
     bad = sorted({n for n in slot_like if n not in ALLOWED_SLOTS})
     if bad:
         return False, f"invalid slot {bad[0]}"
-    unfilled = _BRACED.sub(" ", text)
+    unfilled = _DATES_TIMES.sub(" ", _BRACED.sub(" ", text))
     if _LONG_DIGITS.search(unfilled):
         return False, "real-looking number"
     if _EMAILISH.search(unfilled):
@@ -99,12 +125,12 @@ def _save_state(state: dict) -> None:
 
 
 def _invent(job: str, *, estimate: bool):
-    rows, key, name = JOBS[job]
+    rows, key, name, prompt = JOBS[job]
     return client().datasets.invent(
         name=name,
         training_type="instruction_dataset",
         rows=rows,
-        dataset_prompt=DATASET_PROMPT,
+        dataset_prompt=prompt,
         estimate=estimate,
         idempotency_key=key,
     )
@@ -179,15 +205,21 @@ def cmd_fetch(job: str, show: int) -> None:
     print(f"  unique clean templates: {len(kept)}")
     for i, t in enumerate(kept[:show], 1):
         print(f"--- {i}\n{t}")
-    if job == "main":
-        pilot = RAW_DIR / "invent_pilot.jsonl"
-        if pilot.exists():  # the pilot's clean templates count too
-            already = set(kept)
-            kept += [t for t in extract(pilot)[0] if t not in already]
-        with TEMPLATES_OUT.open("w", encoding="utf-8", newline="\n") as f:
-            for t in kept:
-                f.write(json.dumps({"template": t}, ensure_ascii=False) + "\n")
-        print(f"wrote {len(kept)} templates to {TEMPLATES_OUT}")
+    write_all_templates()
+
+
+def write_all_templates() -> list[str]:
+    """Merge the clean templates of every downloaded job into ml/templates.jsonl."""
+    merged: dict[str, None] = {}  # ordered set: job order, then row order
+    for job in JOBS:
+        path = RAW_DIR / f"invent_{job}.jsonl"
+        if path.exists():
+            merged.update(dict.fromkeys(extract(path)[0]))
+    with TEMPLATES_OUT.open("w", encoding="utf-8", newline="\n") as f:
+        for t in merged:
+            f.write(json.dumps({"template": t}, ensure_ascii=False) + "\n")
+    print(f"wrote {len(merged)} templates from all downloaded jobs to {TEMPLATES_OUT}")
+    return list(merged)
 
 
 def main() -> None:

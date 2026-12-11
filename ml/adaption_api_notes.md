@@ -63,7 +63,7 @@ get_evaluation(dataset_id: str) -> DatasetGetEvaluationResponse
 ## `client.autoscientist.create(...)` (resources/autoscientist.py)
 ```python
 create(*, dataset_id: str,                         # required; must have finished processing
-       model: str = omit,                          # e.g. "Qwen/Qwen3.5-0.8B" (list: autoscientist.list_models())
+       model: str = omit,                          # e.g. "Qwen/Qwen3.5-2B" (list: autoscientist.list_models())
        training_method: "instruction" | "alignment" = omit,
        data_format: "chat" | "instruction" = omit,  # raw datasets only; DEFAULT IS "chat"
        column_mapping: {"prompt","completion","reasoning_trace","chosen","rejected"} = omit,
@@ -101,3 +101,15 @@ client.autoscientist.wait_for_completion(...)
 | `datasets.upload_file(processing_mode="raw")` | not documented as charging | none |
 | `datasets.get_evaluation`, `get`, `download` | no (reads) | — |
 | `autoscientist.create` | yes (training) | **none** |
+
+## Learned by running it (11 Dec 2026)
+
+- **Model list** (`autoscientist.list_models()`, free): `Qwen/Qwen3.5-0.8B` is **not offered**.
+  The smallest Qwen3.5 is `Qwen/Qwen3.5-2B` (LoRA or full, sft/dpo). We use 2B.
+- **Raw upload renames columns.** After `upload_file(processing_mode="raw", column_mapping={"prompt": "prompt", "completion": "completion"})`
+  the stored columns are `original_prompt` and `original_completion`. `autoscientist.create`
+  therefore needs `column_mapping={"prompt": "original_prompt", "completion": "original_completion"}`;
+  the plain names fail with HTTP 400 "Selected columns ... are not in this dataset" (no charge).
+  A download of the probe dataset matched our 1,568 local rows exactly: raw mode did not rewrite labels.
+- **Raw upload cost 0 credits** (balance 1,080.00 before and after, 1,568 rows).
+- **Invent timing:** the 200-row pilot took about 1 hour from start to `succeeded`.

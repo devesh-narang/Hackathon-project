@@ -22,6 +22,8 @@ HELDOUT = adaption_train.HELDOUT
         "मेरा नाम {NAME} है, ओटीपी {OTP} किसी को मत बताना",
         '{"level":"warn","user":"{EMAIL}","utr":"{UTR}"}',
         "Rs 25,000 debited from {ACCOUNT} on 11/12",  # an amount and a date are fine
+        '{"timestamp":"2023-10-27T10:15:30Z","user":"{NAME}","utr":"{UTR}"}',  # ISO timestamp
+        "Txn on 27/10/2023 at 10:15:30 failed for {PHONE}",
     ],
 )
 def test_clean_templates_pass(text):
