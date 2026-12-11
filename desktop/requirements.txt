@@ -1,0 +1,9 @@
+# Desktop tray app only (not installed on the server). Pinned; tested on Windows 11, Python 3.11.
+# The app also imports the local `shield` package: run `pip install -e .` from the repo root.
+pystray==0.19.5
+Pillow==13.0.0
+keyboard==0.13.5
+pyperclip==1.11.0
+# Toasts: win11toast on Windows; plyer is the fallback when win11toast cannot load.
+win11toast==0.36.3
+plyer==2.1.0

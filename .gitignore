@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 web/.env.local
+.claude/settings.local.json
 
 # Python
 .venv/
@@ -35,3 +36,7 @@ Thumbs.db
 
 # Raw Adaption downloads (never committed)
 ml/raw/
+
+# Desktop app (PyInstaller spec and the local error log; dist/ and build/ are above)
+*.spec
+desktop/app.log*

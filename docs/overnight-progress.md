@@ -7,7 +7,7 @@ Each phase's hash is written here after its commit, so this file is committed wi
 Tests: `.venv/Scripts/python -m pytest tests --ignore=tests/test_adaption_offline.py`
 Baseline before Phase 1: 330 passed.
 
-- [ ] Phase 1: desktop headless core (desktop/core.py, tests/test_desktop_core.py)
+- [x] Phase 1: desktop headless core (desktop/core.py, tests/test_desktop_core.py) — 06322e8, pushed. 30 new tests, 360 total pass.
 - [ ] Phase 2: desktop tray app (desktop/app.py, desktop/requirements.txt, .gitignore)
 - [ ] Phase 3: desktop docs and build (desktop/README.md, desktop/build.ps1)
 - [ ] Phase 4: model client in the engine (shield/model.py, shield/engine.py, tests/test_model_client.py)

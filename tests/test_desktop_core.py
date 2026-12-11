@@ -255,3 +255,162 @@ def test_default_config_values():
         "model_url": "",
         "website_url": "",
     }
+
+
+# --- desktop.app logic, with a fake clipboard and keyboard (no GUI, no hooks) ---
+
+
+class FakeDesk:
+    """A clipboard plus a focused text field holding a selection."""
+
+    def __init__(self, clipboard="", selection=""):
+        self.clip = clipboard
+        self.selection = selection
+        self.pasted = []
+        self.sent = []
+
+    # clipboard
+    def paste(self):
+        return self.clip
+
+    def copy(self, text):
+        self.clip = text
+
+    # keys
+    def send(self, combo):
+        self.sent.append(combo)
+        if combo == "ctrl+c" and self.selection:
+            self.clip = self.selection
+        elif combo == "ctrl+v":
+            self.pasted.append(self.clip)
+
+    def modifiers_down(self):
+        return False
+
+
+@pytest.fixture
+def desk():
+    return FakeDesk(clipboard="my old clipboard")
+
+
+@pytest.fixture
+def toasts():
+    return []
+
+
+@pytest.fixture
+def app(desk, toasts, clock):
+    from desktop.app import ShieldApp
+
+    return ShieldApp(
+        dict(DEFAULT_CONFIG),
+        shield_core=Core(clock=clock),
+        clipboard=desk,
+        keys=desk,
+        notify=toasts.append,
+        sleep=lambda _s: None,
+        clock=clock,
+    )
+
+
+def test_importing_app_has_no_side_effects():
+    import threading
+
+    before = threading.active_count()
+    import desktop.app  # noqa: F401
+
+    assert threading.active_count() == before
+
+
+def test_mask_hotkey_pastes_masked_text_and_restores_clipboard(app, desk, toasts):
+    desk.selection = f"aadhaar {AADHAAR}"
+    assert app.transform_selection("mask") == "done"
+    assert desk.pasted == ["aadhaar [AADHAAR_1]"]
+    assert desk.clip == "my old clipboard"
+    assert toasts == ["Masked: Aadhaar"]
+
+
+def test_restore_hotkey_puts_values_back(app, desk, toasts):
+    desk.selection = "PAN ABCPE1234F"
+    app.transform_selection("mask")
+    desk.selection = "Reply about [PAN_1]"
+    assert app.transform_selection("restore") == "done"
+    assert desk.pasted[-1] == "Reply about ABCPE1234F"
+    assert toasts[-1] == "Restored 1 value(s)"
+
+
+def test_hotkey_with_nothing_selected(app, desk, toasts):
+    assert app.transform_selection("mask") == "no_selection"
+    assert toasts == ["Select some text first"]
+    assert desk.pasted == []
+    assert desk.clip == "my old clipboard"
+
+
+def test_mask_with_no_pii_does_not_paste(app, desk, toasts):
+    desk.selection = "hello world"
+    assert app.transform_selection("mask") == "nothing_found"
+    assert desk.pasted == []
+    assert desk.clip == "my old clipboard"
+
+
+def test_mask_uses_current_preset(app, desk):
+    app.set_preset("support_screen")
+    desk.selection = f"aadhaar {AADHAAR}"
+    app.transform_selection("mask")
+    assert desk.pasted == ["aadhaar XXXX XXXX 2346"]
+
+
+def test_guard_toasts_once_for_new_pii(app, desk, toasts):
+    app.prime_guard()
+    desk.clip = "PAN ABCPE1234F aadhaar " + AADHAAR
+    assert app.guard_tick() == ["Aadhaar", "PAN"]
+    assert toasts == ["Found: Aadhaar, PAN. Select it and press Ctrl+Alt+M to mask"]
+    assert app.guard_tick() is None  # same text again: no second toast
+    assert len(toasts) == 1
+    assert desk.clip.startswith("PAN ABCPE1234F")  # the guard never changes the clipboard
+
+
+def test_guard_ignores_startup_clipboard(desk, toasts, clock):
+    from desktop.app import ShieldApp
+
+    desk.clip = "PAN ABCPE1234F"
+    a = ShieldApp(dict(DEFAULT_CONFIG), clipboard=desk, keys=desk, notify=toasts.append)
+    a.prime_guard()
+    assert a.guard_tick() is None
+    assert toasts == []
+
+
+def test_guard_ignores_text_the_app_wrote(app, desk, toasts):
+    app.prime_guard()
+    desk.clip = "my old clipboard PAN ABCPE1234F"  # a clipboard the app will put back
+    app.guard_tick()
+    toasts.clear()
+    desk.selection = f"aadhaar {AADHAAR}"
+    app.transform_selection("mask")
+    toasts.clear()
+    assert app.guard_tick() is None  # the restored original is not "new"
+    assert toasts == []
+
+
+def test_guard_off_and_pause(app, desk, toasts, clock):
+    app.prime_guard()
+    app.toggle_guard()
+    desk.clip = "PAN ABCPE1234F"
+    assert app.guard_tick() is None
+    app.toggle_guard()
+    app.pause()
+    desk.clip = "PAN AAAPZ1234C"
+    assert app.guard_tick() is None
+    clock.now += 11 * 60
+    desk.clip = "PAN ABCPE1234F again"
+    assert app.guard_tick() == ["PAN"]
+
+
+def test_selftest_runs(capsys):
+    pytest.importorskip("pystray")  # desktop deps are optional for backend-only setups
+    from desktop.app import selftest
+
+    assert selftest() == 0
+    out = capsys.readouterr().out
+    assert out.startswith("OK")
+    assert "2341" not in out and "ABCPE" not in out
