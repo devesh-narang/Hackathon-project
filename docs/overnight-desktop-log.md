@@ -2,7 +2,9 @@
 
 An unattended Claude Code run worked through 8 phases in order. Each phase got one path-limited
 commit (`git add <paths>` then `git commit -- <paths>`), and each commit was pushed to `origin main`.
-Every push succeeded. Nothing in `ml/` (other than the two new files), `web/`, `AGENTS.md`,
+Phases 1–7 pushed fine. **The final "docs: overnight log" commits did not push**: `git push` failed
+with "Could not resolve host: github.com" (the network dropped). They are committed locally.
+Run `git push origin main` in the morning. Nothing in `ml/` (other than the two new files), `web/`, `AGENTS.md`,
 `.env`, `.env.example`, `data/test_heldout.jsonl` or `tests/test_adaption_offline.py` was
 touched. The other session's uncommitted `ml/` changes are still uncommitted and still in the
 working tree.
@@ -137,7 +139,7 @@ short:
   `is_placeholder: true`.
 - **Downloads:** the first `openai/privacy-filter` download took about 9 minutes. After that,
   load plus inference on 300 rows took about 75 s.
-- **Errors:** no test failures and no rejected pushes all night.
+- **Errors:** no test failures. The last push failed because the network dropped (see the top).
 
 ## Build and run notes
 

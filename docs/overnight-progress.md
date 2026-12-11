@@ -14,7 +14,7 @@ Baseline before Phase 1: 330 passed.
 - [x] Phase 5: OpenAI-compatible gateway (api/gateway.py, api/main.py, tests/test_gateway.py) — b08f169, pushed. 18 new tests (430 total).
 - [x] Phase 6: deploy files (Dockerfile, .dockerignore, render.yaml, deploy/) — ce1b609, pushed. 7 new tests (437 total). Docker not installed: image not built (see notes).
 - [x] Phase 7: baselines and eval harness (ml/eval.py, ml/baselines.py, requirements-eval.txt, data/results.json) — 16d8f02, pushed. 18 new tests (455 total). Full eval ran in 1m33s.
-- [x] Phase 8: wrap-up (docs/overnight-desktop-log.md) — committed with this file as "docs: overnight log".
+- [x] Phase 8: wrap-up (docs/overnight-desktop-log.md) — committed locally as 5b346dd plus a follow-up note. **Push failed** (DNS: could not resolve github.com), twice; not retried with pull/force. Run `git push origin main`.
 
 ## Decisions and notes
 
