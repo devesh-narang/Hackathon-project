@@ -301,13 +301,8 @@ class Faker:
 
     @staticmethod
     def _luhn_check_digit(body: str) -> str:
-        total = 0
-        for i, ch in enumerate(reversed(body)):
-            n = int(ch)
-            if i % 2 == 0:  # these digits get doubled once the check digit is appended
-                n = n * 2 - 9 if n * 2 > 9 else n * 2
-            total += n
-        return str((10 - total % 10) % 10)
+        """The one digit that makes ``body`` + digit pass Luhn (reuses the shield validator)."""
+        return next(d for d in string.digits if validators.luhn_valid(body + d))
 
     def card_digits(self) -> str:
         """A Luhn-valid number: Visa, Mastercard or RuPay (16 digits), or Amex (15)."""

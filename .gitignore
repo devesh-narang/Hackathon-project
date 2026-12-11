@@ -32,3 +32,6 @@ models/
 Thumbs.db
 .idea/
 .vscode/
+
+# Raw Adaption downloads (never committed)
+ml/raw/

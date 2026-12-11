@@ -33,6 +33,7 @@ from ml.build_data import (
     Entity,
     InvalidRow,
     Rendered,
+    check_exact_match_safety,
     render_template,
     row_from_rendered,
     validate_row,
@@ -110,8 +111,6 @@ def check_row(row: dict) -> None:
     if any(e.type not in LABELS for e in entities):
         raise InvalidRow(f"{row['id']}: unknown entity type")
     # Same checks the training rows get: texts present, checksums valid, no ambiguous text.
-    from ml.build_data import check_exact_match_safety  # local: avoids a circular look
-
     check_exact_match_safety(Rendered(text, entities, decoys))
     validate_row(row_from_rendered(Rendered(text, entities, decoys)))
 

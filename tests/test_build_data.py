@@ -18,6 +18,7 @@ from ml.build_data import (
     check_exact_match_safety,
     fill_template,
     render_template,
+    row_from_rendered,
     validate_row,
 )
 from ml.fakes import Faker, Value
@@ -78,12 +79,8 @@ def test_indexed_slot_repeats_one_value_and_is_listed_once():
     rendered = render_template("{AADHAAR#1} ... {AADHAAR#1} ... {AADHAAR#2}", Faker(4))
     a, b, c = rendered.entities
     assert a.text == b.text and a.text != c.text
-    items = completion_items(row_from(rendered))
+    items = completion_items(row_from_rendered(rendered))
     assert len(items) == 2
-
-
-def row_from(rendered):
-    return bd.row_from_rendered(rendered)
 
 
 def test_unindexed_slots_get_fresh_values():
@@ -122,7 +119,7 @@ def test_decoys_are_never_listed_in_the_completion(template):
     faker = Faker(21)
     for _ in range(150):
         rendered = render_template(template, faker)
-        listed = {i["text"] for i in completion_items(row_from(rendered))}
+        listed = {i["text"] for i in completion_items(row_from_rendered(rendered))}
         assert rendered.decoys, "template should contain a decoy"
         for d in rendered.decoys:
             assert d.text not in listed
@@ -135,7 +132,7 @@ def test_aadhaar_lookalike_decoys_exist_and_still_are_not_listed():
     lookalikes = 0
     for _ in range(200):
         r = render_template("order {ORDER_ID}", faker)
-        assert completion_items(row_from(r)) == []
+        assert completion_items(row_from_rendered(r)) == []
         lookalikes += bd.validators.is_aadhaar(r.decoys[0].text)
     assert lookalikes > 50  # checksum-valid on purpose
 
