@@ -1,0 +1,749 @@
+{
+  "generated_by": "ml/eval.py",
+  "samples_file": "shared/examples/samples.json",
+  "note": "null = system not run (no model yet); /api/compare runs regex and finetuned live",
+  "samples": {
+    "kyc-hinglish": {
+      "results": {
+        "regex": {
+          "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - Rahul Sharma",
+          "spans": [
+            {
+              "start": 17,
+              "end": 31,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 57,
+              "end": 67,
+              "label": "PAN",
+              "source": "rule",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 80,
+              "end": 94,
+              "label": "UPI",
+              "source": "rule",
+              "confidence": 0.98,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 0.78
+        },
+        "presidio": {
+          "masked_text": "Sir [NAME_1] [AADHAAR_1] se KYC fail [NAME_2]. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - [NAME_3]",
+          "spans": [
+            {
+              "start": 4,
+              "end": 16,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 17,
+              "end": 31,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 44,
+              "end": 51,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 57,
+              "end": 67,
+              "label": "PAN",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 109,
+              "end": 121,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 16.91
+        },
+        "indic_pii": {
+          "masked_text": "Sir [NAME_1] [AADHAAR_1] se KYC fail [NAME_2]. [ORG_1], refund [UPI_1] pe bhej do. - [NAME_3]",
+          "spans": [
+            {
+              "start": 4,
+              "end": 16,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.75,
+              "action": "masked"
+            },
+            {
+              "start": 17,
+              "end": 31,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 44,
+              "end": 51,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.75,
+              "action": "masked"
+            },
+            {
+              "start": 53,
+              "end": 71,
+              "label": "ORG",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 80,
+              "end": 94,
+              "label": "UPI",
+              "source": "rule",
+              "confidence": 0.9,
+              "action": "masked"
+            },
+            {
+              "start": 109,
+              "end": 121,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.75,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 8.95
+        },
+        "privacy_filter": {
+          "masked_text": "Sir mera aadhaar [PHONE_1] se KYC fail ho gaya. PAN [ACCOUNT_1] hai, refund [EMAIL_1] pe bhej do. - [NAME_1]",
+          "spans": [
+            {
+              "start": 17,
+              "end": 31,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.9972,
+              "action": "masked"
+            },
+            {
+              "start": 57,
+              "end": 67,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 0.9867,
+              "action": "masked"
+            },
+            {
+              "start": 80,
+              "end": 94,
+              "label": "EMAIL",
+              "source": "model",
+              "confidence": 0.787,
+              "action": "masked"
+            },
+            {
+              "start": 109,
+              "end": 121,
+              "label": "NAME",
+              "source": "model",
+              "confidence": 1.0,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 230.34
+        },
+        "base_qwen": null,
+        "finetuned": null
+      }
+    },
+    "sms-log": {
+      "results": {
+        "regex": {
+          "masked_text": "2026-12-11 10:42:07 INFO sms-gateway sent to=[PHONE_1] body=\"OTP [OTP_1] for A/c [ACCOUNT_1]. Do not share.\"",
+          "spans": [
+            {
+              "start": 45,
+              "end": 60,
+              "label": "PHONE",
+              "source": "rule",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 71,
+              "end": 77,
+              "label": "OTP",
+              "source": "rule",
+              "confidence": 0.95,
+              "action": "masked"
+            },
+            {
+              "start": 86,
+              "end": 100,
+              "label": "ACCOUNT",
+              "source": "rule",
+              "confidence": 0.95,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 0.36
+        },
+        "presidio": {
+          "masked_text": "[DOB_1] 10:42:07 INFO sms-gateway sent to=[PHONE_1] for A/c 50100234567891. Do not share.\"",
+          "spans": [
+            {
+              "start": 0,
+              "end": 10,
+              "label": "DOB",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 45,
+              "end": 77,
+              "label": "PHONE",
+              "source": "rule",
+              "confidence": 0.4,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 17.02
+        },
+        "indic_pii": {
+          "masked_text": "2026-12-11 10:42:07 [ORG_1] sent to=+91 98765 43210 body=\"OTP 482915 for A/c [ACCOUNT_1]. Do not share.\"",
+          "spans": [
+            {
+              "start": 20,
+              "end": 36,
+              "label": "ORG",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 86,
+              "end": 100,
+              "label": "ACCOUNT",
+              "source": "rule",
+              "confidence": 0.8,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 9.15
+        },
+        "privacy_filter": {
+          "masked_text": "[DOB_1] INFO sms-gateway sent to=[PHONE_1] body=\"[ACCOUNT_1] for A/c [ACCOUNT_2][PHONE_2]. Do not share.\"",
+          "spans": [
+            {
+              "start": 0,
+              "end": 19,
+              "label": "DOB",
+              "source": "model",
+              "confidence": 0.5458,
+              "action": "masked"
+            },
+            {
+              "start": 45,
+              "end": 60,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.9999,
+              "action": "masked"
+            },
+            {
+              "start": 67,
+              "end": 77,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 0.9213,
+              "action": "masked"
+            },
+            {
+              "start": 86,
+              "end": 89,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 0.771,
+              "action": "masked"
+            },
+            {
+              "start": 89,
+              "end": 100,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.8925,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 291.77
+        },
+        "base_qwen": null,
+        "finetuned": null
+      }
+    },
+    "devanagari-complaint": {
+      "results": {
+        "regex": {
+          "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [PHONE_1] पर कॉल करें।",
+          "spans": [
+            {
+              "start": 39,
+              "end": 53,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 101,
+              "end": 112,
+              "label": "PHONE",
+              "source": "rule",
+              "confidence": 0.9,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 0.2
+        },
+        "presidio": {
+          "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [DOB_1] पर कॉल करें।",
+          "spans": [
+            {
+              "start": 39,
+              "end": 53,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 101,
+              "end": 112,
+              "label": "DOB",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 25.37
+        },
+        "indic_pii": {
+          "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया 98765 43210 पर कॉल करें।",
+          "spans": [
+            {
+              "start": 39,
+              "end": 53,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 8.29
+        },
+        "privacy_filter": {
+          "masked_text": "मेरा नाम [NAME_1] है। मेरा आधार नंबर [ACCOUNT_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [ACCOUNT_2][PHONE_1] पर कॉल करें।",
+          "spans": [
+            {
+              "start": 9,
+              "end": 19,
+              "label": "NAME",
+              "source": "model",
+              "confidence": 0.4549,
+              "action": "masked"
+            },
+            {
+              "start": 39,
+              "end": 53,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 0.9967,
+              "action": "masked"
+            },
+            {
+              "start": 101,
+              "end": 110,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 0.7037,
+              "action": "masked"
+            },
+            {
+              "start": 110,
+              "end": 112,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.6032,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 239.7
+        },
+        "base_qwen": null,
+        "finetuned": null
+      }
+    },
+    "order-vs-aadhaar": {
+      "results": {
+        "regex": {
+          "masked_text": "Hi, my order no 483917250263 has not arrived yet. For KYC my Aadhaar is [AADHAAR_1]. Please do not confuse the two numbers.",
+          "spans": [
+            {
+              "start": 16,
+              "end": 28,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 0.2,
+              "action": "kept"
+            },
+            {
+              "start": 72,
+              "end": 86,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 0.99,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 0.2
+        },
+        "presidio": {
+          "masked_text": "Hi, my order no [AADHAAR_1] has not arrived yet. For KYC my Aadhaar is [AADHAAR_2]. Please do not confuse the two numbers.",
+          "spans": [
+            {
+              "start": 16,
+              "end": 28,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 72,
+              "end": 86,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 12.48
+        },
+        "indic_pii": {
+          "masked_text": "Hi, my order no [AADHAAR_1] has not arrived yet. For [ORG_1] my [ORG_2] is [AADHAAR_2]. Please do not confuse the two numbers.",
+          "spans": [
+            {
+              "start": 16,
+              "end": 28,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 54,
+              "end": 57,
+              "label": "ORG",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 61,
+              "end": 68,
+              "label": "ORG",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 72,
+              "end": 86,
+              "label": "AADHAAR",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 9.01
+        },
+        "privacy_filter": {
+          "masked_text": "Hi, my order no [ACCOUNT_1] has not arrived yet. For KYC my Aadhaar is [PHONE_1]. Please do not confuse the two numbers.",
+          "spans": [
+            {
+              "start": 16,
+              "end": 28,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 72,
+              "end": 86,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.9954,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 292.45
+        },
+        "base_qwen": null,
+        "finetuned": null
+      }
+    },
+    "loan-note": {
+      "results": {
+        "regex": {
+          "masked_text": "Collection note 11/12: spoke to Sunita Verma, promised EMI of Rs 4,200 by 15 Dec via UPI [UPI_1]. Alt contact [PHONE_1], mail [EMAIL_1]. Visit address: Flat 12B, Rose Apartments, Andheri East, Mumbai 400069.",
+          "spans": [
+            {
+              "start": 89,
+              "end": 105,
+              "label": "UPI",
+              "source": "rule",
+              "confidence": 0.98,
+              "action": "masked"
+            },
+            {
+              "start": 119,
+              "end": 130,
+              "label": "PHONE",
+              "source": "rule",
+              "confidence": 0.9,
+              "action": "masked"
+            },
+            {
+              "start": 137,
+              "end": 157,
+              "label": "EMAIL",
+              "source": "rule",
+              "confidence": 0.99,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 0.2
+        },
+        "presidio": {
+          "masked_text": "[PAN_1] note [DOB_1]: spoke to [NAME_1], promised EMI of Rs 4,200 by 15 Dec via UPI sunita.v@okicici. Alt contact [DOB_2], mail [EMAIL_1]. Visit address: Flat 12B, [ADDRESS_1], [ADDRESS_2], [ADDRESS_3] 400069.",
+          "spans": [
+            {
+              "start": 0,
+              "end": 10,
+              "label": "PAN",
+              "source": "rule",
+              "confidence": 0.01,
+              "action": "masked"
+            },
+            {
+              "start": 16,
+              "end": 21,
+              "label": "DOB",
+              "source": "rule",
+              "confidence": 0.1,
+              "action": "masked"
+            },
+            {
+              "start": 32,
+              "end": 44,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 119,
+              "end": 130,
+              "label": "DOB",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 137,
+              "end": 157,
+              "label": "EMAIL",
+              "source": "rule",
+              "confidence": 1.0,
+              "action": "masked"
+            },
+            {
+              "start": 184,
+              "end": 199,
+              "label": "ADDRESS",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 201,
+              "end": 213,
+              "label": "ADDRESS",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 215,
+              "end": 221,
+              "label": "ADDRESS",
+              "source": "rule",
+              "confidence": 0.85,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 22.32
+        },
+        "indic_pii": {
+          "masked_text": "Collection note 11/12: spoke to [NAME_1], promised [ORG_1] of Rs 4,200 by 15 Dec via [ORG_2] [UPI_1]. Alt contact 98765-43210, mail [EMAIL_1]. Visit address: Flat 12B, [ADDRESS_1], [ADDRESS_2], [ADDRESS_3] 400069.",
+          "spans": [
+            {
+              "start": 32,
+              "end": 44,
+              "label": "NAME",
+              "source": "rule",
+              "confidence": 0.75,
+              "action": "masked"
+            },
+            {
+              "start": 55,
+              "end": 58,
+              "label": "ORG",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 85,
+              "end": 88,
+              "label": "ORG",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 89,
+              "end": 105,
+              "label": "UPI",
+              "source": "rule",
+              "confidence": 0.9,
+              "action": "masked"
+            },
+            {
+              "start": 137,
+              "end": 157,
+              "label": "EMAIL",
+              "source": "rule",
+              "confidence": 0.9,
+              "action": "masked"
+            },
+            {
+              "start": 184,
+              "end": 199,
+              "label": "ADDRESS",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 201,
+              "end": 213,
+              "label": "ADDRESS",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            },
+            {
+              "start": 215,
+              "end": 221,
+              "label": "ADDRESS",
+              "source": "rule",
+              "confidence": 0.65,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 15.05
+        },
+        "privacy_filter": {
+          "masked_text": "Collection note [DOB_1]: spoke to [NAME_1], promised EMI of Rs 4,200 by 15 Dec via UPI [EMAIL_1]. Alt contact [PHONE_1], mail [EMAIL_2]. Visit address: [ADDRESS_1].",
+          "spans": [
+            {
+              "start": 16,
+              "end": 21,
+              "label": "DOB",
+              "source": "model",
+              "confidence": 0.9738,
+              "action": "masked"
+            },
+            {
+              "start": 32,
+              "end": 44,
+              "label": "NAME",
+              "source": "model",
+              "confidence": 0.9999,
+              "action": "masked"
+            },
+            {
+              "start": 89,
+              "end": 105,
+              "label": "EMAIL",
+              "source": "model",
+              "confidence": 0.7244,
+              "action": "masked"
+            },
+            {
+              "start": 119,
+              "end": 130,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.9642,
+              "action": "masked"
+            },
+            {
+              "start": 137,
+              "end": 157,
+              "label": "EMAIL",
+              "source": "model",
+              "confidence": 0.8985,
+              "action": "masked"
+            },
+            {
+              "start": 174,
+              "end": 228,
+              "label": "ADDRESS",
+              "source": "model",
+              "confidence": 0.9937,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 405.01
+        },
+        "base_qwen": null,
+        "finetuned": null
+      }
+    }
+  }
+}

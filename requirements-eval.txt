@@ -1,0 +1,19 @@
+# Baselines for ml/eval.py only (not for Render, not for the desktop app). Pinned; installed
+# and run on Python 3.11 (Windows, CPU). Use a separate virtual environment: torch and
+# transformers are large and can move versions that requirements-ml.txt pins.
+#
+#   py -3.11 -m venv .venv-eval
+#   .venv-eval\Scripts\pip install -r requirements-eval.txt
+#   .venv-eval\Scripts\python -m spacy download en_core_web_lg
+#   .venv-eval\Scripts\python ml/eval.py --test data/test_heldout.jsonl --out data/results.json
+#
+# ml/eval.py imports the local shield package from the repo root; it needs no install.
+--extra-index-url https://download.pytorch.org/whl/cpu
+presidio-analyzer==2.2.366
+presidio-anonymizer==2.2.366
+spacy==3.8.21
+indic-pii==0.1.1
+torch==2.15.0+cpu
+transformers==5.27.1
+# en_core_web_lg 3.8.0 (Presidio's default spaCy model): `python -m spacy download en_core_web_lg`
+# openai/privacy-filter downloads from Hugging Face on first use (about 9 minutes here).
