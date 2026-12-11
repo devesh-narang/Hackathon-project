@@ -1,0 +1,158 @@
+{
+  "is_placeholder": true,
+  "_note": "Placeholder shape: every number is null until ml/eval.py writes real results to data/results.json.",
+  "test_set": "data/test_heldout.jsonl",
+  "rows": null,
+  "systems": {
+    "regex": {
+      "overall": {
+        "leak_rate": null,
+        "over_redaction": null,
+        "fidelity": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        },
+        "NAME": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        }
+      }
+    },
+    "presidio": {
+      "overall": {
+        "leak_rate": null,
+        "over_redaction": null,
+        "fidelity": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        },
+        "NAME": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        }
+      }
+    },
+    "indic_pii": {
+      "overall": {
+        "leak_rate": null,
+        "over_redaction": null,
+        "fidelity": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        },
+        "NAME": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        }
+      }
+    },
+    "privacy_filter": {
+      "overall": {
+        "leak_rate": null,
+        "over_redaction": null,
+        "fidelity": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        },
+        "NAME": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        }
+      }
+    },
+    "base_qwen": {
+      "overall": {
+        "leak_rate": null,
+        "over_redaction": null,
+        "fidelity": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        },
+        "NAME": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        }
+      }
+    },
+    "finetuned": {
+      "overall": {
+        "leak_rate": null,
+        "over_redaction": null,
+        "fidelity": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        },
+        "NAME": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null
+        }
+      }
+    }
+  }
+}

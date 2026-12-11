@@ -1,0 +1,32 @@
+{
+  "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - Rahul Sharma",
+  "spans": [
+    {
+      "start": 17,
+      "end": 31,
+      "label": "AADHAAR",
+      "source": "rule",
+      "confidence": 0.99,
+      "action": "masked"
+    },
+    {
+      "start": 57,
+      "end": 67,
+      "label": "PAN",
+      "source": "rule",
+      "confidence": 0.99,
+      "action": "masked"
+    },
+    {
+      "start": 80,
+      "end": 94,
+      "label": "UPI",
+      "source": "rule",
+      "confidence": 0.98,
+      "action": "masked"
+    }
+  ],
+  "vault_id": "vault_8c21d4a09e6f",
+  "latency_ms": 9,
+  "fallback_used": true
+}
