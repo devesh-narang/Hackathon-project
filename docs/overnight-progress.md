@@ -12,9 +12,9 @@ Baseline before Phase 1: 330 passed.
 - [x] Phase 3: desktop docs and build (desktop/README.md, desktop/build.ps1) — 64b815d, pushed. PyInstaller 6.22.3 build OK (~25 s, 67 MB folder); the built exe's `--selftest` prints OK.
 - [x] Phase 4: model client in the engine (shield/model.py, shield/engine.py, tests/test_model_client.py) — 4908a4f, pushed. 41 new tests (412 total).
 - [x] Phase 5: OpenAI-compatible gateway (api/gateway.py, api/main.py, tests/test_gateway.py) — b08f169, pushed. 18 new tests (430 total).
-- [ ] Phase 6: deploy files (Dockerfile, .dockerignore, render.yaml, deploy/)
-- [ ] Phase 7: baselines and eval harness (ml/eval.py, ml/baselines.py, requirements-eval.txt, data/results.json)
-- [ ] Phase 8: wrap-up (docs/overnight-desktop-log.md)
+- [x] Phase 6: deploy files (Dockerfile, .dockerignore, render.yaml, deploy/) — ce1b609, pushed. 7 new tests (437 total). Docker not installed: image not built (see notes).
+- [x] Phase 7: baselines and eval harness (ml/eval.py, ml/baselines.py, requirements-eval.txt, data/results.json) — 16d8f02, pushed. 18 new tests (455 total). Full eval ran in 1m33s.
+- [x] Phase 8: wrap-up (docs/overnight-desktop-log.md) — committed with this file as "docs: overnight log".
 
 ## Decisions and notes
 
@@ -35,3 +35,7 @@ Baseline before Phase 1: 330 passed.
 - New env vars ALLOWED_ORIGINS, HF_MODEL_ID, PROMPT_FORMAT, MODAL_HF_SECRET, MIN_CONTAINERS are NOT in .env.example: that file was outside every phase's allowed paths. Devesh should add the names.
 - Modal app uses @modal.asgi_app (FastAPI with POST /extract) so MODEL_URL + "/extract" works; checked import-clean in a separate scratch venv with modal 1.7.0 (the shared .venv was left alone because the ml/ session uses it). Pins: torch 2.15.0 (CPU index), transformers 5.27.1, accelerate 1.16.0. PROMPT_FORMAT defaults to "chat" (chat template, thinking off): unverified against how AutoScientist formatted training rows.
 - CORS never allows credentials, so a "*" in ALLOWED_ORIGINS cannot expose cookies.
+- Eval baselines installed in a SEPARATE venv (scratchpad evalvenv, Python 3.11.18) so torch/transformers/spaCy could not move the versions the ml/ session's .venv uses. requirements-eval.txt explains how to recreate it as .venv-eval.
+- data/samples.json does not exist, so the /api/compare precomputation used shared/examples/samples.json (what /api/samples serves): 5 samples.
+- /api/metrics still serves shared/examples/metrics.json (placeholder); pointing it at data/results.json needs an api/main.py change outside Phase 7's paths. Same for /api/compare and data/compare_precomputed.json.
+- Metric choices: leak = any letter/digit of a planted value left uncovered (label-agnostic); over-redaction = any letter/digit of a decoy covered; fidelity = non-entity chars not covered. Presidio LOCATION and indic-pii LOC/GPE are mapped to ADDRESS (closest they have). Presidio run with default threshold, restricted to the relevant entity types. Privacy-filter spans rebuilt from BIOES tags (the pipeline's "simple" aggregation splits names).
