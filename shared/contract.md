@@ -19,7 +19,7 @@ Errors: `{error:{code, message}}` with HTTP 4xx/5xx. The API **never** returns a
 
 ## Example responses (added with the stub API; the block above is the contract)
 
-One example response per endpoint lives in `shared/examples/`. The stub API in `api/main.py` serves these files at the paths above. `web/src/mock/*.json` can be copied from them.
+One example response per endpoint lives in `shared/examples/`. `api/main.py` serves these files for every endpoint that is still a stub (all except `/api/redact` and `/api/restore`, which now run the real rules engine). `web/src/mock/*.json` can be copied from them.
 
 | Endpoint | Example file | Note |
 |---|---|---|
@@ -33,6 +33,14 @@ One example response per endpoint lives in `shared/examples/`. The stub API in `
 | `POST /v1/chat/completions` | `chat_completions.json` | Standard OpenAI response. The real gateway also sends an `x-dpdp-shield: <count of masked items>` header. |
 | `GET /v1/models` | `models.json` | |
 
-`action` on a span: `masked` is replaced in `masked_text`; `kept` looks like PII but is left in place (for example an order ID that passes the Aadhaar checksum); `ask` means the rules could not decide.
+`action` on a span: `masked` is replaced in `masked_text`; `kept` looks like PII but is left in place (for example an order ID that passes the Aadhaar checksum, or an IFSC code); `ask` means the rules could not decide. **An `ask` span is masked in `masked_text` too** (fail safe) until the model or the user decides.
 
 All values in the examples are synthetic. The Aadhaar numbers are Verhoeff-valid fakes.
+
+### Behaviour of the real engine (`/api/redact`, `/api/restore`)
+
+- `preset:"ai_prompt"` writes `[TYPE_N]` and returns a `vault_id`. The same value always gets the same placeholder (`2341 2341 2346` and `234123412346` are one value). Restore puts back the first spelling seen. A vault lives 30 minutes in memory.
+- `preset:"support_screen"` and `preset:"log_file"` keep **no vault**, so `vault_id` is **`null`** (a string only for `ai_prompt`). `support_screen`: Aadhaar `XXXX XXXX 2346`, card and account keep the last 4 digits, everything else `[TYPE]`. `log_file`: `[TYPE:abcd]`, where `abcd` is a keyed hash of the value (the same value gives the same tag).
+- `mode:"finetuned"` currently runs the rules and returns `fallback_used:true`.
+- Labels the rules engine can return, beyond the fixed list in AGENTS.md section 5: `CVV` and `EXPIRY` (card details found next to a `cvv` / `exp` keyword), plus `IFSC` (always `kept`).
+- `POST /api/restore` with an unknown or expired `vault_id` returns HTTP 404 and `{error:{code:"vault_not_found", message}}`.

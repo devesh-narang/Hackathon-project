@@ -1,9 +1,11 @@
-"""Stub API: serves the hard-coded example responses in shared/examples/.
+"""DPDP-Shield API.
 
-It exists so the frontend can build against the real paths and shapes in
-shared/contract.md before the engine is written. It does NOT redact anything:
-every /api/redact call returns the same canned response. It validates request
-bodies per the contract and returns errors as {error:{code, message}}.
+/api/redact and /api/restore run the real rules engine (shield.engine). The other
+endpoints are still stubs that serve the hard-coded example responses in
+shared/examples/, so the frontend can build against the final paths and shapes.
+Request bodies are validated per shared/contract.md; errors are {error:{code, message}}.
+
+Privacy: this module never logs request bodies, and error messages never echo the input.
 """
 
 import json
@@ -16,6 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from shield import engine
 
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "shared" / "examples"
 # Origins allowed to call the API from a browser. Add the Vercel URL when it exists.
@@ -32,8 +36,6 @@ EXAMPLES = {
     for name in (
         "health",
         "samples",
-        "redact",
-        "restore",
         "compare",
         "metrics",
         "chat_completions",
@@ -42,7 +44,7 @@ EXAMPLES = {
 }
 SAMPLE_IDS = {s["id"] for s in EXAMPLES["samples"]}
 
-app = FastAPI(title="DPDP-Shield (stub)", version="0.1.0")
+app = FastAPI(title="DPDP-Shield", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -121,13 +123,19 @@ def samples():
 
 
 @app.post("/api/redact")
-def redact(_: RedactRequest):
-    return EXAMPLES["redact"]
+def redact(body: RedactRequest):
+    # mode="finetuned" has no model behind it yet: the engine runs the rules and sets
+    # fallback_used=true, exactly what it will do later when the model times out.
+    return engine.redact(body.text, body.mode, body.preset).to_dict()
 
 
 @app.post("/api/restore")
-def restore(_: RestoreRequest):
-    return EXAMPLES["restore"]
+def restore(body: RestoreRequest):
+    try:
+        return engine.restore(body.text, body.vault_id).to_dict()
+    except engine.VaultNotFound:
+        # Vaults live 30 minutes in memory, so an old id is an expected case.
+        return _error(404, "vault_not_found", "unknown or expired vault_id")
 
 
 @app.post("/api/compare")
