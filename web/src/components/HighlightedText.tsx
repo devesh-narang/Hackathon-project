@@ -15,15 +15,15 @@ interface TextSegment {
 
 const ACTION_STYLES: Record<SpanAction, string> = {
   masked:
-    'bg-[#2af5c8]/10 text-[#e6f2ef] ring-1 ring-inset ring-[#2af5c8]/50 border-b-2 border-[#2af5c8]/70 hover:bg-[#2af5c8]/15',
-  ask: 'bg-[#0a1012] text-[#e6f2ef] ring-1 ring-inset ring-[#1c2a2d] border-b-2 border-[#7a948f] hover:bg-[#1c2a2d]',
-  kept: 'border border-dashed border-[#1c2a2d] bg-[#0a1012] text-[#7a948f] hover:bg-[#1c2a2d]',
+    'bg-stamp/10 text-stamp ring-1 ring-inset ring-stamp/50 border-b-2 border-stamp hover:bg-stamp/15',
+  ask: 'bg-dim text-ink ring-1 ring-inset ring-border border-b-2 border-muted hover:bg-border',
+  kept: 'border border-dashed border-border bg-page text-muted hover:bg-dim',
 }
 
 const ACTION_DOT: Record<SpanAction, string> = {
-  masked: 'bg-[#2af5c8]',
-  ask: 'bg-[#7a948f]',
-  kept: 'bg-[#7a948f]',
+  masked: 'bg-stamp',
+  ask: 'bg-muted',
+  kept: 'bg-muted',
 }
 
 const ACTION_LABEL: Record<SpanAction, string> = {
@@ -85,7 +85,7 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
 
   return (
     <div className="space-y-3">
-      <div className="min-h-[172px] rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] p-4 text-[13.5px] leading-7 text-[#e6f2ef] whitespace-pre-wrap break-words">
+      <div className="min-h-[172px] rounded-[4px] border border-border bg-page p-4 font-body text-base leading-7 text-ink whitespace-pre-wrap break-words">
         {segments.map((segment) => {
           if (!segment.span) {
             return <span key={segment.key}>{segment.content}</span>
@@ -100,7 +100,7 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
                 <mark
                   tabIndex={0}
                   className={cn(
-                    'mx-0.5 inline cursor-help rounded-[2px] px-1.5 py-0.5 font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#2af5c8]/40',
+                    'mx-0.5 inline cursor-help rounded-[2px] px-1.5 py-0.5 font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-ink-blue/20',
                     ACTION_STYLES[span.action],
                   )}
                 >
@@ -110,19 +110,19 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
               <TooltipContent side="top" className="min-w-[175px]">
                 <div className="flex w-full flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wide">
+                    <span className="inline-flex items-center gap-1.5 font-body text-sm font-semibold">
                       <span className={cn('size-1.5 rounded-full', ACTION_DOT[span.action])} />
                       {span.label}
                     </span>
-                    <span className="rounded-[2px] bg-[#1c2a2d] px-1.5 py-0.5 text-[10px] font-medium text-[#7a948f]">
+                    <span className="rounded-[2px] bg-dim px-1.5 py-0.5 text-sm font-medium text-muted">
                       {ACTION_LABEL[span.action]}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-[#1c2a2d] pt-1 text-[11px] text-[#7a948f]">
+                  <div className="flex items-center justify-between gap-3 border-t border-border pt-1 text-sm text-muted">
                     <span>
-                      Source <span className="font-mono text-[#e6f2ef]">{span.source}</span>
+                      Source <span className="font-body text-ink">{span.source}</span>
                     </span>
-                    <span className="font-mono tabular-nums text-[#e6f2ef]">{confidencePct}%</span>
+                    <span className="font-body tabular-nums text-ink">{confidencePct}%</span>
                   </div>
                 </div>
               </TooltipContent>
@@ -131,17 +131,17 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-[11.5px] text-[#7a948f]">
+      <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm bg-[#2af5c8]/10 ring-1 ring-[#2af5c8]/50" />
+          <span className="inline-block size-2.5 rounded-sm bg-stamp/10 ring-1 ring-stamp/50" />
           Masked
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm bg-[#1c2a2d] ring-1 ring-[#7a948f]/50" />
+          <span className="inline-block size-2.5 rounded-sm bg-dim ring-1 ring-muted/50" />
           Ask (review)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm border border-dashed border-[#1c2a2d] bg-[#0a1012]" />
+          <span className="inline-block size-2.5 rounded-sm border border-dashed border-border bg-page" />
           Kept decoy
         </span>
       </div>
