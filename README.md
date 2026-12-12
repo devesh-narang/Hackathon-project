@@ -156,6 +156,25 @@ The contract is in [`shared/contract.md`](shared/contract.md). In short:
 4. **Served on Modal** on an L4 GPU (`deploy/modal_app.py`), the LoRA merged at start-up.
 5. **Measured** only by `ml/eval.py` on the frozen test set (`data/results.json`).
 
+### How we used Adaption
+
+| Step | Adaption feature | What happened |
+|---|---|---|
+| Templates | **Invent** (`ml/adaption_templates.py`) | Four jobs. Pilot 196/200, main 853/900 and Devanagari/names 586/600 valid templates went into v1 (1,635). A "hard cases" job (2,793/3,000 valid) went into v2. |
+| Labels kept exact | **Raw upload** (`processing_mode="raw"`) | 12,979 rows (v1) and 35,176 rows (v2) uploaded unchanged; a download matched the probe upload row for row. Uploads cost 0 credits. |
+| Fine-tune | **AutoScientist** (instruction format, LoRA, `batch_size: "max"`) | v1: 3 iterations, 105 min, best win rate 55.0%. v2: 66 min, win rate 56.7%. |
+| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (4.3% left visible against 2.4% for v1), so v1 is the one served. |
+
+Published on Hugging Face (cards in [`ml/publish/`](ml/publish/), uploaded by
+[`ml/publish_hf.py`](ml/publish_hf.py)):
+[training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train) ·
+[Hinglish PII benchmark](https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark) (the frozen test set) ·
+[v1 LoRA adapter](https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1).
+
+Credits: 470 of 1,250 used, all on Invent (training has not been charged so far); 780 left.
+Every estimate and charge is in [`ml/credit_log.md`](ml/credit_log.md). The win rate is
+Adaption's judge comparing the trained model with the base model, not our accuracy.
+
 ## Demo
 
 <!-- Tanishq: live links and how to try it -->
