@@ -52,12 +52,12 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
   }
 
   return (
-    <div className="space-y-3 border-t border-[#1c2a2d] pt-4">
+    <div className="space-y-3 border-t border-border pt-4">
       <div className="space-y-1">
-        <h3 className="font-orbitron text-sm font-bold tracking-wider text-[#e6f2ef]">
-          RESTORE THE REAL VALUES
+        <h3 className="font-display text-lg font-bold text-ink">
+          Restore the real values
         </h3>
-        <p className="font-mono text-xs leading-relaxed text-[#7a948f]">
+        <p className="font-mono text-xs leading-relaxed text-muted">
           Send the masked text to any AI tool, paste its reply here, and the placeholders turn back
           into the real values. They were never sent anywhere; they stay in this server&apos;s
           memory for 30 minutes.
@@ -68,7 +68,7 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
         onChange={(e) => setReply(e.target.value)}
         rows={3}
         aria-label="AI reply containing placeholders"
-        className="rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] p-3 font-mono text-sm leading-relaxed text-[#e6f2ef] focus-visible:border-[#2af5c8] focus-visible:ring-[#2af5c8]/40"
+        className="rounded-[4px] border border-border bg-page p-3 font-mono text-sm leading-relaxed text-ink focus-visible:border-stamp focus-visible:ring-stamp/40"
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -77,13 +77,13 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
           size="sm"
           onClick={() => void handleRestore()}
           disabled={busy || !reply.trim()}
-          className="h-8 rounded-[4px] border-[#2af5c8]/40 bg-[#0a1012] font-mono text-xs text-[#2af5c8] hover:bg-[#2af5c8]/10"
+          className="h-8 rounded-[4px] border-stamp/40 bg-page font-mono text-xs text-stamp hover:bg-stamp/10"
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}
           RESTORE
         </Button>
         {restored !== null && (
-          <span className="font-mono text-xs text-[#7a948f]">
+          <span className="font-mono text-xs text-muted">
             {replaced} {replaced === 1 ? 'placeholder' : 'placeholders'} restored
           </span>
         )}
@@ -96,7 +96,7 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
       {restored !== null && (
         <div
           aria-label="Restored text"
-          className="rounded-[4px] border border-[#2af5c8]/40 bg-[#2af5c8]/[0.06] p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-[#e6f2ef]"
+          className="rounded-[4px] border border-stamp/40 bg-stamp/[0.06] p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-ink"
         >
           {restored}
         </div>

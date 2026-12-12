@@ -15,8 +15,8 @@ export function MaskedTextOutput({ maskedText, compact = false }: MaskedTextOutp
   return (
     <div
       className={cn(
-        'rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] text-[#e6f2ef] whitespace-pre-wrap break-words',
-        compact ? 'p-2.5 text-xs leading-6' : 'min-h-[172px] p-4 text-[13.5px] leading-7',
+        'rounded-[4px] border border-border bg-page font-body text-ink whitespace-pre-wrap break-words',
+        compact ? 'p-2.5 text-sm leading-6' : 'min-h-[172px] p-4 text-base leading-7',
       )}
     >
       {parts.map((part, idx) => {
@@ -30,13 +30,13 @@ export function MaskedTextOutput({ maskedText, compact = false }: MaskedTextOutp
           <span
             key={`chip-${idx}-${part}`}
             className={cn(
-              'mx-0.5 inline-flex items-center gap-1.5 rounded-[2px] border border-[#2af5c8] bg-[#2af5c8]/10 px-2.5 py-0.5 align-baseline font-mono text-[11.5px] font-semibold tracking-tight text-[#2af5c8]',
+              'mx-0.5 inline-flex items-center gap-1.5 rounded-[2px] border border-stamp bg-stamp/10 px-2.5 py-0.5 align-baseline font-body text-sm font-semibold text-stamp',
             )}
           >
-            <span className="size-1.5 shrink-0 rounded-full bg-[#2af5c8]" aria-hidden="true" />
+            <span className="size-1.5 shrink-0 rounded-full bg-stamp" aria-hidden="true" />
             <span>
               {label}
-              {suffix && <span className="font-medium text-[#7a948f]">{suffix}</span>}
+              {suffix && <span className="font-medium text-muted">{suffix}</span>}
             </span>
           </span>
         )

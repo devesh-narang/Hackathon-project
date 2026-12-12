@@ -39,23 +39,31 @@ export function Results() {
   }, [])
 
   return (
-    <section id="results" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="results" className="scroll-mt-24 pt-24 sm:py-28">
       <div className="mx-auto w-[min(100%-32px,1100px)]">
-        <h2 className="font-display text-3xl sm:text-5xl">MEASURED, NOT CLAIMED</h2>
-        <div className="mt-8 overflow-x-auto border-y border-line-soft">
-          <table className="w-full min-w-[760px] border-collapse text-left font-mono text-xs">
+        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
+          How much still gets through
+        </h2>
+        <p className="mt-4 text-lg text-muted sm:text-sm">
+          300 synthetic texts, 698 planted values, 324 decoys (order IDs, UTRs, PF UANs). Our own test set.
+        </p>
+        <div className="mt-8 overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-left font-body text-[15px]">
             <thead>
-              <tr className="border-b border-line-soft text-[10px] uppercase tracking-wider text-muted">
-                <th scope="col" className="px-4 py-4 font-normal">System</th>
-                <th scope="col" className="px-4 py-4 text-right font-normal">Left visible</th>
-                <th scope="col" className="px-4 py-4 text-right font-normal">Decoys hidden by mistake</th>
-                <th scope="col" className="px-4 py-4 text-right font-normal">Text intact</th>
-                <th scope="col" className="px-4 py-4 text-right font-normal">Time per text</th>
+              <tr className="border-b border-border text-sm text-muted">
+                <th scope="col" className="px-4 py-4 font-medium">System</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium">Left visible</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium">Decoys hidden by mistake</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium">Text intact</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium">Time per text</th>
               </tr>
             </thead>
             <tbody>
               {systems.map(([, name, visible, decoys, intact, time, highlighted]) => (
-                <tr key={name} className={`border-b border-line-soft last:border-b-0 ${highlighted ? 'bg-mint/[0.08] text-mint' : 'text-ink-muted'}`}>
+                <tr
+                  key={name}
+                  className={`border-b border-border last:border-b-0 ${highlighted ? 'bg-dim text-ink' : 'text-muted'}`}
+                >
                   <th scope="row" className="px-4 py-4 text-left font-medium">{name}</th>
                   <td className="px-4 py-4 text-right">{visible}</td>
                   <td className="px-4 py-4 text-right">{decoys}</td>
@@ -66,8 +74,9 @@ export function Results() {
             </tbody>
           </table>
         </div>
-        <p className="mt-6 max-w-3xl font-mono text-xs leading-6 text-muted sm:text-sm">
-          300 synthetic texts, 698 planted values, 324 decoys. Our own test set. Our decoy false-hide rate ({systems[0][3]}) is an open trade-off. Source: data/results.json.
+        <p className="mt-6 max-w-3xl font-body text-sm leading-6 text-muted">
+          Note: our decoy false-hide rate ({systems[0][3]}) is higher than rules-only ({systems[1][3]}). We are
+          working on it. Source: data/results.json.
         </p>
       </div>
     </section>

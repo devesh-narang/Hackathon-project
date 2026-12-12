@@ -1,39 +1,24 @@
-import { useEffect, useState } from 'react'
-import { Bot, ClipboardList, Database, FileOutput, ScrollText } from 'lucide-react'
-
-const words = ['LOGS', 'TICKETS', 'PROMPTS', 'EXPORTS']
 const cases = [
-  [Bot, 'AI prompt gateway'],
-  [ClipboardList, 'BPO ticket masking'],
-  [ScrollText, 'Log scrubbing'],
-  [FileOutput, 'Vendor export minimiser'],
-  [Database, 'Redacted test datasets'],
+  ['AI prompt gateway', 'Mask personal data before prompts reach an LLM.'],
+  ['BPO ticket masking', 'Replace customer identifiers before sharing support tickets.'],
+  ['Log scrubbing', 'Remove personal data before writing application logs.'],
+  ['Vendor export minimiser', 'Mask personal data before exporting records to vendors.'],
+  ['Redacted test datasets', 'Use realistic text in tests without exposing personal data.'],
 ]
 
 export function UseCases() {
-  const [wordIndex, setWordIndex] = useState(0)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-    const timer = window.setInterval(() => setWordIndex((index) => (index + 1) % words.length), 2000)
-    return () => window.clearInterval(timer)
-  }, [])
-
   return (
-    <section id="use-cases" className="relative scroll-mt-24 overflow-hidden py-20 sm:py-28">
-      <div aria-hidden="true" className="dot-grid absolute inset-0 opacity-60" />
-      <div className="relative mx-auto w-[min(100%-32px,1100px)]">
-        <h2 className="font-display text-4xl sm:text-6xl">
-          A WORLD OF <span className="text-dim">{words[wordIndex]}</span>
-        </h2>
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {cases.map(([Icon, title]) => (
-            <article key={title} className="hud-panel flex min-h-32 flex-col justify-between p-4">
-              <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-              <h3 className="mt-6 text-sm font-semibold leading-5">{title}</h3>
-            </article>
+    <section id="use-cases" className="scroll-mt-24 py-3 sm:py-4">
+      <div className="mx-auto w-[min(100%-32px,1100px)]">
+        <h2 className="font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Use cases</h2>
+        <ul className="mt-4 border-t border-border">
+          {cases.map(([title, description]) => (
+            <li key={title} className="border-b border-border py-3">
+              <h3 className="text-xl font-bold text-ink">{title}</h3>
+              <p className="mt-2 text-base leading-7 text-muted">{description}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

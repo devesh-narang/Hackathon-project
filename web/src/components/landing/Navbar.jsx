@@ -3,9 +3,9 @@ import { Menu, X } from 'lucide-react'
 import { getHealth } from '../../api'
 
 const links = [
-  ['HOW IT WORKS', '#how-it-works'],
-  ['RESULTS', '#results'],
-  ['USE CASES', '#use-cases'],
+  ['How it works', '#how-it-works'],
+  ['Results', '#results'],
+  ['Use cases', '#use-cases'],
 ]
 
 export function Navbar() {
@@ -35,14 +35,14 @@ export function Navbar() {
   }, [])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 border-b border-line bg-page/95">
+    <header className="fixed inset-x-0 top-0 z-30 border-b border-border bg-page">
       <div className="mx-auto flex min-h-16 w-[min(100%-32px,1100px)] items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <a className="whitespace-nowrap font-display text-xs tracking-tight" href="/" aria-label="Obscura home">
+          <a className="whitespace-nowrap font-display text-base tracking-tight" href="/" aria-label="Obscura home">
             OBSCURA
           </a>
-          <span role="status" aria-live="polite" className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted sm:inline-flex">
-            <span className={`h-2 w-2 rounded-full ${ready ? 'bg-mint' : 'bg-muted'}`} />
+          <span role="status" aria-live="polite" className="hidden items-center gap-2 font-body text-sm text-muted sm:inline-flex">
+            <span className={`h-2 w-2 rounded-full ${ready ? 'bg-[#1f9d55]' : 'bg-muted'}`} />
             ENGINE {ready ? 'READY' : 'STARTING'}
           </span>
         </div>
@@ -57,22 +57,21 @@ export function Navbar() {
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        <nav className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-16 flex-col gap-5 border-b border-line bg-page px-4 py-5 sm:static sm:flex sm:flex-row sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0`}>
-          <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-widest text-muted">PLATFORM →</span>
+        <nav className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-16 flex-col gap-5 border-b border-border bg-page px-4 py-5 sm:static sm:flex sm:flex-row sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0`}>
           {links.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="whitespace-nowrap font-mono text-[10px] uppercase tracking-wider hover:text-mint">
+            <a key={href} href={href} onClick={() => setOpen(false)} className="whitespace-nowrap font-body text-base text-ink hover:text-ink-blue">
               {label}
             </a>
           ))}
-          <a href="https://github.com/devesh-narang/Hackathon-project" target="_blank" rel="noreferrer" className="font-mono text-[10px] uppercase tracking-wider hover:text-mint">
-            GITHUB
+          <a href="https://github.com/devesh-narang/Hackathon-project" target="_blank" rel="noreferrer" className="font-body text-base text-ink hover:text-ink-blue">
+            GitHub
           </a>
-          <a href="#playground" onClick={() => setOpen(false)} className="rounded-hud bg-mint px-5 py-3 text-center font-mono text-xs font-bold uppercase text-page">
-            TRY IT
+          <a href="#playground" onClick={() => setOpen(false)} className="inline-flex min-h-10 items-center justify-center rounded-[4px] bg-stamp px-5 py-2 text-center font-body text-base font-bold text-page transition-colors hover:bg-stamp/90">
+            Try it
           </a>
         </nav>
-        <span className="absolute bottom-1 left-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted sm:hidden">
-          <span className={`h-2 w-2 rounded-full ${ready ? 'bg-mint' : 'bg-muted'}`} />
+        <span className="absolute bottom-1 left-4 flex items-center gap-2 font-body text-sm text-muted sm:hidden">
+          <span className={`h-2 w-2 rounded-full ${ready ? 'bg-[#1f9d55]' : 'bg-muted'}`} />
           ENGINE {ready ? 'READY' : 'STARTING'}
         </span>
       </div>
