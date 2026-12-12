@@ -7,7 +7,7 @@
 **v1 is trained, live on Modal and measured.** Rules + v1 leave **2.4%** of planted personal data
 visible on the frozen test set (OpenAI privacy filter 12.0%, Presidio 33.8%, indic-pii 38.7%).
 v2 (trained on 35,176 rows incl. 2,793 hard-case templates) was **worse on the test set**, so
-**v1 stays live**: rules + v2 left 4.3% visible and hid 13.6% of decoys (v1: 2.4% and 9.9%).
+**v1 stays live**: rules + v2 left 4.3% visible and hid 13.6% of decoys (v1: 2.4% and 9.9% at the time; 9.6% after the 12 Dec rule fixes).
 v2 found more Aadhaar numbers and cards but missed more names and addresses.
 
 ## Models
@@ -49,12 +49,12 @@ Deploy steps are in [`deploy/README.md`](../deploy/README.md).
 
 | System | Left visible | Decoys hidden | Text intact | p50 |
 |---|---|---|---|---|
-| **Rules + v1** (live) | 2.4% | 9.9% | 98.5% | 3.6 s |
+| **Rules + v1** (live, re-run 12 Dec evening) | 2.4% | 9.6% | 98.5% | 2.9 s |
 | Rules + v2 | 4.3% | 13.6% | 98.0% | 3.6 s |
-| v1 alone | 6.5% | 1.5% | 99.8% | 3.0 s |
+| v1 alone (re-run 12 Dec evening) | 6.5% | 1.5% | 99.8% | 2.9 s |
 | v2 alone | 7.2% | 5.6% | 99.2% | 3.6 s |
 | Qwen3.5-2B untrained | 100% | 0% | 100% | 6.1 s |
-| Rules only | 42.5% | 8.3% | 98.7% | <1 ms |
+| Rules only (re-run 12 Dec evening) | 42.5% | 8.0% | 98.7% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |

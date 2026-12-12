@@ -33,7 +33,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.4
+          "latency_ms": 0.12
         },
         "presidio": {
           "masked_text": "Sir [NAME_1] [AADHAAR_1] se KYC fail [NAME_2]. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - [NAME_3]",
@@ -214,7 +214,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 4696.3
+          "latency_ms": 3929.26
         }
       }
     },
@@ -248,7 +248,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.41
+          "latency_ms": 0.1
         },
         "presidio": {
           "masked_text": "[DOB_1] 10:42:07 INFO sms-gateway sent to=[PHONE_1] for A/c 50100234567891. Do not share.\"",
@@ -373,7 +373,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 4331.07
+          "latency_ms": 3755.2
         }
       }
     },
@@ -399,7 +399,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.41
+          "latency_ms": 0.09
         },
         "presidio": {
           "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [DOB_1] पर कॉल करें।",
@@ -508,7 +508,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 4154.32
+          "latency_ms": 3661.97
         }
       }
     },
@@ -534,7 +534,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.38
+          "latency_ms": 0.08
         },
         "presidio": {
           "masked_text": "Hi, my order no [AADHAAR_1] has not arrived yet. For KYC my Aadhaar is [AADHAAR_2]. Please do not confuse the two numbers.",
@@ -635,7 +635,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 2619.95
+          "latency_ms": 1938.1
         }
       }
     },
@@ -669,7 +669,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.37
+          "latency_ms": 0.09
         },
         "presidio": {
           "masked_text": "[PAN_1] note [DOB_1]: spoke to [NAME_1], promised EMI of Rs 4,200 by 15 Dec via UPI sunita.v@okicici. Alt contact [DOB_2], mail [EMAIL_1]. Visit address: Flat 12B, [ADDRESS_1], [ADDRESS_2], [ADDRESS_3] 400069.",
@@ -914,7 +914,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 6070.98
+          "latency_ms": 5366.38
         }
       }
     }

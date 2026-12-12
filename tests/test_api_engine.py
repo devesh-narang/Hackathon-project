@@ -77,3 +77,26 @@ def test_request_text_never_reaches_the_logs(caplog):
     client.post("/api/restore", json={"text": redacted["masked_text"], "vault_id": "vault_nope"})
     for needle in ("2341", "ABCPE1234F", "aadhaar"):
         assert needle not in caplog.text
+
+
+def test_model_rate_limiter_counts_per_client_and_window():
+    from api.main import ModelRateLimiter
+
+    limiter = ModelRateLimiter(limit=2, window_s=60)
+    assert limiter.allow("a", now=0) and limiter.allow("a", now=1)
+    assert not limiter.allow("a", now=2)
+    assert limiter.allow("b", now=2)  # another client is not affected
+    assert limiter.allow("a", now=61)  # the first call has left the window
+
+
+def test_rate_limited_model_request_falls_back_to_rules(monkeypatch):
+    from api import main
+
+    monkeypatch.setattr(main, "MODEL_LIMITER", main.ModelRateLimiter(limit=0))
+    r = client.post(
+        "/api/redact",
+        json={"text": f"aadhaar {AADHAAR}", "mode": "finetuned", "preset": "ai_prompt"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["fallback_used"] is True and AADHAAR not in body["masked_text"]

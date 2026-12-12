@@ -135,9 +135,17 @@ def is_indian_mobile(value: str) -> bool:
 # not treated as UPI, so a plain email-like string is not masked as one.
 KNOWN_UPI_HANDLES = frozenset(
     {
-        "okaxis", "oksbi", "okhdfcbank", "okicici", "ybl", "ibl", "axl", "apl", "paytm",
-        "upi", "sbi", "icici", "hdfcbank", "axisbank", "pnb", "kotak", "yesbank", "idfcbank",
-        "indus", "aubank", "fbl", "rbl", "ikwik", "freecharge", "airtel", "jio", "postbank",
+        # Google Pay, PhonePe, Paytm, Amazon Pay, WhatsApp, CRED and other third-party apps
+        "okaxis", "oksbi", "okhdfcbank", "okicici", "okbizaxis", "ybl", "ibl", "axl",
+        "paytm", "ptyes", "ptaxis", "pthdfc", "ptsbi", "apl", "yapl", "rapl",
+        "waaxis", "wahdfcbank", "waicici", "wasbi", "axisb", "superyes", "fam", "slc",
+        "jupiteraxis", "naviaxis", "kmbl", "ikwik", "freecharge", "timecosmos",
+        # Bank handles (BHIM and bank apps)
+        "upi", "sbi", "icici", "hdfcbank", "axisbank", "pnb", "kotak", "yesbank", "yespay",
+        "idfcbank", "idfcfirst", "indus", "aubank", "fbl", "federal", "rbl", "idbi",
+        "barodampay", "boi", "uboi", "unionbank", "cnrb", "centralbank", "mahb", "iob",
+        "indianbank", "ucobank", "psb", "kbl", "kvb", "dbs", "hsbc", "sc", "citi",
+        "equitas", "jkb", "dlb", "tjsb", "abfspay", "airtel", "jio", "postbank",
     }
 )  # fmt: skip
 
@@ -149,6 +157,16 @@ def is_upi(value: str) -> bool:
     """``name@handle`` where the handle is in the known list."""
     m = _UPI.fullmatch(value)
     return m is not None and m.group(1).lower() in KNOWN_UPI_HANDLES
+
+
+def looks_like_upi(value: str) -> bool:
+    """``name@handle`` with a handle we do not know (new apps and banks keep adding them).
+
+    The rules mark these ``ask`` (hidden by default) instead of letting them through: a
+    missing handle in the list above must not leak a payment address.
+    """
+    m = _UPI.fullmatch(value)
+    return m is not None and 2 <= len(m.group(1)) <= 20 and not is_upi(value)
 
 
 def is_email(value: str) -> bool:

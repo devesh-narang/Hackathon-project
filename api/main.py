@@ -13,7 +13,9 @@ Privacy: this module never logs request bodies, and error messages never echo th
 
 import json
 import os
+import threading
 import time
+from collections import deque
 from pathlib import Path
 from typing import Literal
 
@@ -166,11 +168,59 @@ def samples():
     return EXAMPLES["samples"]
 
 
+class ModelRateLimiter:
+    """At most ``limit`` model calls per ``window_s`` seconds per client, in memory only.
+
+    Every "DPDP-Shield AI" request costs GPU time on Modal, and the API is public. Past the
+    limit a client still gets an answer: the rules-only result with ``fallback_used`` true,
+    exactly as when the model is unavailable, so the page never shows an error. Client keys
+    are never logged or written anywhere.
+    """
+
+    def __init__(self, limit: int = 30, window_s: float = 60.0, max_clients: int = 10_000):
+        self.limit, self.window_s, self.max_clients = limit, window_s, max_clients
+        self._calls: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key: str, now: float | None = None) -> bool:
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            if len(self._calls) >= self.max_clients and key not in self._calls:
+                self._calls.clear()  # crude bound on memory; only resets counters
+            calls = self._calls.setdefault(key, deque())
+            while calls and now - calls[0] >= self.window_s:
+                calls.popleft()
+            if len(calls) >= self.limit:
+                return False
+            calls.append(now)
+            return True
+
+
+MODEL_LIMITER = ModelRateLimiter(limit=int(os.environ.get("MODEL_RATE_LIMIT_PER_MIN", "30")))
+
+
+def _client_key(request: Request) -> str:
+    # Render puts the visitor's address first in X-Forwarded-For.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _redact(text: str, mode: str, preset: str, request: Request) -> dict:
+    """engine.redact, with the model call rate-limited per client."""
+    if mode == "finetuned" and not MODEL_LIMITER.allow(_client_key(request)):
+        result = engine.redact(text, "regex", preset).to_dict()
+        result["fallback_used"] = True
+        return result
+    return engine.redact(text, mode, preset).to_dict()
+
+
 @app.post("/api/redact")
-def redact(body: RedactRequest):
+def redact(body: RedactRequest, request: Request):
     # mode="finetuned" also asks the model (MODEL_URL). If it is unset, waking up, slower than
-    # 8 s or unusable, the rules answer alone and fallback_used is true.
-    return engine.redact(body.text, body.mode, body.preset).to_dict()
+    # 8 s, unusable or rate-limited, the rules answer alone and fallback_used is true.
+    return _redact(body.text, body.mode, body.preset, request)
 
 
 @app.post("/api/restore")
@@ -183,7 +233,7 @@ def restore(body: RestoreRequest):
 
 
 @app.post("/api/compare")
-def compare(body: CompareRequest):
+def compare(body: CompareRequest, request: Request):
     if body.sample_id is not None and body.sample_id not in SAMPLE_IDS:
         raise HTTPException(status_code=404, detail="unknown sample_id")
     # A sample uses the precomputed results of the slow baselines. Free text gets only the
@@ -193,7 +243,7 @@ def compare(body: CompareRequest):
     results = {name: stored.get(name) for name in COMPARE_SYSTEMS}
     for mode in LIVE_SYSTEMS:
         start = time.perf_counter()
-        r = engine.redact(text, mode, "ai_prompt").to_dict()
+        r = _redact(text, mode, "ai_prompt", request)
         results[mode] = {
             "masked_text": r["masked_text"],
             "spans": r["spans"],

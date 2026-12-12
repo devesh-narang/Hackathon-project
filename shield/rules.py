@@ -133,10 +133,12 @@ def normalise(scan: str) -> list[DigitRun]:
 # --- Context words --------------------------------------------------------------------------
 
 _AADHAAR_WORDS = re.compile(
-    r"(?<![a-z])(?:aadhaar|aadhar|adhar|uid(?:ai)?|kyc)(?![a-z])|आधार", re.IGNORECASE
+    r"(?<![a-z])(?:a{1,2}dha{1,2}r|uid(?:ai)?|kyc)(?![a-z])|आधार", re.IGNORECASE
 )
 _DECOY_WORDS = re.compile(
-    r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf|tickets?)(?![a-z])",
+    # Also the field-name forms in logs and JSON: orderRef, order_id, txnId, invoice_no.
+    r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf|tickets?)"
+    r"(?:_?(?:id|ref|no|num|number))?(?![a-z])",
     re.IGNORECASE,
 )
 _PHONE_WORDS = re.compile(
@@ -224,6 +226,15 @@ def _number_candidates(text: str, scan: str, runs: list[DigitRun]) -> list[_Cand
                             _Candidate(
                                 Span(start, end, "AADHAAR", conf, action),
                                 _PRIORITY["AADHAAR"],
+                            )
+                        )
+                    elif _aadhaar_action(text, start, end)[0] == "masked" and digits[0] not in "01":
+                        # Fails Verhoeff (a typo, or a made-up number) but someone called it an
+                        # Aadhaar: hide it as "ask" rather than leak it. Real Aadhaar numbers
+                        # never start with 0 or 1, so those stay with the other detectors.
+                        out.append(
+                            _Candidate(
+                                Span(start, end, "AADHAAR", CONF_ASK, "ask"), _PRIORITY["AADHAAR"]
                             )
                         )
 
@@ -376,6 +387,10 @@ def _pattern_candidates(text: str) -> list[_Candidate]:
             if validator(m.group()):
                 out.append(
                     _Candidate(Span(m.start(), m.end(), label, conf, action), _PRIORITY[label])
+                )
+            elif label == "UPI" and validators.looks_like_upi(m.group()):
+                out.append(
+                    _Candidate(Span(m.start(), m.end(), "UPI", CONF_ASK, "ask"), _PRIORITY["UPI"])
                 )
     return out
 

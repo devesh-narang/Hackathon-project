@@ -446,3 +446,59 @@ def test_engine_skips_the_model_while_it_wakes(monkeypatch):
     r = engine.redact("Mera aadhaar 2341 2341 2346 hai", "finetuned", "ai_prompt")
     assert r.fallback_used is True
     assert "[AADHAAR_1]" in r.masked_text
+
+
+# --- keep-alive HTTP client (12 Dec) ----------------------------------------------------------
+
+
+def _local_server(close_after_first: bool = False):
+    import json as _json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    seen = {"connections": set(), "requests": 0}
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_POST(self):  # noqa: N802
+            length = int(self.headers["Content-Length"])
+            self.rfile.read(length)
+            seen["connections"].add(self.client_address)
+            seen["requests"] += 1
+            body = _json.dumps([{"type": "PAN", "text": "ABCPE1234F"}]).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            if close_after_first:
+                self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+            if close_after_first:
+                self.close_connection = True
+
+        def log_message(self, *args):  # silence
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, seen
+
+
+@pytest.mark.parametrize("close_after_first", [False, True])
+def test_post_json_reuses_or_recovers_connections(close_after_first):
+    from shield import model as m
+
+    server, seen = _local_server(close_after_first)
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/extract"
+        for _ in range(3):
+            assert m._post_json(url, {"text": "PAN ABCPE1234F"}, 5.0) == [
+                {"type": "PAN", "text": "ABCPE1234F"}
+            ]
+        assert seen["requests"] == 3
+        # Kept alive: one connection; server closing each time: a new one per request.
+        assert len(seen["connections"]) == (3 if close_after_first else 1)
+    finally:
+        server.shutdown()
+        m._drop_connection("http", f"127.0.0.1:{server.server_address[1]}")

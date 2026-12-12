@@ -1,7 +1,7 @@
 {
   "is_placeholder": false,
   "generated_by": "ml/eval.py",
-  "generated_at": "2026-12-12T05:37:33Z",
+  "generated_at": "2026-12-12T11:04:21Z",
   "test_set": "data/test_heldout.jsonl",
   "rows": 300,
   "entities": 698,
@@ -27,10 +27,10 @@
       "overall": {
         "leak_rate": 0.052,
         "leak_rate_all_labels": 0.4255,
-        "over_redaction": 0.0833,
-        "fidelity": 0.9866,
-        "latency_p50_ms": 0.12,
-        "latency_p95_ms": 0.2,
+        "over_redaction": 0.0802,
+        "fidelity": 0.9871,
+        "latency_p50_ms": 0.08,
+        "latency_p95_ms": 0.12,
         "entities_scored": 423,
         "decoys": 324,
         "errors": 0
@@ -38,8 +38,8 @@
       "per_label": {
         "AADHAAR": {
           "leak_rate": 0.0,
-          "over_redaction": 0.0833,
-          "fidelity": 0.9866,
+          "over_redaction": 0.0802,
+          "fidelity": 0.9871,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
           "n": 72,
@@ -181,7 +181,7 @@
         },
         "logs_json": {
           "leak_rate": 0.1034,
-          "over_redaction": 0.1591,
+          "over_redaction": 0.1364,
           "entities_scored": 87,
           "decoys": 44
         }
@@ -883,15 +883,15 @@
     "finetuned": {
       "is_placeholder": false,
       "status": "ok",
-      "note": "model served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt); latency includes the HTTP call; rows that fell back to rules-only: 0",
+      "note": "model served on Modal (served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt), called from India); latency includes the HTTP call; rows that fell back to rules-only: 0",
       "na_labels": [],
       "overall": {
         "leak_rate": 0.0244,
         "leak_rate_all_labels": 0.0244,
-        "over_redaction": 0.0988,
-        "fidelity": 0.9846,
-        "latency_p50_ms": 3625.16,
-        "latency_p95_ms": 5579.08,
+        "over_redaction": 0.0957,
+        "fidelity": 0.9851,
+        "latency_p50_ms": 2885.75,
+        "latency_p95_ms": 4805.82,
         "entities_scored": 698,
         "decoys": 324,
         "errors": 0
@@ -899,8 +899,8 @@
       "per_label": {
         "AADHAAR": {
           "leak_rate": 0.0,
-          "over_redaction": 0.0833,
-          "fidelity": 0.9866,
+          "over_redaction": 0.0802,
+          "fidelity": 0.9871,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
           "n": 72,
@@ -1042,19 +1042,18 @@
         },
         "logs_json": {
           "leak_rate": 0.0242,
-          "over_redaction": 0.1591,
+          "over_redaction": 0.1364,
           "entities_scored": 124,
           "decoys": 44
         }
-      },
-      "model_version": "v1"
+      }
     }
   },
   "extra_systems": {
     "finetuned_model_only": {
       "is_placeholder": false,
       "status": "ok",
-      "note": "model served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt); latency includes the HTTP call",
+      "note": "model served on Modal (served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt), called from India); latency includes the HTTP call",
       "na_labels": [
         "CVV",
         "EXPIRY"
@@ -1064,11 +1063,11 @@
         "leak_rate_all_labels": 0.0645,
         "over_redaction": 0.0154,
         "fidelity": 0.998,
-        "latency_p50_ms": 3006.5,
-        "latency_p95_ms": 4234.23,
+        "latency_p50_ms": 2928.21,
+        "latency_p95_ms": 4796.16,
         "entities_scored": 674,
         "decoys": 324,
-        "errors": 1
+        "errors": 0
       },
       "per_label": {
         "AADHAAR": {
@@ -1220,8 +1219,7 @@
           "entities_scored": 118,
           "decoys": 44
         }
-      },
-      "model_version": "v1"
+      }
     },
     "finetuned_v2": {
       "is_placeholder": false,

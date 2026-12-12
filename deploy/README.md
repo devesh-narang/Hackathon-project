@@ -114,6 +114,14 @@ Settings in `deploy/modal_app.py`:
   starts the model in the background. Until it is up, requests answer from the rules with
   `fallback_used: true`. Before a demo, open the page about 30 s early.
 
+### Keep the model warm during judging (`deploy/keep_warm.py`)
+
+A scheduled job on Modal (app `dpdp-shield-keep-warm`, deployed 12 Dec) sets the model's
+`min_containers` every 15 minutes: **1 from Sun 13 Dec 17:00 IST to Wed 16 Dec 24:00 IST**, 0
+otherwise. Nothing runs on a laptop. Change the window with `WARM_FROM` / `WARM_UNTIL` (ISO, UTC)
+and `modal deploy deploy/keep_warm.py`; stop it with `modal app stop dpdp-shield-keep-warm`.
+Cost estimate and cheaper options: `PROBLEMS.md` item 6.
+
 ## 3. Keep-alive (UptimeRobot)
 
 Render's free service sleeps after 15 minutes idle and takes about a minute to wake. The page

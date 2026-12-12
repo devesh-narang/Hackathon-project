@@ -9,6 +9,14 @@ Sir mera aadhaar 2341 2341 2346 se KYC fail ho gaya. PAN ABCPE1234F hai, refund 
 Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - [NAME_1]
 ```
 
+**Try it:** https://hackathon-project-r093.onrender.com (playground and API on one URL) ·
+[model](https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1) ·
+[Hinglish PII benchmark](https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark) ·
+[training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train)
+
+> The free hosting sleeps when idle: the first visit can take up to a minute, and the first
+> "DPDP-Shield AI" request after a quiet spell answers from the rules while the model wakes.
+
 Built for **Rack It Up 2026** (Developer Tools & Infra track). All IDs in this repo are
 synthetic; the Aadhaar numbers pass the Verhoeff checksum but belong to nobody.
 
@@ -16,7 +24,7 @@ synthetic; the Aadhaar numbers pass the Verhoeff checksum but belong to nobody.
 
 | Caught by | Types |
 |---|---|
-| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID, phone, email, bank account, OTP, CVV, card expiry, IFSC (kept by default) |
+| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, IFSC (kept by default) |
 | Fine-tuned model (Qwen3.5-2B + LoRA) | Names, addresses, dates of birth, and numbers the rules cannot decide alone |
 | Deliberately **not** hidden | Order IDs, UTRs, PF UANs, ticket numbers: they look like Aadhaar or account numbers, but hiding them breaks support work |
 
@@ -59,8 +67,8 @@ Frozen test set: 300 synthetic texts (English, Hinglish, Devanagari) with 698 pl
 
 | System | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| **DPDP-Shield (rules + fine-tuned model)** | 2.4% | 9.9% | 98.5% | 3.6 s |
-| DPDP-Shield, rules only | 42.5% | 8.3% | 98.7% | <1 ms |
+| **DPDP-Shield (rules + fine-tuned model)** | 2.4% | 9.6% | 98.5% | 2.9 s |
+| DPDP-Shield, rules only | 42.5% | 8.0% | 98.7% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
@@ -73,7 +81,7 @@ Frozen test set: 300 synthetic texts (English, Hinglish, Devanagari) with 698 pl
 | Names left visible | 100.0% | 6.3% |
 | Addresses left visible | 100.0% | 1.9% |
 | Decoys wrongly hidden | 0.0% | 1.5% |
-| Median time per text (L4 GPU, incl. HTTP) | 6.1 s | 3.0 s |
+| Median time per text (L4 GPU, incl. HTTP) | 6.1 s | 2.9 s |
 
 The untrained model never answers in the required list format, so the exact-match guard drops everything it says: it hides nothing, which is also why it hides no decoys.
 
@@ -83,10 +91,13 @@ IDs, long messages). On the frozen test set it did worse than v1, so **v1 stays 
 
 | Version | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| v1, rules + model (**live**) | 2.4% | 9.9% | 98.5% | 3.6 s |
+| v1, rules + model (**live**) | 2.4% | 9.6% | 98.5% | 2.9 s |
 | v2, rules + model | 4.3% | 13.6% | 98.0% | 3.6 s |
-| v1, model alone | 6.5% | 1.5% | 99.8% | 3.0 s |
+| v1, model alone | 6.5% | 1.5% | 99.8% | 2.9 s |
 | v2, model alone | 7.2% | 5.6% | 99.2% | 3.6 s |
+
+The v2 rows were measured earlier on 12 Dec, before the rule fixes and the faster HTTP client
+(v2 is no longer deployed); the v1 rows are the evening re-run.
 
 With the model alone, v2 left fewer Aadhaar numbers (4.2% → 1.4%) and cards
 (10.0% → 0.0%) visible, but more names (6.3% → 10.5%) and addresses

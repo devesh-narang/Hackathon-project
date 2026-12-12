@@ -37,8 +37,10 @@ def test_aadhaar_without_context_is_ask():
     assert found(f"number {AADHAAR} here") == [("AADHAAR", AADHAAR, "ask")]
 
 
-def test_aadhaar_with_bad_checksum_is_not_detected():
-    assert found("aadhaar 2345 6789 0123") == []
+def test_aadhaar_with_bad_checksum_is_only_ask():
+    # Fails Verhoeff, so never a confirmed Aadhaar; next to the word "aadhaar" it is still
+    # hidden (as "ask") because a typo must not leak the number.
+    assert found("aadhaar 2345 6789 0123") == [("AADHAAR", "2345 6789 0123", "ask")]
 
 
 @pytest.mark.parametrize("word", ["aadhaar", "Aadhar", "ADHAR", "uid", "KYC", "आधार"])
@@ -327,3 +329,47 @@ def test_uan_after_account_word_is_a_decoy():
 def test_ticket_number_is_a_decoy():
     [span] = rules.find_spans("KYC issue raised, ticket 553453861009 is open")
     assert span.action == "kept"
+
+
+# --- 12 Dec: gaps found by hand on the live site ---------------------------------------------
+
+
+def _found(text):
+    return found(text)
+
+
+def test_paytm_upi_handle_is_known():
+    # @ptyes is Paytm's Yes Bank handle; before, only the phone digits in front were hidden.
+    assert _found("bhej do 9810141212@ptyes pe") == [("UPI", "9810141212@ptyes", "masked")]
+
+
+def test_unknown_upi_handle_is_hidden_as_ask():
+    assert _found("pay rahul.k@newbank1 now") == [("UPI", "rahul.k@newbank1", "ask")]
+
+
+def test_email_is_not_taken_for_an_unknown_upi():
+    assert _found("mail rahul.k@example.com") == [("EMAIL", "rahul.k@example.com", "masked")]
+
+
+def test_checksum_failing_number_called_aadhaar_is_hidden_as_ask():
+    text = "mera adhaar number 765678998764 hai"
+    assert _found(text) == [("AADHAAR", "765678998764", "ask")]
+
+
+def test_checksum_failing_number_without_aadhaar_word_stays():
+    assert _found("order 765678998764 shipped") == []
+    assert _found("number 765678998764 note") == []
+
+
+def test_decoy_word_nearer_than_aadhaar_word_wins_for_failing_number():
+    assert _found("aadhaar linked, UAN 100123456789") == []
+
+
+def test_aadhaar_spelling_variants_are_context_words():
+    for word in ("aadhaar", "aadhar", "adhaar", "adhar", "AADHAAR"):
+        assert _found(f"{word} 2341 2341 2346") == [("AADHAAR", "2341 2341 2346", "masked")]
+
+
+@pytest.mark.parametrize("field", ["orderRef", "order_id", "txnId", "invoice_no", "utrNumber"])
+def test_decoy_field_names_keep_the_number(field):
+    assert found(f'"{field}": "{ORDER_ID}"') == [("AADHAAR", ORDER_ID, "kept")]

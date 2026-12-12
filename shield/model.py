@@ -20,6 +20,7 @@ text or any value: only counts and timings.
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import os
@@ -28,6 +29,7 @@ import threading
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -185,13 +187,57 @@ def endpoint_url(base: str) -> str:
     return base if base.endswith("/extract") else base + "/extract"
 
 
+# Keep-alive connections, one per worker thread and host. A new HTTPS connection from Render
+# (Singapore) to Modal (US East) costs about 0.5 s of TCP and TLS set-up (measured 12 Dec:
+# 0.58 s from India), paid on every request before; a reused one costs only the round trip.
+_CONNECTIONS = threading.local()
+
+
+def _connection(scheme: str, host: str, timeout: float) -> http.client.HTTPConnection:
+    pool = getattr(_CONNECTIONS, "pool", None)
+    if pool is None:
+        pool = _CONNECTIONS.pool = {}
+    conn = pool.get((scheme, host))
+    if conn is None:
+        cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+        conn = pool[(scheme, host)] = cls(host, timeout=timeout)
+    conn.timeout = timeout
+    if conn.sock is not None:
+        conn.sock.settimeout(timeout)
+    return conn
+
+
+def _drop_connection(scheme: str, host: str) -> None:
+    conn = getattr(_CONNECTIONS, "pool", {}).pop((scheme, host), None)
+    if conn is not None:
+        conn.close()
+
+
 def _post_json(url: str, payload: dict, timeout: float):
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(
-        url, data=body, method="POST", headers={"Content-Type": "application/json"}
-    )
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
-        return json.loads(response.read().decode("utf-8"))
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise ValueError("MODEL_URL must be an http(s) URL")
+    path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    headers = {"Content-Type": "application/json", "Connection": "keep-alive"}
+    for attempt in (1, 2):
+        conn = _connection(parts.scheme, parts.netloc, timeout)
+        reused = conn.sock is not None
+        try:
+            conn.request("POST", path, body=body, headers=headers)
+            response = conn.getresponse()
+            data = response.read()
+        except (http.client.HTTPException, OSError):
+            _drop_connection(parts.scheme, parts.netloc)
+            # A kept-alive connection the server has closed fails on first use: retry once
+            # on a fresh one. A fresh connection failing is a real failure.
+            if reused and attempt == 1:
+                continue
+            raise
+        if response.status >= 400:
+            raise OSError(f"model endpoint answered HTTP {response.status}")
+        return json.loads(data.decode("utf-8"))
+    raise OSError("unreachable")  # the loop always returns or raises
 
 
 def call_model(
@@ -239,12 +285,14 @@ def extract(
 
 # ---- warm-up ----
 #
-# The endpoint scales to zero when idle, and a cold start takes about 45 s (measured 12 Dec on
-# an L4), far past the 8 s budget, so the first requests after a quiet spell fall back to the
-# rules. The web page polls /api/health as it loads; the API then calls ``warm_up()``, which
-# wakes the endpoint in the background so the model is usually ready by the time text is sent.
+# The endpoint scales to zero when idle. A cold start takes about 90-100 s with vLLM
+# (deploy/modal_vllm.py; about 200 s for the first start after a deploy, while kernels compile)
+# and about 25 s with plain transformers (deploy/modal_app.py), measured 12 Dec on an L4. Both
+# are far past the 8 s budget, so requests during a wake-up fall back to the rules. The web page
+# polls /api/health as it loads; the API then calls ``warm_up()``, which wakes the endpoint in
+# the background so the model is usually ready by the time text is sent.
 
-WARM_UP_TIMEOUT_S = 120.0  # a cold start plus loading the weights
+WARM_UP_TIMEOUT_S = 300.0  # the slowest cold start (first after a deploy) plus margin
 READY_FOR_S = 240.0  # the endpoint stays up 300 s after its last request; stay a bit under
 
 
