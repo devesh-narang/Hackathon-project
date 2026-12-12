@@ -10,9 +10,10 @@ export type SpanSource = 'rule' | 'model'
 export type SpanAction = 'masked' | 'kept' | 'ask'
 
 export interface HealthResponse {
-  status: string
+  status: 'ok'
   model_loaded: boolean
   engine_version: string
+  model_status: 'off' | 'asleep' | 'waking' | 'ready'
 }
 
 export interface SampleItem {
@@ -77,7 +78,8 @@ export const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '')
 
 export function apiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  return `${API_BASE_URL}${normalizedPath}`
+  const requestBase = import.meta.env.DEV ? '' : API_BASE_URL
+  return `${requestBase}${normalizedPath}`
 }
 
 async function fetchJsonWithTimeout<T>(

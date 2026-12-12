@@ -11,7 +11,7 @@ export function MaskedTextOutput({ maskedText }: MaskedTextOutputProps) {
   const parts = maskedText.split(TOKEN_PATTERN)
 
   return (
-    <div className="min-h-[172px] rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13.5px] leading-7 whitespace-pre-wrap break-words">
+    <div className="min-h-[172px] rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] p-4 text-[13.5px] leading-7 text-[#e6f2ef] whitespace-pre-wrap break-words">
       {parts.map((part, idx) => {
         const match = EXACT_TOKEN_PATTERN.exec(part)
         if (!match) {
@@ -23,13 +23,13 @@ export function MaskedTextOutput({ maskedText }: MaskedTextOutputProps) {
           <span
             key={`chip-${idx}-${part}`}
             className={cn(
-              'mx-0.5 inline-flex items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-2.5 py-0.5 align-baseline font-mono text-[11.5px] font-semibold tracking-tight text-teal-800 transition-transform duration-200 hover:-translate-y-0.5',
+              'mx-0.5 inline-flex items-center gap-1.5 rounded-[2px] border border-[#2af5c8] bg-[#2af5c8]/10 px-2.5 py-0.5 align-baseline font-mono text-[11.5px] font-semibold tracking-tight text-[#2af5c8]',
             )}
           >
-            <span className="size-1.5 shrink-0 rounded-full bg-teal-600" aria-hidden="true" />
+            <span className="size-1.5 shrink-0 rounded-full bg-[#2af5c8]" aria-hidden="true" />
             <span>
               {label}
-              {suffix && <span className="font-medium text-teal-700/80">{suffix}</span>}
+              {suffix && <span className="font-medium text-[#7a948f]">{suffix}</span>}
             </span>
           </span>
         )
