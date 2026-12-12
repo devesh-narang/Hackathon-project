@@ -17,7 +17,6 @@ interface ScratchToRevealProps {
   minScratchPercentage?: number;
   className?: string;
   onComplete?: () => void;
-  gradientColors?: [string, string, string];
 }
 
 export const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
@@ -27,7 +26,6 @@ export const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
   onComplete,
   children,
   className,
-  gradientColors = ["#A97CF8", "#F38CB8", "#FDCC92"],
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isScratching, setIsScratching] = useState(false);
@@ -40,21 +38,29 @@ export const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d", { willReadFrequently: true });
     if (canvas && ctx) {
-      ctx.fillStyle = "#ccc";
+      const styles = getComputedStyle(canvas);
+      ctx.fillStyle = styles.backgroundColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const gradient = ctx.createLinearGradient(
-        0,
-        0,
-        canvas.width,
-        canvas.height,
-      );
-      gradient.addColorStop(0, gradientColors[0]);
-      gradient.addColorStop(0.5, gradientColors[1]);
-      gradient.addColorStop(1, gradientColors[2]);
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      ctx.strokeStyle = styles.color;
+      ctx.lineWidth = 1;
+      for (let offset = -height; offset < width; offset += 10) {
+        ctx.beginPath();
+        ctx.moveTo(offset, 0);
+        ctx.lineTo(offset + height, height);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = styles.color;
+      ctx.font = "600 16px Hind, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Scratch here", width / 2, height / 2);
     }
-  }, [gradientColors]);
+  }, [height, width]);
 
   const scratch = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
@@ -169,7 +175,7 @@ export const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
         ref={canvasRef}
         width={width}
         height={height}
-        className="absolute left-0 top-0"
+        className="absolute left-0 top-0 bg-tape text-paper"
         aria-hidden="true"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}

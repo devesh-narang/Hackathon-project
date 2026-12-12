@@ -237,19 +237,19 @@ export function PrivacyPlayground() {
     : 0
 
   return (
-    <div className="flex w-full flex-col gap-5 text-ink">
+    <div className="flex w-full flex-col gap-5 text-text">
       {/* Privacy Playground Card */}
-      <Card className="hud-card border-border bg-panel text-ink shadow-none rounded-[4px]">
+      <Card className="hud-card border-border bg-dossier text-text shadow-none rounded-[4px]">
         <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2 border-b border-border">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="font-display text-base font-bold text-ink sm:text-lg">
+              <CardTitle className="font-display text-base font-bold text-text sm:text-lg">
                 PRIVACY PLAYGROUND
               </CardTitle>
               {engineReady && usingMockData && (
                 <Badge
                   variant="outline"
-                  className="rounded-[2px] border border-border bg-page px-2 py-0.5 font-body text-sm text-muted"
+                  className="rounded-[2px] border border-border bg-field px-2 py-0.5 font-body text-sm text-muted"
                 >
                   DEMO MODE
                 </Badge>
@@ -265,7 +265,7 @@ export function PrivacyPlayground() {
               variant="ghost"
               size="xs"
               onClick={handleClear}
-              className="min-h-11 font-body text-sm text-muted hover:bg-dim hover:text-ink rounded-[4px]"
+              className="min-h-11 font-body text-sm text-muted hover:bg-raised hover:text-text rounded-[4px]"
             >
               <Eraser className="size-3.5 mr-1" />
               CLEAR
@@ -295,8 +295,8 @@ export function PrivacyPlayground() {
                     className={cn(
                       'min-h-11 h-auto rounded-[4px] px-3 py-1.5 font-body text-sm transition-colors duration-150',
                       isSelected
-                        ? 'bg-ink-blue text-ink-on-blue font-semibold hover:bg-ink-blue/90'
-                        : 'border-border bg-page text-ink hover:border-ink-blue hover:bg-dim',
+                        ? 'bg-raised text-text font-semibold hover:bg-raised/90'
+                        : 'border-border bg-field text-text hover:border-border hover:bg-raised',
                     )}
                   >
                     {sample.title}
@@ -315,12 +315,12 @@ export function PrivacyPlayground() {
               rows={5}
               aria-label="Input text to shield"
               aria-invalid={Boolean(validationError) || isOverLimit}
-              className="min-h-[140px] resize-y p-3.5 font-body text-base leading-relaxed bg-page border border-border text-ink placeholder:text-muted focus-visible:border-ink-blue focus-visible:ring-ink-blue/20 rounded-[4px]"
+              className="min-h-[140px] resize-y p-3.5 font-body text-base leading-relaxed bg-field border border-border text-text placeholder:text-muted focus-visible:border-border focus-visible:ring-border/60 rounded-[4px]"
             />
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div className="min-h-[1rem]">
                 {validationError && (
-                  <p role="alert" className="font-body text-sm font-semibold text-ink-blue">
+                  <p role="alert" className="font-body text-sm font-semibold text-tape-text">
                     {validationError}
                   </p>
                 )}
@@ -328,7 +328,7 @@ export function PrivacyPlayground() {
               <span
                 className={cn(
                   'font-body text-sm tabular-nums text-muted',
-                  isOverLimit && 'font-semibold text-ink-blue',
+                  isOverLimit && 'font-semibold text-tape-text',
                 )}
               >
                 {charCount.toLocaleString()} / {MAX_CHARS.toLocaleString()}
@@ -338,13 +338,13 @@ export function PrivacyPlayground() {
         </CardContent>
 
         {/* Footer controls bar */}
-        <CardFooter className="flex flex-col items-stretch justify-between gap-3 border-t border-border bg-page py-3.5 sm:flex-row sm:flex-wrap sm:items-center rounded-b-[4px]">
+        <CardFooter className="flex flex-col items-stretch justify-between gap-3 border-t border-border bg-field py-3.5 sm:flex-row sm:flex-wrap sm:items-center rounded-b-[4px]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {/* Mode toggle */}
             <div
               role="group"
               aria-label="Detection mode"
-              className="inline-flex w-full rounded-[4px] border border-border bg-dim p-0.5 sm:w-auto"
+              className="inline-flex w-full rounded-[4px] border border-border bg-raised p-0.5 sm:w-auto"
             >
               <button
                 type="button"
@@ -353,8 +353,8 @@ export function PrivacyPlayground() {
                 className={cn(
                   'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 font-body text-sm font-semibold transition-colors duration-150 sm:flex-initial',
                   mode === 'regex'
-                    ? 'bg-ink-blue text-ink-on-blue'
-                    : 'text-muted hover:text-ink',
+                    ? 'bg-raised text-text'
+                    : 'text-muted hover:text-text',
                 )}
               >
                 <Wrench className="size-3.5" />
@@ -367,8 +367,8 @@ export function PrivacyPlayground() {
                 className={cn(
                   'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 font-body text-sm font-semibold transition-colors duration-150 sm:flex-initial',
                   mode === 'finetuned'
-                    ? 'bg-ink-blue text-ink-on-blue'
-                    : 'text-muted hover:text-ink',
+                    ? 'bg-raised text-text'
+                    : 'text-muted hover:text-text',
                 )}
               >
                 <Sparkles className="size-3.5" />
@@ -383,12 +383,12 @@ export function PrivacyPlayground() {
                 value={preset}
                 onValueChange={(value) => setPreset(value as RedactPreset)}
               >
-                <SelectTrigger className="min-h-11 w-full font-body text-sm bg-page border border-border text-ink rounded-[4px] sm:w-[300px]" aria-label="Masking preset">
+                <SelectTrigger className="min-h-11 w-full font-body text-sm bg-field border border-border text-text rounded-[4px] sm:w-[300px]" aria-label="Masking preset">
                   <SelectValue placeholder="Choose preset" />
                 </SelectTrigger>
-                <SelectContent className="bg-page border border-border text-ink">
+                <SelectContent className="bg-field border border-border text-text">
                   {PRESET_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value} className="font-body text-sm focus:bg-dim focus:text-ink">
+                    <SelectItem key={opt.value} value={opt.value} className="font-body text-sm focus:bg-raised focus:text-text">
                       <span className="font-semibold">{opt.label}</span>
                       <span className="ml-1.5 text-sm text-muted">
                         {opt.hint}
@@ -404,7 +404,7 @@ export function PrivacyPlayground() {
             type="button"
             onClick={() => void handleShield()}
             disabled={redacting}
-            className="min-h-11 w-full font-body font-bold text-sm text-page bg-stamp hover:bg-stamp/90 rounded-[4px] px-6 sm:w-auto transition-colors"
+            className="min-h-11 w-full font-body font-bold text-sm text-paper bg-tape hover:bg-tape/90 rounded-[4px] px-6 sm:w-auto transition-colors"
           >
             {redacting ? (
               <>
@@ -423,22 +423,22 @@ export function PrivacyPlayground() {
 
       {/* Output Card or Empty State */}
       {redactResult ? (
-        <Card className="relative hud-card border-border bg-panel text-ink shadow-none rounded-[4px]">
+        <Card className="relative hud-card border-border bg-dossier text-text shadow-none rounded-[4px]">
           {redacting && <BorderBeam duration={0.2} repeatDelay={0.8} />}
           <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
-              <CardTitle className="font-display text-base font-bold text-ink sm:text-lg">
+              <CardTitle className="font-display text-base font-bold text-text sm:text-lg">
                 SHIELDED OUTPUT
               </CardTitle>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge
                   variant="secondary"
-                  className="rounded-[2px] border border-border bg-page px-2.5 py-0.5 font-body text-sm font-medium text-muted tabular-nums"
+                  className="rounded-[2px] border border-border bg-field px-2.5 py-0.5 font-body text-sm font-medium text-muted tabular-nums"
                 >
                   <Clock className="size-4 text-muted mr-1" />
                   {redactResult.latency_ms} ms
                 </Badge>
-                <Badge className="rounded-[2px] border border-stamp bg-stamp/10 px-2.5 py-0.5 font-body text-sm font-semibold text-stamp">
+                <Badge className="rounded-[2px] border border-tape bg-tape/10 px-2.5 py-0.5 font-body text-sm font-semibold text-tape-text">
                   {maskedCount} {maskedCount === 1 ? 'ITEM' : 'ITEMS'} MASKED
                 </Badge>
                 {keptCount > 0 && (
@@ -452,7 +452,7 @@ export function PrivacyPlayground() {
                 {redactResult.fallback_used && (
                   <Badge
                     variant="outline"
-                    className="rounded-[2px] border-border bg-page px-2.5 py-0.5 font-body text-sm text-muted"
+                    className="rounded-[2px] border-border bg-field px-2.5 py-0.5 font-body text-sm text-muted"
                   >
                     RULES FALLBACK
                   </Badge>
@@ -465,11 +465,11 @@ export function PrivacyPlayground() {
               variant="outline"
               size="sm"
               onClick={() => void handleCopyMasked()}
-              className="min-h-11 w-full rounded-[4px] border-border bg-page font-body text-sm text-ink-blue hover:bg-dim sm:w-auto"
+              className="min-h-11 w-full rounded-[4px] border-border bg-field font-body text-sm text-text hover:bg-raised sm:w-auto"
             >
               {copied ? (
                 <>
-                  <Check className="size-4 text-ink-blue mr-1" />
+                  <Check className="size-4 text-text mr-1" />
                   COPIED
                 </>
               ) : (
@@ -487,7 +487,7 @@ export function PrivacyPlayground() {
                 <div className="flex items-center justify-between font-body text-sm font-semibold text-muted">
                   <span>BEFORE (DETECTED SPANS)</span>
                 </div>
-                <div className="p-3 bg-page border border-border rounded-[4px]">
+                <div className="p-3 bg-field border border-border rounded-[4px]">
                   <HighlightedText text={analyzedText} spans={redactResult.spans} />
                 </div>
               </div>
@@ -497,12 +497,12 @@ export function PrivacyPlayground() {
                   <span>AFTER (RESTOREABLE PLACEHOLDERS)</span>
                   {redactResult.vault_id && (
                     <span className="inline-flex items-center gap-1.5 font-body text-sm text-muted">
-                      <span className="size-1.5 rounded-full bg-ink-blue" />
+                      <span className="size-1.5 rounded-full bg-raised" />
                       VAULT ACTIVE
                     </span>
                   )}
                 </div>
-                <div className="p-3 bg-page border border-border rounded-[4px]">
+                <div className="p-3 bg-dossier border border-border rounded-[4px]">
                   <MaskedTextOutput maskedText={redactResult.masked_text} />
                 </div>
               </div>
@@ -510,29 +510,29 @@ export function PrivacyPlayground() {
           </CardContent>
         </Card>
       ) : (
-        <div className="relative rounded-[4px] border border-dashed border-border bg-page px-6 py-8 text-center">
+        <div className="relative rounded-[4px] border border-dashed border-border bg-field px-6 py-8 text-center">
           {redacting && <BorderBeam duration={0.2} repeatDelay={0.8} />}
           <div className="mx-auto flex max-w-md flex-col items-center gap-2.5">
-            <div className="flex size-10 items-center justify-center rounded-[4px] border border-border bg-panel text-ink-blue">
+            <div className="flex size-10 items-center justify-center rounded-[4px] border border-border bg-dossier text-text">
               <ShieldCheck className="size-5" />
             </div>
             <div className="space-y-1">
-              <p className="font-display text-base font-bold text-ink">
+              <p className="font-display text-base font-bold text-text">
                 SIDE-BY-SIDE REDACTION PREVIEW
               </p>
               <p className="font-body text-sm leading-relaxed text-muted">
                 Pick a sample above or enter your text, then click{' '}
-                <span className="text-ink-blue font-semibold">SHIELD IT</span> to inspect detected PII spans.
+                <span className="text-text font-semibold">SHIELD IT</span> to inspect detected PII spans.
               </p>
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-[2px] border border-stamp bg-stamp/10 px-2 py-0.5 font-body text-sm font-semibold text-stamp">
+              <span className="inline-flex items-center gap-1 rounded-[2px] border border-tape bg-tape/10 px-2 py-0.5 font-body text-sm font-semibold text-tape-text">
                 &lt;AADHAAR_1&gt;
               </span>
-              <span className="inline-flex items-center gap-1 rounded-[2px] border border-stamp bg-stamp/10 px-2 py-0.5 font-body text-sm font-semibold text-stamp">
+              <span className="inline-flex items-center gap-1 rounded-[2px] border border-tape bg-tape/10 px-2 py-0.5 font-body text-sm font-semibold text-tape-text">
                 &lt;PAN_1&gt;
               </span>
-              <span className="inline-flex items-center gap-1 rounded-[2px] border border-stamp bg-stamp/10 px-2 py-0.5 font-body text-sm font-semibold text-stamp">
+              <span className="inline-flex items-center gap-1 rounded-[2px] border border-tape bg-tape/10 px-2 py-0.5 font-body text-sm font-semibold text-tape-text">
                 &lt;UPI_1&gt;
               </span>
             </div>

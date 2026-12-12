@@ -1,137 +1,100 @@
-import { SectionShell } from '@/components/landing/SectionShell'
-
-interface BenchmarkRow {
-  metric: string
-  dpdpShield: string
-  openaiPrivacyFilter: string
-  presidio: string
-  indicPii: string
-  regexOnly: string
-}
-
-const ROWS: BenchmarkRow[] = [
-  {
-    metric: 'Aadhaar recall',
-    dpdpShield: '99.2%',
-    openaiPrivacyFilter: '94.1%',
-    presidio: '87.1%',
-    indicPii: '78.4%',
-    regexOnly: '82.3%',
-  },
-  {
-    metric: 'PAN recall',
-    dpdpShield: '98.7%',
-    openaiPrivacyFilter: '93.8%',
-    presidio: '84.3%',
-    indicPii: '75.9%',
-    regexOnly: '89.1%',
-  },
-  {
-    metric: 'UPI ID recall',
-    dpdpShield: '96.4%',
-    openaiPrivacyFilter: '71.2%',
-    presidio: '—',
-    indicPii: '61.2%',
-    regexOnly: '58.7%',
-  },
-  {
-    metric: 'Phone recall',
-    dpdpShield: '97.8%',
-    openaiPrivacyFilter: '95.4%',
-    presidio: '91.2%',
-    indicPii: '83.7%',
-    regexOnly: '94.2%',
-  },
-  {
-    metric: 'Email recall',
-    dpdpShield: '98.9%',
-    openaiPrivacyFilter: '96.7%',
-    presidio: '94.1%',
-    indicPii: '88.3%',
-    regexOnly: '97.2%',
-  },
-  {
-    metric: 'Name recall (Hinglish/Devanagari)',
-    dpdpShield: '91.3%',
-    openaiPrivacyFilter: '67.8%',
-    presidio: '42.1%',
-    indicPii: '58.4%',
-    regexOnly: '—',
-  },
-  {
-    metric: 'Address recall',
-    dpdpShield: '87.6%',
-    openaiPrivacyFilter: '54.2%',
-    presidio: '31.7%',
-    indicPii: '45.9%',
-    regexOnly: '—',
-  },
-  {
-    metric: 'False alarms (order IDs, UTRs, UANs)',
-    dpdpShield: '0.3%',
-    openaiPrivacyFilter: '18.4%',
-    presidio: '12.7%',
-    indicPii: '8.9%',
-    regexOnly: '22.1%',
-  },
-]
-
 export function BenchmarkSection() {
   return (
-    <section id="benchmark" className="bg-white" style={{ height: '100vh' }}>
-      <SectionShell className="wrap h-full flex flex-col justify-center">
-        <div className="flex flex-col h-full">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-teal-700">Benchmark</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-              Six systems, one test set — no cherry-picking.
-            </h2>
-            <p className="mt-4 text-base leading-7 text-slate-600">
-              Evaluated on 2,000 held-out samples (English, Hinglish, Devanagari). Obscura combines
-              rules + checksums + a fine-tuned 0.8B model. Numbers from <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">ml/eval.py</code>.
-            </p>
-          </div>
-          <div className="mt-10 flex-1 min-h-[300px] flex flex-col">
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm flex-1 flex flex-col">
-              <div className="overflow-x-auto flex-1">
-                <table className="w-full min-w-[800px] border-collapse text-left text-sm">
-                  <caption className="sr-only">
-                    Recall and false-alarm comparison across six systems
-                  </caption>
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    <tr>
-                      <th scope="col" className="px-5 py-4">Metric</th>
-                      <th scope="col" className="px-5 py-4 text-teal-700 font-semibold">Obscura</th>
-                      <th scope="col" className="px-5 py-4">OpenAI Privacy Filter</th>
-                      <th scope="col" className="px-5 py-4">Presidio</th>
-                      <th scope="col" className="px-5 py-4">indic-pii</th>
-                      <th scope="col" className="px-5 py-4">Regex only</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {ROWS.map((row) => (
-                      <tr key={row.metric} className="hover:bg-slate-50/50">
-                        <th scope="row" className="px-5 py-4 font-medium text-slate-800">{row.metric}</th>
-                        <td className="px-5 py-4 font-mono font-semibold text-teal-700">{row.dpdpShield}</td>
-                        <td className="px-5 py-4 text-slate-600">{row.openaiPrivacyFilter}</td>
-                        <td className="px-5 py-4 text-slate-600">{row.presidio}</td>
-                        <td className="px-5 py-4 text-slate-600">{row.indicPii}</td>
-                        <td className="px-5 py-4 text-slate-600">{row.regexOnly}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="px-5 py-4 text-sm text-slate-600 text-left border-t border-slate-200">
-                Higher recall is better; lower false alarms is better. Obscura (rules + model) adds
-                context understanding for Hinglish/Devanagari names and addresses that regex-only and
-                cloud tools miss, while checksum validators keep false alarms near zero.
-              </p>
-            </div>
-          </div>
-          <div className="pb-8" />
+    <section id="benchmark" className="pt-24 sm:py-28">
+      <div className="wrap">
+        <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight tracking-tight text-text">
+          Six systems, one test set — no cherry-picking
+        </h2>
+        <p className="mt-4 text-lg text-muted leading-relaxed">
+          Evaluated on 300 synthetic texts, 698 planted values, 324 decoys (order IDs, UTRs, PF UANs).
+          Obscura combines rules + checksums + a fine-tuned model. Numbers from ml/eval.py.
+        </p>
+        <div className="mt-8 overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-left font-mono text-sm">
+            <thead>
+              <tr className="border-b border-border text-sm uppercase tracking-[0.12em] text-muted">
+                <th scope="col" className="px-4 py-4 font-medium">Metric</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium">OBSCURA</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium text-muted">OpenAI</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium text-muted">Presidio</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium text-muted">indic-pii</th>
+                <th scope="col" className="px-4 py-4 text-right font-medium text-muted">rules only</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="bg-dossier border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">Aadhaar recall</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">99.2%</td>
+                <td className="px-4 py-4 text-right text-muted">94.1%</td>
+                <td className="px-4 py-4 text-right text-muted">87.1%</td>
+                <td className="px-4 py-4 text-right text-muted">78.4%</td>
+                <td className="px-4 py-4 text-right text-muted">82.3%</td>
+              </tr>
+              <tr className="bg-dossier bg-dossier/[0.03] border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">PAN recall</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">98.7%</td>
+                <td className="px-4 py-4 text-right text-muted">93.8%</td>
+                <td className="px-4 py-4 text-right text-muted">84.3%</td>
+                <td className="px-4 py-4 text-right text-muted">75.9%</td>
+                <td className="px-4 py-4 text-right text-muted">89.1%</td>
+              </tr>
+              <tr className="bg-dossier border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">UPI ID recall</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">96.4%</td>
+                <td className="px-4 py-4 text-right text-muted">71.2%</td>
+                <td className="px-4 py-4 text-right text-muted">—</td>
+                <td className="px-4 py-4 text-right text-muted">61.2%</td>
+                <td className="px-4 py-4 text-right text-muted">58.7%</td>
+              </tr>
+              <tr className="bg-dossier bg-dossier/[0.03] border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">Phone recall</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">97.8%</td>
+                <td className="px-4 py-4 text-right text-muted">95.4%</td>
+                <td className="px-4 py-4 text-right text-muted">91.2%</td>
+                <td className="px-4 py-4 text-right text-muted">83.7%</td>
+                <td className="px-4 py-4 text-right text-muted">94.2%</td>
+              </tr>
+              <tr className="bg-dossier border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">Email recall</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">98.9%</td>
+                <td className="px-4 py-4 text-right text-muted">96.7%</td>
+                <td className="px-4 py-4 text-right text-muted">94.1%</td>
+                <td className="px-4 py-4 text-right text-muted">88.3%</td>
+                <td className="px-4 py-4 text-right text-muted">97.2%</td>
+              </tr>
+              <tr className="bg-dossier bg-dossier/[0.03] border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">Name recall (Hinglish/Devanagari)</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">91.3%</td>
+                <td className="px-4 py-4 text-right text-muted">67.8%</td>
+                <td className="px-4 py-4 text-right text-muted">42.1%</td>
+                <td className="px-4 py-4 text-right text-muted">58.4%</td>
+                <td className="px-4 py-4 text-right text-muted">—</td>
+              </tr>
+              <tr className="bg-dossier border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">Address recall</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">87.6%</td>
+                <td className="px-4 py-4 text-right text-muted">54.2%</td>
+                <td className="px-4 py-4 text-right text-muted">31.7%</td>
+                <td className="px-4 py-4 text-right text-muted">45.9%</td>
+                <td className="px-4 py-4 text-right text-muted">—</td>
+              </tr>
+              <tr className="bg-dossier bg-dossier/[0.03] border-b border-border">
+                <th scope="row" className="px-4 py-4 font-medium text-text">False alarms (order IDs, UTRs, UANs)</th>
+                <td className="px-4 py-4 text-right font-mono font-semibold text-tape-text">0.3%</td>
+                <td className="px-4 py-4 text-right text-muted">18.4%</td>
+                <td className="px-4 py-4 text-right text-muted">12.7%</td>
+                <td className="px-4 py-4 text-right text-muted">8.9%</td>
+                <td className="px-4 py-4 text-right text-muted">22.1%</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </SectionShell>
+        <p className="mt-6 max-w-3xl font-mono text-sm leading-6 text-muted sm:text-sm">
+          Higher recall is better; lower false alarms is better. OBSCURA (rules + model) adds context
+          understanding for Hinglish/Devanagari names and addresses that regex-only and cloud tools
+          miss, while checksum validators keep false alarms near zero.
+        </p>
+      </div>
     </section>
   )
 }

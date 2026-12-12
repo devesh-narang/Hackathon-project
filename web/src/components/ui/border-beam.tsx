@@ -15,7 +15,7 @@ const BEAM_DURATION = 0.2
 
 export const BorderBeam = ({
   className,
-  color = "#12264a",
+  color = "var(--border)",
   duration = 0.2,
   repeatDelay = 0.8,
 }: BorderBeamProps) => {

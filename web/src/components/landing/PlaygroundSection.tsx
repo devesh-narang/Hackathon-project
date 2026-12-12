@@ -4,12 +4,10 @@ export function PlaygroundSection() {
   return (
     <section id="playground" className="scroll-mt-24 py-20 sm:py-28">
       <div className="wrap">
-        <div className="mb-8 flex items-end justify-between gap-6">
-          <h2 className="font-heading text-4xl leading-none sm:text-6xl">
-            TRY IT <span className="text-transparent [-webkit-text-stroke:1px_#e6f2ef]">LIVE</span>
-          </h2>
-        </div>
-        <div className="hud-card p-3 sm:p-6">
+        <h2 className="font-display text-4xl font-bold leading-tight text-text sm:text-5xl">
+          Try it on your own text.
+        </h2>
+        <div className="mt-8">
           <PrivacyPlayground />
         </div>
       </div>

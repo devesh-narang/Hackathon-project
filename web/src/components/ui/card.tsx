@@ -11,7 +11,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-[4px] border border-border bg-panel py-(--card-spacing) text-sm text-ink shadow-none [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3.5)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[4px] *:[img:last-child]:rounded-b-[4px]",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-[4px] border border-border bg-dossier py-(--card-spacing) text-sm text-text shadow-none [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3.5)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[4px] *:[img:last-child]:rounded-b-[4px]",
         className
       )}
       {...props}
@@ -37,7 +37,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-display text-base leading-snug font-semibold tracking-tight text-ink group-data-[size=sm]/card:text-sm",
+        "font-display text-base leading-snug font-semibold tracking-tight text-text group-data-[size=sm]/card:text-sm",
         className
       )}
       {...props}
@@ -83,7 +83,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-[4px] border-t border-border bg-page p-(--card-spacing)",
+        "flex items-center rounded-b-[4px] border-t border-border bg-field p-(--card-spacing)",
         className
       )}
       {...props}

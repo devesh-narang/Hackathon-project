@@ -8,15 +8,15 @@ const systems = [
 
 export function Results() {
   return (
-    <section id="results" className="pt-24 sm:py-28">
-      <div className="wrap">
-        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
+    <section id="results" className="scroll-mt-24 py-5 md:py-8">
+      <div className="mx-auto w-[min(100%-32px,1100px)]">
+        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-text sm:text-5xl">
           How much still gets through
         </h2>
-        <p className="mt-4 text-lg text-muted sm:text-sm">
+        <p className="mt-4 text-base text-muted">
           300 synthetic texts, 698 planted values, 324 decoys (order IDs, UTRs, PF UANs). Our own test set.
         </p>
-        <div className="mt-8 overflow-x-auto">
+        <div className="mt-8 overflow-x-auto rounded-[4px] border border-border bg-dossier">
           <table className="w-full min-w-[760px] border-collapse text-left font-body text-[15px]">
             <thead>
               <tr className="border-b border-border text-sm text-muted">
@@ -30,7 +30,7 @@ export function Results() {
             <tbody>
               {systems.map(([name, visible, decoys, intact, time, highlighted]) => (
                 <tr key={name} className={`border-b border-border last:border-b-0 ${
-                  highlighted ? 'bg-dim text-ink' : 'text-muted'
+                  highlighted ? 'bg-raised text-text' : 'text-muted'
                 }`}>
                   <th scope="row" className="px-4 py-4 text-left font-medium">{name}</th>
                   <td className="px-4 py-4 text-right">{visible}</td>

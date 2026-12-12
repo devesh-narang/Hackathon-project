@@ -1,37 +1,34 @@
-import { Bot, ClipboardList, Database, FileOutput, ScrollText } from 'lucide-react'
-
-const USE_CASES = [
-  { title: 'AI prompt gateway', icon: Bot },
-  { title: 'BPO ticket masking', icon: ClipboardList },
-  { title: 'Log scrubbing', icon: ScrollText },
-  { title: 'Vendor export minimiser', icon: FileOutput },
-  { title: 'Redacted test datasets', icon: Database },
-]
-
 export function UseCasesSection() {
   return (
-    <section id="use-cases" className="relative scroll-mt-24 overflow-hidden py-20 sm:py-28">
-      <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="wrap relative">
-        <h2 className="font-heading text-4xl leading-tight sm:text-6xl">
-          A WORLD OF{' '}
-          <span className="word-cycle relative inline-block min-w-[5.5ch] align-baseline text-[#60746f]" aria-label="LOGS, TICKETS, PROMPTS, EXPORTS">
-            <span aria-hidden="true">LOGS</span>
-            <span aria-hidden="true">TICKETS</span>
-            <span aria-hidden="true">PROMPTS</span>
-            <span aria-hidden="true">EXPORTS</span>
-          </span>
+    <section id="use-cases" className="pt-24 sm:py-28">
+      <div className="wrap">
+        <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight tracking-tight text-text">
+          A WORLD OF
         </h2>
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {USE_CASES.map((item) => {
-            const Icon = item.icon
-            return (
-              <article key={item.title} className="hud-card flex min-h-32 flex-col justify-between p-4">
-                <Icon size={20} strokeWidth={1.5} className="text-[#e6f2ef]" aria-hidden="true" />
-                <h3 className="mt-6 text-sm font-semibold leading-5 text-[#e6f2ef]">{item.title}</h3>
-              </article>
-            )
-          })}
+        <div className="mt-6 prose prose-sm text-muted">
+          <p>OBSCURA integrates into everyday workflows where Indian PII appears:</p>
+          <ul className="list-decimal list-inside space-y-3">
+            <li>
+              <span className="font-mono text-sm uppercase tracking-wider text-muted">AI prompt gateway</span>
+              <span className="font-medium">Mask text before sending to an LLM. Runs locally; tokens can be reversed if needed.</span>
+            </li>
+            <li>
+              <span className="font-mono text-sm uppercase tracking-wider text-muted">BPO ticket masking</span>
+              <span className="font-medium">Scrub support tickets and chat logs before they reach analytics or storage.</span>
+            </li>
+            <li>
+              <span className="font-mono text-sm uppercase tracking-wider text-muted">Log scrubbing</span>
+              <span className="font-medium">Prevent PII from appearing in application logs and debugging output.</span>
+            </li>
+            <li>
+              <span className="font-mono text-sm uppercase tracking-wider text-muted">Vendor export minimiser</span>
+              <span className="font-medium">Strip names, Aadhaar and account numbers before sharing data with third parties.</span>
+            </li>
+            <li>
+              <span className="font-mono text-sm uppercase tracking-wider text-muted">Redacted test datasets</span>
+              <span className="font-medium">Generate synthetic test data that preserves structure without exposing real values.</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>

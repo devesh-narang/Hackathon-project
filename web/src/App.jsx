@@ -7,45 +7,30 @@ import { Navbar } from './components/landing/Navbar.jsx'
 import { Playground } from './components/landing/Playground.jsx'
 import { Results } from './components/landing/Results.jsx'
 import { UseCases } from './components/landing/UseCases.jsx'
+import { SectionShell } from './components/landing/SectionShell'
 import { TooltipProvider } from './components/ui/tooltip'
 import { Toaster } from './components/ui/sonner'
 
 export default function App() {
   useEffect(() => {
-    const sections = document.querySelectorAll('.reveal-section')
-    if (!('IntersectionObserver' in window)) {
-      sections.forEach((section) => section.classList.add('is-visible'))
-      return
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
-          observer.unobserve(entry.target)
-        }
-      })
-    }, { threshold: 0.08 })
-
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
+    return () => {}
   }, [])
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen overflow-x-clip bg-page text-ink">
+      <div className="min-h-screen overflow-x-clip bg-field text-text">
         <Navbar />
         <main id="main">
-          <div className="reveal-section"><Hero /></div>
-          <div className="reveal-section"><Metrics /></div>
-          <div className="reveal-section"><FeatureStrip /></div>
-          <div className="reveal-section"><Playground /></div>
-          <div className="reveal-section"><Results /></div>
-          <div className="reveal-section"><UseCases /></div>
+          <SectionShell><Hero /></SectionShell>
+          <SectionShell><Metrics /></SectionShell>
+          <SectionShell><FeatureStrip /></SectionShell>
+          <SectionShell><Playground /></SectionShell>
+          <SectionShell><Results /></SectionShell>
+          <SectionShell><UseCases /></SectionShell>
         </main>
         <div className="reveal-section"><Footer /></div>
+        <Toaster />
       </div>
-      <Toaster />
     </TooltipProvider>
   )
 }

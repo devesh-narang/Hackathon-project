@@ -28,8 +28,8 @@ export const AnimatedBeam = ({
   containerRef,
   fromRef,
   toRef,
-  pathColor = "#d5dbe8",
-  beamColor = "#12264a",
+  pathColor = "var(--border)",
+  beamColor = "var(--text)",
   duration = 0.2,
   repeatDelay = 1.2,
 }: AnimatedBeamProps) => {

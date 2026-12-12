@@ -4,20 +4,20 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const badgeVariants = cva(
-  "group/badge inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[2px] border border-transparent px-2 py-0.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:border-ink-blue focus-visible:ring-2 focus-visible:ring-ink-blue/20 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/30 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[2px] border border-transparent px-2 py-0.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:border-text focus-visible:ring-2 focus-visible:ring-border/60 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-tape-text aria-invalid:ring-tape-text/30 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
-        default: "bg-stamp text-page [a]:hover:bg-stamp/90",
+        default: "bg-tape text-paper [a]:hover:bg-tape/90",
         secondary:
-          "bg-dim text-ink [a]:hover:bg-border",
+          "bg-raised text-text [a]:hover:bg-border",
         destructive:
-          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
+          "bg-tape/10 text-tape-text focus-visible:ring-tape-text/20 dark:bg-tape/20 dark:focus-visible:ring-tape-text/40 [a]:hover:bg-tape/20",
         outline:
-          "border-border text-ink [a]:hover:bg-dim [a]:hover:text-muted",
+          "border-border text-text [a]:hover:bg-raised [a]:hover:text-text",
         ghost:
-          "text-muted hover:bg-dim hover:text-ink",
-        link: "text-ink-blue underline-offset-4 hover:underline",
+          "text-muted hover:bg-raised hover:text-text",
+        link: "text-text underline-offset-4 hover:underline",
       },
     },
     defaultVariants: {

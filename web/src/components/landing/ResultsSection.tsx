@@ -8,13 +8,18 @@ const SYSTEMS = [
 
 export function ResultsSection() {
   return (
-    <section id="results" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="results" className="pt-24 sm:py-28">
       <div className="wrap">
-        <h2 className="font-heading text-3xl leading-tight sm:text-5xl">MEASURED, NOT CLAIMED</h2>
-        <div className="mt-8 overflow-x-auto border-y border-white/15">
-          <table className="w-full min-w-[760px] border-collapse text-left font-mono text-xs">
+        <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight tracking-tight text-text">
+          HOW MUCH STILL GETS THROUGH
+        </h2>
+        <p className="mt-4 text-lg text-muted sm:text-sm">
+          300 synthetic texts, 698 planted values, 324 decoys (order IDs, UTRs, PF UANs). Our own test set.
+        </p>
+        <div className="mt-8 overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-left font-mono text-sm">
             <thead>
-              <tr className="border-b border-white/15 text-[10px] uppercase tracking-[0.12em] text-[#7a948f]">
+              <tr className="border-b border-border text-sm uppercase tracking-[0.12em] text-muted">
                 <th scope="col" className="px-4 py-4 font-medium">System</th>
                 <th scope="col" className="px-4 py-4 text-right font-medium">Left visible</th>
                 <th scope="col" className="px-4 py-4 text-right font-medium">Decoys hidden by mistake</th>
@@ -26,8 +31,8 @@ export function ResultsSection() {
               {SYSTEMS.map((system) => (
                 <tr
                   key={system.name}
-                  className={`border-b border-white/10 last:border-b-0 ${
-                    system.highlighted ? 'bg-[#2af5c8]/[0.08] text-[#2af5c8]' : 'text-[#b0c1bd]'
+                  className={`border-b border-border last:border-b-0 ${
+                    system.highlighted ? 'bg-raised text-text' : 'text-muted'
                   }`}
                 >
                   <th scope="row" className="px-4 py-4 text-left font-medium">{system.name}</th>
@@ -40,8 +45,8 @@ export function ResultsSection() {
             </tbody>
           </table>
         </div>
-        <p className="mt-6 max-w-3xl font-mono text-xs leading-6 text-[#7a948f] sm:text-sm">
-          300 synthetic texts, 698 planted values, 324 decoys. Our own test set. Our decoy false-hide rate (9.9%) is an open trade-off.
+        <p className="mt-6 max-w-3xl font-mono text-sm leading-6 text-muted sm:text-sm">
+          Note: Our decoy false-hide rate (9.9%) is higher than rules-only (8.3%). We are working on it.
         </p>
       </div>
     </section>

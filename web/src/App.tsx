@@ -6,7 +6,7 @@ import { MetricsSection } from '@/components/landing/MetricsSection'
 import { PlaygroundSection } from '@/components/landing/PlaygroundSection'
 import { ResultsSection } from '@/components/landing/ResultsSection'
 import { UseCasesSection } from '@/components/landing/UseCasesSection'
-import { NavbarSection } from '@/components/landing/NavbarSection'
+import { Navbar } from '@/components/landing/Navbar'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
@@ -33,8 +33,8 @@ function App() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen w-full overflow-x-clip bg-[#05090a] text-[#e6f2ef]">
-        <NavbarSection />
+      <div className="min-h-screen w-full overflow-x-clip bg-field text-text">
+        <Navbar />
         <main id="main">
           <div data-reveal className="reveal"><HeroSection /></div>
           <div data-reveal className="reveal"><MetricsSection /></div>

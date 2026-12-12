@@ -8,13 +8,13 @@ const cases = [
 
 export function UseCases() {
   return (
-    <section id="use-cases" className="scroll-mt-24 py-3 sm:py-4">
+    <section id="use-cases" className="scroll-mt-24 py-5 md:py-8">
       <div className="mx-auto w-[min(100%-32px,1100px)]">
-        <h2 className="font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Use cases</h2>
+        <h2 className="font-display text-4xl font-bold leading-tight text-text sm:text-5xl">Use cases</h2>
         <ul className="mt-4 border-t border-border">
           {cases.map(([title, description]) => (
             <li key={title} className="border-b border-border py-3">
-              <h3 className="text-xl font-bold text-ink">{title}</h3>
+              <h3 className="text-xl font-bold text-text">{title}</h3>
               <p className="mt-2 text-base leading-7 text-muted">{description}</p>
             </li>
           ))}

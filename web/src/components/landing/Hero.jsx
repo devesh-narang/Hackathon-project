@@ -11,25 +11,25 @@ export function Hero() {
   const shouldReduceMotion = useReducedMotion()
 
   return (
-    <section className="hero-background relative pb-12 pt-24 sm:pb-16 sm:pt-28">
-      <div className="mx-auto grid w-[min(100%-32px,1100px)] items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <section className="hero-background relative py-12">
+      <div className="mx-auto grid w-[min(100%-32px,1100px)] items-center gap-8 min-[960px]:grid-cols-[1.1fr_1fr] min-[960px]:gap-12">
         <div>
-          <h1 className="max-w-[14ch] font-display text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.08] text-ink-on-blue">
+          <h1 className="max-w-[20ch] font-display text-[clamp(2.5rem,4.5vw,4rem)] leading-[1.08] tracking-tight text-text">
             Your logs shouldn&apos;t know anyone&apos;s Aadhaar.
           </h1>
-          <p className="mt-3 max-w-xl text-lg leading-8 text-ink-on-blue sm:text-xl">
+          <p className="mt-3 max-w-xl text-lg leading-7 text-text sm:text-xl sm:leading-8">
             OBSCURA masks Aadhaar, PAN and UPI IDs in English, Hinglish and Devanagari before text reaches a log file or an LLM. It runs locally and the tokens can be reversed.
           </p>
           <a
             href="#playground"
-            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-[4px] bg-stamp px-5 py-2 font-body text-base font-bold text-page transition-[transform,opacity] duration-200 hover:bg-stamp/90"
+            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-[4px] bg-tape px-5 py-2 font-body text-base font-bold text-paper transition-[transform,opacity] duration-200 hover:bg-tape/90"
           >
             Try it live
           </a>
         </div>
 
         <div>
-          <div className="hud-panel bg-page p-5 text-ink sm:p-7">
+          <div className="rounded-[4px] border border-border bg-paper p-5 text-ink sm:p-7">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Example display mode">
             <button
               type="button"
@@ -39,7 +39,7 @@ export function Hero() {
                 setHoveredToken(null)
                 setPinnedToken(null)
               }}
-              className={`min-h-11 rounded-[4px] border px-4 py-2 text-base font-semibold transition-[transform,opacity] duration-200 ${shielded ? 'border-border bg-page text-ink hover:bg-dim' : 'border-ink-blue bg-ink-blue text-ink-on-blue'}`}
+              className={`min-h-11 rounded-[4px] border px-4 py-2 text-base font-semibold transition-[transform,opacity] duration-200 ${shielded ? 'border-border bg-dossier text-text hover:bg-raised' : 'border-border bg-raised text-text'}`}
             >
               Raw
             </button>
@@ -51,7 +51,7 @@ export function Hero() {
                 setHoveredToken(null)
                 setPinnedToken(null)
               }}
-              className={`min-h-11 rounded-[4px] border px-4 py-2 text-base font-semibold transition-[transform,opacity] duration-200 ${shielded ? 'border-ink-blue bg-ink-blue text-ink-on-blue' : 'border-border bg-page text-ink hover:bg-dim'}`}
+              className={`min-h-11 rounded-[4px] border px-4 py-2 text-base font-semibold transition-[transform,opacity] duration-200 ${shielded ? 'border-border bg-raised text-text' : 'border-border bg-dossier text-text hover:bg-raised'}`}
             >
               Shielded
             </button>
@@ -99,7 +99,7 @@ export function Hero() {
                       style={{ transformOrigin: 'left center' }}
                       className={`inline-block cursor-help whitespace-nowrap rounded-[2px] px-1.5 py-0.5 font-semibold leading-tight ${
                         isRevealed
-                          ? 'border border-stamp bg-page text-stamp'
+                          ? 'border border-tape bg-paper text-tape-text'
                           : 'redaction-bar'
                       }`}
                     >
@@ -110,7 +110,7 @@ export function Hero() {
                             speed={25}
                             maxIterations={8}
                             effect="fade"
-                            className="text-stamp"
+                            className="text-tape-text"
                           />
                         </Suspense>
                       ) : (
@@ -124,9 +124,13 @@ export function Hero() {
               )
             })}
           </p>
-          <p className="mt-2 text-base font-semibold">Order 482913746582 shipped</p>
+          <p className="mt-2 text-base font-semibold">
+            Order{' '}
+            <span className="underline decoration-ink-muted underline-offset-4">482913746582</span>{' '}
+            <span className="text-ink-muted">left alone</span>
+          </p>
           </div>
-          <p className="mt-3 text-sm text-ink-on-blue/80">Hover a bar to see its token.</p>
+          <p className="mt-3 text-sm text-text/80">Hover a bar to see its token.</p>
         </div>
       </div>
     </section>
