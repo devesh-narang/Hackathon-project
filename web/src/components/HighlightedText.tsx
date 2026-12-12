@@ -15,15 +15,21 @@ interface TextSegment {
 
 const ACTION_STYLES: Record<SpanAction, string> = {
   masked:
-    'bg-red-100 text-red-950 ring-1 ring-red-300 hover:bg-red-200/80 dark:bg-red-950/60 dark:text-red-100 dark:ring-red-800',
-  ask: 'bg-amber-100 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200/80 dark:bg-amber-950/60 dark:text-amber-100 dark:ring-amber-800',
-  kept: 'border border-dashed border-zinc-400 bg-zinc-100/70 text-zinc-700 hover:bg-zinc-200/60 dark:border-zinc-500 dark:bg-zinc-800/50 dark:text-zinc-200',
+    'bg-[#2af5c8]/10 text-[#e6f2ef] ring-1 ring-inset ring-[#2af5c8]/50 border-b-2 border-[#2af5c8]/70 hover:bg-[#2af5c8]/15',
+  ask: 'bg-[#0a1012] text-[#e6f2ef] ring-1 ring-inset ring-[#1c2a2d] border-b-2 border-[#7a948f] hover:bg-[#1c2a2d]',
+  kept: 'border border-dashed border-[#1c2a2d] bg-[#0a1012] text-[#7a948f] hover:bg-[#1c2a2d]',
+}
+
+const ACTION_DOT: Record<SpanAction, string> = {
+  masked: 'bg-[#2af5c8]',
+  ask: 'bg-[#7a948f]',
+  kept: 'bg-[#7a948f]',
 }
 
 const ACTION_LABEL: Record<SpanAction, string> = {
-  masked: 'masked',
-  ask: 'ask (masked fail-safe)',
-  kept: 'kept decoy',
+  masked: 'Masked',
+  ask: 'Ask · fail-safe masked',
+  kept: 'Kept decoy',
 }
 
 /**
@@ -79,7 +85,7 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
 
   return (
     <div className="space-y-3">
-      <div className="min-h-[140px] rounded-lg border bg-muted/20 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">
+      <div className="min-h-[172px] rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] p-4 text-[13.5px] leading-7 text-[#e6f2ef] whitespace-pre-wrap break-words">
         {segments.map((segment) => {
           if (!segment.span) {
             return <span key={segment.key}>{segment.content}</span>
@@ -94,22 +100,29 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
                 <mark
                   tabIndex={0}
                   className={cn(
-                    'inline cursor-help rounded px-1 py-0.5 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring',
+                    'mx-0.5 inline cursor-help rounded-[2px] px-1.5 py-0.5 font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#2af5c8]/40',
                     ACTION_STYLES[span.action],
                   )}
                 >
                   {segment.content}
                 </mark>
               </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-xs text-xs">
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex items-center gap-2 font-semibold">
-                    <span>{span.label}</span>
-                    <span className="opacity-75">• {ACTION_LABEL[span.action]}</span>
+              <TooltipContent side="top" className="min-w-[175px]">
+                <div className="flex w-full flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wide">
+                      <span className={cn('size-1.5 rounded-full', ACTION_DOT[span.action])} />
+                      {span.label}
+                    </span>
+                    <span className="rounded-[2px] bg-[#1c2a2d] px-1.5 py-0.5 text-[10px] font-medium text-[#7a948f]">
+                      {ACTION_LABEL[span.action]}
+                    </span>
                   </div>
-                  <div className="opacity-90">
-                    Source: <span className="font-mono">{span.source}</span> · Confidence:{' '}
-                    <span className="font-mono">{confidencePct}%</span>
+                  <div className="flex items-center justify-between gap-3 border-t border-[#1c2a2d] pt-1 text-[11px] text-[#7a948f]">
+                    <span>
+                      Source <span className="font-mono text-[#e6f2ef]">{span.source}</span>
+                    </span>
+                    <span className="font-mono tabular-nums text-[#e6f2ef]">{confidencePct}%</span>
                   </div>
                 </div>
               </TooltipContent>
@@ -118,17 +131,17 @@ export function HighlightedText({ text, spans }: HighlightedTextProps) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-4 text-[11.5px] text-[#7a948f]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm bg-red-200 ring-1 ring-red-400" />
+          <span className="inline-block size-2.5 rounded-sm bg-[#2af5c8]/10 ring-1 ring-[#2af5c8]/50" />
           Masked
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm bg-amber-200 ring-1 ring-amber-400" />
-          Ask
+          <span className="inline-block size-2.5 rounded-sm bg-[#1c2a2d] ring-1 ring-[#7a948f]/50" />
+          Ask (review)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm border border-dashed border-zinc-400 bg-zinc-100" />
+          <span className="inline-block size-2.5 rounded-sm border border-dashed border-[#1c2a2d] bg-[#0a1012]" />
           Kept decoy
         </span>
       </div>

@@ -1,26 +1,36 @@
-import { useState } from 'react'
-import { Loader2, Scale } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 
 import {
   COMPARE_SYSTEMS,
   compareSample,
   formatLatency,
+  getSamples,
+  SYSTEM_NAMES,
   type CompareResponse,
   type CompareSystem,
   type SampleItem,
-  SYSTEM_NAMES,
 } from '@/api'
 import { MaskedTextOutput } from '@/components/MaskedTextOutput'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 /** The same sample through all six systems, side by side (POST /api/compare). */
-export function ComparePanel({ samples }: { samples: SampleItem[] }) {
+export function CompareSection() {
+  const [samples, setSamples] = useState<SampleItem[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [data, setData] = useState<CompareResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    getSamples()
+      .then((res) => active && !res.isMock && setSamples(res.data))
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
 
   async function run(sampleId: string) {
     setSelected(sampleId)
@@ -36,52 +46,54 @@ export function ComparePanel({ samples }: { samples: SampleItem[] }) {
     }
   }
 
+  // The comparison needs the live API; without it the section has nothing true to show.
+  if (samples.length === 0) return null
   const sample = samples.find((s) => s.id === selected)
 
   return (
-    <Card>
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-          <Scale className="size-4" />
-          Compare with other tools
-        </CardTitle>
-        <CardDescription>
-          The same example through six systems. Ours and the rules run live; the others were run
-          offline with the same input (data/compare_precomputed.json).
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap gap-2">
+    <section id="compare" className="scroll-mt-24 py-20 sm:py-28">
+      <div className="mx-auto w-[min(100%-32px,1100px)]">
+        <h2 className="font-display text-3xl sm:text-5xl">SAME TEXT, SIX TOOLS</h2>
+        <p className="mt-4 max-w-3xl font-mono text-xs leading-6 text-[#7a948f] sm:text-sm">
+          Pick an example. Obscura and its rules run live; the other tools were run offline on the
+          same input (data/compare_precomputed.json).
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-2">
           {samples.map((s) => (
-            <Button
+            <button
               key={s.id}
               type="button"
-              size="sm"
-              variant={selected === s.id ? 'default' : 'outline'}
               onClick={() => void run(s.id)}
               disabled={loading}
-              className="h-auto py-1.5 text-xs"
+              aria-pressed={selected === s.id}
+              className={cn(
+                'rounded-[4px] border px-3 py-1.5 font-mono text-xs transition-all duration-150',
+                selected === s.id
+                  ? 'border-[#2af5c8] bg-[#2af5c8] font-bold text-[#05090a]'
+                  : 'border-[#2af5c8]/30 bg-[#0a1012] text-[#7a948f] hover:border-[#2af5c8] hover:text-[#2af5c8]',
+              )}
             >
               {s.title}
-            </Button>
+            </button>
           ))}
         </div>
 
         {loading && (
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" /> Running every system…
+          <p className="mt-5 flex items-center gap-2 font-mono text-xs text-[#7a948f]">
+            <Loader2 className="size-3.5 animate-spin text-[#2af5c8]" /> RUNNING EVERY SYSTEM…
           </p>
         )}
         {error && (
-          <p role="alert" className="text-xs font-medium text-destructive">
+          <p role="alert" className="mt-5 font-mono text-xs text-rose-400">
             {error}
           </p>
         )}
 
         {data && sample && !loading && (
-          <div className="space-y-3">
-            <div className="rounded-lg border bg-muted/30 p-3 text-xs leading-relaxed whitespace-pre-wrap break-words">
-              <span className="font-semibold">Input: </span>
+          <div className="mt-6 space-y-3">
+            <div className="rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-[#b0c1bd]">
+              <span className="font-semibold text-[#7a948f]">INPUT: </span>
               {sample.text}
             </div>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -91,22 +103,24 @@ export function ComparePanel({ samples }: { samples: SampleItem[] }) {
                   <div
                     key={name}
                     className={cn(
-                      'space-y-1.5 rounded-lg border p-3',
-                      name === 'finetuned' && 'border-primary/60 ring-1 ring-primary/30',
+                      'space-y-2 rounded-[4px] border p-3',
+                      name === 'finetuned'
+                        ? 'border-[#2af5c8]/60 bg-[#2af5c8]/[0.05]'
+                        : 'border-[#1c2a2d] bg-[#05090a]',
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-medium">
-                      <span>{SYSTEM_NAMES[name]}</span>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
+                      <span className={name === 'finetuned' ? 'text-[#2af5c8]' : 'text-[#b0c1bd]'}>
+                        {SYSTEM_NAMES[name]}
+                      </span>
                       {result && (
-                        <span className="font-mono text-muted-foreground">
-                          {formatLatency(result.latency_ms)}
-                        </span>
+                        <span className="text-[#7a948f]">{formatLatency(result.latency_ms)}</span>
                       )}
                     </div>
                     {result ? (
                       <MaskedTextOutput maskedText={result.masked_text} compact />
                     ) : (
-                      <p className="text-xs text-muted-foreground">Not run for this input.</p>
+                      <p className="font-mono text-xs text-[#7a948f]">Not run for this input.</p>
                     )}
                   </div>
                 )
@@ -114,7 +128,7 @@ export function ComparePanel({ samples }: { samples: SampleItem[] }) {
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

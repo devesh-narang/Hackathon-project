@@ -1,0 +1,2644 @@
+{
+ "page": "http://localhost:5173",
+ "url": "http://localhost:5173",
+ "at": "2026-12-12T08:33:44.060Z",
+ "out": "C:\\Users\\TANISHQ\\Desktop\\Hackathon-project\\web\\.taste-skill\\gate\\consistency",
+ "widths": [
+  {
+   "width": 1440,
+   "height": 900,
+   "screens": 10,
+   "held": 0,
+   "errors": [
+    "effect-kind: 2 files not read: react-dom_client.js (over 3 MB (3.1 MB)), lucide-react.js (over 3 MB (4.7 MB))"
+   ],
+   "findings": [
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1) > div.pointer-events-none.absolute",
+     "text": "",
+     "msg": "section.relative.overflow-hidden:nth-of-type(1) and section#the-problem run together: 1px between their content, on one ground",
+     "stop": 1,
+     "crop": "1440-23-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.text-sm.font-semibold",
+     "text": "Privacy Playground",
+     "msg": "its first line sits 1px under the top edge of section#playground, where the ground changes",
+     "stop": 3,
+     "crop": "1440-35-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-3xl.space-y-4 > span.inline-block.rounded-full",
+     "text": "CONTEXT + CHECKSUMS",
+     "msg": "its first line sits 6px under the top edge of section#tricky-cases, where the ground changes",
+     "stop": 4,
+     "crop": "1440-36-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.text-sm.font-semibold",
+     "text": "Use cases",
+     "msg": "its first line sits 1px under the top edge of section#use-cases, where the ground changes",
+     "stop": 5,
+     "crop": "1440-39-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5)",
+     "text": "Redacted test datasets Prepare safer fixtures fo",
+     "msg": "section#use-cases and section#benchmark run together: -46px between their content, on one ground",
+     "stop": 6,
+     "crop": "1440-40-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "nav",
+     "sev": "FAIL",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(1)",
+     "text": "The problem",
+     "stop": 0,
+     "msg": "nav link wraps to a second line",
+     "crop": "1440-01-nav.jpg",
+     "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it"
+    },
+    {
+     "check": "nav",
+     "sev": "FAIL",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(2)",
+     "text": "How it works",
+     "stop": 0,
+     "msg": "nav link wraps to a second line",
+     "crop": "1440-02-nav.jpg",
+     "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it"
+    },
+    {
+     "check": "nav",
+     "sev": "FAIL",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(4)",
+     "text": "Tricky cases",
+     "stop": 0,
+     "msg": "nav link wraps to a second line",
+     "crop": "1440-03-nav.jpg",
+     "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it"
+    },
+    {
+     "check": "nav",
+     "sev": "FAIL",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(5)",
+     "text": "Use cases",
+     "stop": 0,
+     "msg": "nav link wraps to a second line",
+     "crop": "1440-04-nav.jpg",
+     "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5)",
+     "text": "Redacted test datasets Prepare safer fixtures fo",
+     "msg": "runs 47px past the bottom edge of the panel it sits on (section#use-cases) (and 3 more like it: article.landing-card.h-full:nth-of-type(6), article.landing-card.h-full:nth-of-type(7), article.landing-card.h-full:nth-of-type(8))",
+     "stop": 6,
+     "crop": "1440-41-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > h2.mt-3.text-3xl",
+     "text": "Extra copies of personal data leave the building",
+     "msg": "lies over the text \"Side-by-side redaction preview\" (div.space-y-1 > p.text-sm.font-semibold)",
+     "stop": 1,
+     "crop": "1440-24-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "section#the-problem",
+     "text": "The problem Extra copies of personal data leave ",
+     "msg": "lies over the text \"Shield it\" (p.text-xs.leading-relaxed > span.font-semibold.text-slate-900)",
+     "stop": 1,
+     "crop": "1440-25-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "section#benchmark",
+     "text": "Benchmark Six systems, one test set — no cherry-",
+     "msg": "lies over the text \"Mask or restore selected text anywhere w\" (article.landing-card.h-full:nth-of-type(6) > p.mt-2.text-sm)",
+     "stop": 6,
+     "crop": "1440-42-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#the-problem",
+     "text": "Extra copies of personal data leave the building",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 1,
+     "crop": "1440-26-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#how-it-works",
+     "text": "Detect. Mask. Restore.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 2,
+     "crop": "1440-34-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#playground",
+     "text": "Try it on your own text.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 4,
+     "crop": "1440-37-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#use-cases",
+     "text": "Eight ways teams use DPDP-Shield today.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 6,
+     "crop": "1440-43-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#benchmark",
+     "text": "Six systems, one test set — no cherry-picking.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 7,
+     "crop": "1440-50-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "text-only",
+     "sev": "FAIL",
+     "sel": "section#faq",
+     "text": "Common questions.",
+     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+     "stop": 8,
+     "crop": "1440-51-text-only.jpg",
+     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
+    },
+    {
+     "check": "button-styles",
+     "sev": "FAIL",
+     "sel": "(the page)",
+     "text": "",
+     "stop": 9,
+     "msg": "4 button styles on the page: pill, fill #ffffff, outline #e2e8ef x5 (\"Hinglish KYC ticket\"); soft, fill #00786f x2 (\"Shield it\"); pill, outline #e2e8ef x5 (\"Hinglish KYC ticket\"); pill, fill #00786f x1 (\"Try the playground\")",
+     "crop": "1440-52-button-styles.jpg",
+     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(1)",
+     "text": "Hinglish KYC ticket",
+     "stop": 0,
+     "msg": "\"Hinglish KYC ticket\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "1440-05-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(2)",
+     "text": "Bank SMS log line",
+     "stop": 0,
+     "msg": "\"Bank SMS log line\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "1440-06-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(3)",
+     "text": "Devanagari complaint",
+     "stop": 0,
+     "msg": "\"Devanagari complaint\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "1440-07-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(4)",
+     "text": "Order ID that looks like an Aadhaar",
+     "stop": 0,
+     "msg": "\"Order ID that looks like an Aadhaar\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "1440-08-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(5)",
+     "text": "Loan collection note",
+     "stop": 0,
+     "msg": "\"Loan collection note\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "1440-09-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "copy-headings",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > h2.mt-3.text-3xl",
+     "text": "Extra copies of personal data leave the building",
+     "msg": "\"Extra copies of personal data leave the building every day.\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"Detect. Mask. Restore.\")",
+     "stop": 1,
+     "crop": "1440-27-copy-headings.jpg",
+     "fix": "name the thing in every heading: the product, a part, the place or a section noun"
+    },
+    {
+     "check": "copy-actions",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(3)",
+     "text": "Devanagari complaint",
+     "msg": "7 actions in the hero (\"Hinglish KYC ticket\", \"Bank SMS log line\", \"Devanagari complaint\", \"Order ID that looks like an Aadhaar\", \"Loan collection note\", \"AI prompt [AADHAAR_1]\", \"Shield it\"); at most 2",
+     "stop": 0,
+     "crop": "1440-10-copy-actions.jpg",
+     "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) > h3.mt-5.text-base",
+     "text": "AI prompt gateway",
+     "stop": 6,
+     "msg": "a caption, label or muted line in #ffffff on #ffffff reads 1:1 (needs 3:1); 8 like it, like \"BPO ticket masking\", \"Log scrubbing\", \"Vendor export minimise\"",
+     "crop": "1440-44-text-contrast.jpg",
+     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) > p.mt-2.text-sm",
+     "text": "Mask text before forwarding prompts to any AI se",
+     "stop": 6,
+     "msg": "body text in #90a1b9 on #ffffff reads 2.63:1 (needs 7:1); 5 like it, like \"Reduce exposed persona\", \"Prepare safer fixtures\", \"Run the FastAPI servic\"",
+     "crop": "1440-45-text-contrast.jpg",
+     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > p.mt-2.text-sm",
+     "text": "Replace identifiers before application text reac",
+     "stop": 6,
+     "msg": "a caption, label or muted line in #90a1b9 on #ffffff reads 2.63:1 (needs 4.5:1); 3 like it, like \"Remove identifiers bef\", \"Mask or restore select\"",
+     "crop": "1440-46-text-contrast.jpg",
+     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1) / section#the-problem",
+     "text": "",
+     "stop": 1,
+     "msg": "1px between these sections, -97% against the median 33px",
+     "crop": "1440-28-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "hole",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1)",
+     "text": "Support tickets leak Agents paste full customer ",
+     "msg": "an empty band 320px tall across the card (52% of its height), with content above and below it",
+     "stop": 1,
+     "crop": "1440-29-hole.jpg",
+     "fix": "close the empty space: move the content together, or give the space the visual it lacks"
+    },
+    {
+     "check": "hole",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(2)",
+     "text": "SMS and call logs leak Banks and fintechs ingest",
+     "msg": "an empty band 320px tall across the card (52% of its height), with content above and below it",
+     "stop": 1,
+     "crop": "1440-30-hole.jpg",
+     "fix": "close the empty space: move the content together, or give the space the visual it lacks"
+    },
+    {
+     "check": "hole",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3)",
+     "text": "AI prompts leak Developers and analysts send pro",
+     "msg": "an empty band 320px tall across the card (52% of its height), with content above and below it",
+     "stop": 1,
+     "crop": "1440-31-hole.jpg",
+     "fix": "close the empty space: move the content together, or give the space the visual it lacks"
+    },
+    {
+     "check": "field-label",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col:nth-of-type(1) > div.space-y-4:nth-of-type(2) > div.space-y-2:nth-of-type(2) > textarea.flex.field-sizing-content",
+     "text": "",
+     "msg": "a textarea[type=textarea] without a label you can see: only a placeholder (\"Paste a support ticket, SMS lo\") names it",
+     "stop": 0,
+     "crop": "1440-11-field-label.jpg",
+     "fix": "put a <label for> with the field's name above it (references/system.md, Forms); a placeholder is no label"
+    },
+    {
+     "check": "focus-ring",
+     "sev": "FAIL",
+     "sel": ".focus\\:outline-none:focus",
+     "text": "",
+     "msg": "\".focus\\:outline-none:focus\" in the page removes the focus outline and sets nothing in its place",
+     "stop": null,
+     "fix": "keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it"
+    },
+    {
+     "check": "focus-ring",
+     "sev": "FAIL",
+     "sel": ".focus-visible\\:outline-none:focus-visible",
+     "text": "",
+     "msg": "\".focus-visible\\:outline-none:focus-visible\" in the page removes the focus outline and sets nothing in its place",
+     "stop": null,
+     "fix": "keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "FAIL",
+     "sel": "a.skip-link",
+     "text": "Skip to main content",
+     "stop": 10,
+     "msg": "Tab stop 1, a \"Skip to main content\": the focus lands on something you cannot see",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "assets",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "stop": null,
+     "msg": "the data file localhost:5173/api/health did not load (502)",
+     "fix": "fix the path, or remove the reference"
+    },
+    {
+     "check": "assets",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "stop": null,
+     "msg": "the data file localhost:5173/api/samples did not load (502)",
+     "fix": "fix the path, or remove the reference"
+    },
+    {
+     "check": "copy-headings",
+     "sev": "WARN",
+     "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) > div.flex-1.pt-12 > h3.text-base.font-semibold",
+     "text": "SMS and call logs leak",
+     "msg": "the card title \"SMS and call logs leak\" names no product, part, place or section (8 card titles like it) (and 7 more like it: \"AI prompts leak\", \"Reversible tokens\", \"AI prompt gateway\", \"BPO ticket masking\", ...)",
+     "stop": 1,
+     "crop": "1440-32-copy-headings.jpg",
+     "fix": "name the thing in every heading: the product, a part, the place or a section noun"
+    },
+    {
+     "check": "copy-buttons",
+     "sev": "WARN",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(1)",
+     "text": "Hinglish KYC ticket",
+     "msg": "\"Hinglish KYC ticket\" does not start with a verb (book, buy, try, start, get, see...) (and 5 more like it: \"Bank SMS log line\", \"Devanagari complaint\", \"Loan collection note\", \"AI prompt [AADHAAR_1]\", ...)",
+     "stop": 0,
+     "crop": "1440-12-copy-buttons.jpg",
+     "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")"
+    },
+    {
+     "check": "copy-buttons",
+     "sev": "WARN",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(4)",
+     "text": "Order ID that looks like an Aadhaar",
+     "msg": "\"Order ID that looks like an Aadhaar\" is 7 words (1 to 5)",
+     "stop": 0,
+     "crop": "1440-13-copy-buttons.jpg",
+     "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")"
+    },
+    {
+     "check": "copy-actions",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the main action \"Try the playground\" does not read word for word the same in the nav or hero",
+     "stop": null,
+     "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close"
+    },
+    {
+     "check": "centre-axis",
+     "sev": "WARN",
+     "sel": "div.wrap.flex-1 > div.mx-auto.max-w-4xl > div.mb-6.inline-flex > span",
+     "text": "Local PII protection for Indian text",
+     "msg": "centred text 12px right of the middle of its page (732px against 720px)",
+     "stop": 0,
+     "crop": "1440-14-centre-axis.jpg",
+     "fix": "centre the block on its container (margin-inline: auto), or set it on the left grid"
+    },
+    {
+     "check": "body-size",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div.auto-rows-min.rounded-t-xl > div.space-y-1 > div.text-xs.text-slate-600",
+     "text": "Test English, Hinglish, or Devanagari messages b",
+     "stop": 0,
+     "msg": "18 of 23 paragraphs of running text are set under 16px (14px)",
+     "crop": "1440-15-body-size.jpg",
+     "fix": "set running text at 16px or more"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#use-cases / section#benchmark",
+     "text": "",
+     "stop": 6,
+     "msg": "the sections overlap by 46px",
+     "crop": "1440-47-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#playground / section#tricky-cases",
+     "text": "",
+     "stop": 4,
+     "msg": "uneven space at the edge of a band: 32px outside its edge, 6px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+     "crop": "1440-38-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "photo-credit",
+     "sev": "WARN",
+     "sel": "(the page text)",
+     "text": "",
+     "stop": null,
+     "msg": "1 library source (placehold): the page credits placehold; confirm each shows the client's own product, place or people",
+     "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it"
+    },
+    {
+     "check": "nav-family",
+     "sev": "WARN",
+     "sel": "div#root > div.min-h-screen.w-full > header.fixed.inset-x-0",
+     "text": "",
+     "stop": 0,
+     "msg": "the nav's links come in 2 sizes (16, 14px)",
+     "crop": "1440-16-nav-family.jpg",
+     "fix": "keep one nav on every screen: the same bar, fill, links and type"
+    },
+    {
+     "check": "nav-labels",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(1)",
+     "text": "The problem",
+     "msg": "\"The problem\" opens a section headed \"Extra copies of personal data leave the building e\"",
+     "stop": 0,
+     "crop": "1440-17-nav-labels.jpg",
+     "fix": "name each nav link after the heading of the section it opens"
+    },
+    {
+     "check": "nav-labels",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(2)",
+     "text": "How it works",
+     "msg": "\"How it works\" opens a section headed \"Detect. Mask. Restore.\"",
+     "stop": 0,
+     "crop": "1440-18-nav-labels.jpg",
+     "fix": "name each nav link after the heading of the section it opens"
+    },
+    {
+     "check": "nav-labels",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(4)",
+     "text": "Tricky cases",
+     "msg": "\"Tricky cases\" opens a section headed \"Order ID or Aadhaar?\"",
+     "stop": 0,
+     "crop": "1440-19-nav-labels.jpg",
+     "fix": "name each nav link after the heading of the section it opens"
+    },
+    {
+     "check": "nav-labels",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(6)",
+     "text": "Benchmark",
+     "msg": "\"Benchmark\" opens a section headed \"Six systems, one test set — no cherry-picking.\"",
+     "stop": 0,
+     "crop": "1440-20-nav-labels.jpg",
+     "fix": "name each nav link after the heading of the section it opens"
+    },
+    {
+     "check": "nav-labels",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(7)",
+     "text": "FAQ",
+     "msg": "\"FAQ\" opens a section headed \"Common questions.\"",
+     "stop": 0,
+     "crop": "1440-21-nav-labels.jpg",
+     "fix": "name each nav link after the heading of the section it opens"
+    },
+    {
+     "check": "stranded-action",
+     "sev": "WARN",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-8.flex-shrink-0 > a.inline-flex.items-center",
+     "text": "Try the playground",
+     "msg": "stands 739px down from the nearest text of its block (\"Common questions.\")",
+     "stop": 9,
+     "crop": "1440-53-stranded-action.jpg",
+     "fix": "put the button under or beside the text it belongs to"
+    },
+    {
+     "check": "orphan",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(7) > h3.mt-5.text-base",
+     "text": "Self-hosted API",
+     "msg": "its last line holds only \"API\"",
+     "stop": 6,
+     "crop": "1440-48-orphan.jpg",
+     "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word"
+    },
+    {
+     "check": "copy-length",
+     "sev": "WARN",
+     "sel": "section#use-cases",
+     "text": "Eight ways teams use DPDP-Shield today.",
+     "msg": "7 sections over 90 words a screen outside the UI mocks (\"Eight ways teams use DPD\" 141, \"Six systems, one test se\" 139, \"Extra copies of personal\" 131); 109 words a screen across the page (870 words in 8 screens): a tech page says it in about 80 or fewer",
+     "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+     "stop": 6,
+     "crop": "1440-49-copy-length.jpg"
+    },
+    {
+     "check": "nav-current",
+     "sev": "WARN",
+     "sel": "div#root > div.min-h-screen.w-full > header.fixed.inset-x-0",
+     "text": "",
+     "stop": 1,
+     "msg": "the nav stays on screen with 7 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+     "crop": "1440-33-nav-current.jpg",
+     "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls"
+    },
+    {
+     "check": "grounds",
+     "sev": "WARN",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1)",
+     "text": "Local PII protection for Indian text PII",
+     "msg": "4 flat grounds across the page (#07090d section, #ffffff section x5, #ffe14d section, #0b1220 section): three at most (the base, a surface, an inverse)",
+     "stop": 0,
+     "crop": "1440-22-grounds.jpg",
+     "fix": "three flat grounds at most (the base, one surface, one inverse): lay the other bands on one of them"
+    },
+    {
+     "check": "moment-none",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+     "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+     "stop": null
+    },
+    {
+     "check": "empty-area",
+     "sev": "WARN",
+     "sel": "section#faq",
+     "text": "Common questions.",
+     "msg": "40% of the section is empty: 272px of empty rows between its content, 16px under its last (a.inline-flex.items-center), 8% beside content that covers under half the container, in its 900px of rows (WARN over 35%, FAIL over 50%)",
+     "stop": 9,
+     "crop": "1440-54-empty-area.jpg",
+     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(1)",
+     "text": "The problem",
+     "stop": 11,
+     "msg": "Tab stop 3, a \"The problem\": its focus ring fades in instead of showing at once",
+     "crop": "1440-56-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(2)",
+     "text": "How it works",
+     "stop": 12,
+     "msg": "Tab stop 4, a \"How it works\": its focus ring fades in instead of showing at once",
+     "crop": "1440-57-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "WARN",
+     "sel": "div.wrap.flex > nav.fixed.inset-x-0 > div.flex.flex-col > a.font-medium.text-slate-900:nth-of-type(3)",
+     "text": "Playground",
+     "stop": 13,
+     "msg": "Tab stop 5, a \"Playground\": its focus ring fades in instead of showing at once",
+     "crop": "1440-58-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1)",
+     "text": "Local PII protection for Indian textPII ",
+     "msg": "the hero's content is 230px taller than the hero (scrollHeight 1130, clientHeight 900): it spills out or scrolls inside it (SR-1)",
+     "fix": "fit the hero's content inside the hero's box: shorten the text or the picture, never let it spill",
+     "rule": "SR-1 T3",
+     "crop": "1440-rhythm-01-hero-screen.jpg"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "div.wrap.flex-1 > div.mx-auto.max-w-4xl > div.mb-6.inline-flex > span",
+     "text": "Local PII protection for Indian text",
+     "msg": "\"Local PII protection for Indian \" starts at 1px, under the 65px nav (SR-1)",
+     "fix": "keep the hero's content between the nav and 24px above the fold (and the action bar): shorten the picture or the text; a docked strip 96px at most",
+     "rule": "SR-1 T4"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "h1#hero-heading",
+     "text": "PII protection for logs and AI prompts",
+     "msg": "\"PII protection for logs and AI p\" starts at 43px, under the 65px nav (SR-1)",
+     "fix": "keep the hero's content between the nav and 24px above the fold (and the action bar): shorten the picture or the text; a docked strip 96px at most",
+     "rule": "SR-1 T4"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "h1#hero-heading > span.relative.inline-block",
+     "text": "logs",
+     "msg": "\"logs\" starts at 47px, under the 65px nav (SR-1)",
+     "fix": "keep the hero's content between the nav and 24px above the fold (and the action bar): shorten the picture or the text; a docked strip 96px at most",
+     "rule": "SR-1 T4"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "div#root > div.min-h-screen.w-full > footer.bg-white",
+     "text": "DPDP-ShieldGitHub",
+     "msg": "the section is 200px tall (0.2 screens), 700px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+     "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+     "rule": "SR-2 T-height",
+     "crop": "1440-rhythm-02-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#use-cases",
+     "text": "Use casesEight ways teams use DPDP-Shiel",
+     "msg": "the section's content does not fit it: its content is 79px taller than the section (scrollHeight 979, clientHeight 900); its lowest content ends 910px below its top, past 828px (the section less 72px of bottom padding); 10 parts lie outside the section's box (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#faq",
+     "text": "FAQCommon questions.Is it free?Does data",
+     "msg": "the section's content does not fit it: its lowest content ends 868px below its top, past 828px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#how-it-works",
+     "text": "How DPDP-Shield worksDetect. Mask. Resto",
+     "msg": "the section's content does not fit it: its lowest content ends 867px below its top, past 828px (the section less 72px of bottom padding) (and 6 more like it: \"BenchmarkSix systems, on\", \"The problemExtra copies \", \"Context + ChecksumsOrder\") (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit"
+    },
+    {
+     "check": "section-air",
+     "sev": "FAIL",
+     "sel": "section#use-cases / section#benchmark",
+     "text": "",
+     "msg": "the content of these two sections overlaps by 9px: 128-480px of air between them (every gap out of the band at 1440px, top to bottom: 67px after \"The problemExtra cop\", 34px after \"How DPDP-Shield work\", 90px after \"Privacy PlaygroundTr\", -9px after \"Use casesEight ways \", 52px after \"BenchmarkSix systems\") (SR-3)",
+     "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+     "rule": "SR-3 T-gap",
+     "crop": "1440-rhythm-03-section-air.jpg"
+    },
+    {
+     "check": "section-air",
+     "sev": "FAIL",
+     "sel": "section#how-it-works / section#playground",
+     "text": "",
+     "msg": "34px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+     "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+     "rule": "SR-3 T-gap"
+    },
+    {
+     "check": "section-air",
+     "sev": "FAIL",
+     "sel": "section#benchmark / section#faq",
+     "text": "",
+     "msg": "52px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+     "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+     "rule": "SR-3 T-gap"
+    },
+    {
+     "check": "section-air",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.flex-1 > div.overflow-hidden.rounded-xl > p.px-5.py-4",
+     "text": "Higher recall is better; lower false ala",
+     "msg": "a top border across 91% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+     "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+     "rule": "SR-3 T-dividers"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#root > div.min-h-screen.w-full > footer.bg-white",
+     "text": "DPDP-ShieldGitHub",
+     "msg": "the screen at scroll 6500px (the top of section 9) shows 200px of section 9 beside section 8: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "1440-rhythm-04-one-section.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.min-h-screen.w-full > header.fixed.inset-x-0",
+     "text": "DPDP-ShieldThe problemHow it worksPlaygr",
+     "msg": "the nav's content runs 160px from the left and 160px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "1440-rhythm-05-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1)",
+     "text": "Local PII protection for Indian textPII ",
+     "msg": "the content of section 1 runs 160px from the left and 160px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 9 more like it: \"The problemExtra copies \", \"How DPDP-Shield worksDet\", \"Privacy PlaygroundTry it\") (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "a.skip-link",
+     "text": "Skip to main content",
+     "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "DPDP-ShieldThe problemHow it worksPlaygr",
+     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 5 more like it: main#main > section.relative.overflow-hidden:nth-of-type(1) > div.pointer-events-none.absolute, \"Local PII protection for\", \"Local PII protection for\") (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1) > div.pointer-events-none.absolute",
+     "text": "",
+     "msg": "a box runs 0-1440px, outside the container lines of section 1 at 160-1280px: full width is for background layers and grounds only (SR-6)",
+     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+     "rule": "SR-6 T2-containment"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(2) > div.flex.flex-wrap > span.font-mono.tabular-nums",
+     "text": "0 / 4,000",
+     "msg": "2 text blocks start on a left line at x 1129, 969px from the container's left: text starts on the container's left, or on one split line (x 637, 732, 827) (also \"0 / 4,000\") (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.p-5.h-full:nth-of-type(2) > p.mb-3.text-xs",
+     "text": "After (ai_prompt preset)",
+     "msg": "2 text blocks start on a left line at x 744, 584px from the container's left: text starts on the container's left, or on one split line (x 637, 732, 827) (also \"mera Aadhaar [AADHAAR_1] hai, PA\") (and 10 more like it: x 620, x 512, x 287) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1) > div.pointer-events-none.absolute",
+     "text": "",
+     "msg": "a box over half the container wide runs 0-1440px, not on the container's lines at 160-1280px (and 11 more like it: \"Privacy Playground — liv\", \"Beforemera Aadhaar 2341 \", \"Privacy PlaygroundTest E\") (SR-6)",
+     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+     "rule": "SR-6 T6-right-edges"
+    },
+    {
+     "check": "row-lines",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-6.flex-1 > div.sticker-card.p-6 > div.grid.grid-cols-1",
+     "text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर 2",
+     "msg": "a row of 2 items: its first item starts at 234px, the container's left line at 160px; its last item ends at 1206px, the container's right line at 1280px (2px either way) (SR-7)",
+     "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+     "rule": "SR-7 T-rows",
+     "crop": "1440-rhythm-06-row-lines.jpg"
+    },
+    {
+     "check": "row-lines",
+     "sev": "FAIL",
+     "sel": "section#the-problem > div.wrap.h-full > div.flex.flex-col > div.mt-10.grid",
+     "text": "Support tickets leakAgents paste full cu",
+     "msg": "a row of 3 items: its first item starts at 208px, the container's left line at 160px; its last item ends at 1232px, the container's right line at 1280px (2px either way) (SR-7)",
+     "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+     "rule": "SR-7 T-rows"
+    },
+    {
+     "check": "row-lines",
+     "sev": "FAIL",
+     "sel": "section#how-it-works > div.wrap.h-full > div.flex.flex-col > div.mt-10.grid",
+     "text": "Rules + checksumDetect structured IDs an",
+     "msg": "a row of 3 items: its first item starts at 208px, the container's left line at 160px; its last item ends at 1232px, the container's right line at 1280px (2px either way) (and 2 more like it: \"12-digit Order ID · Kept\", \"AI prompt gatewayMask te\") (SR-7)",
+     "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+     "rule": "SR-7 T-rows"
+    },
+    {
+     "check": "split-pair",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-12.flex-1 > div.overflow-hidden.rounded-xl > div.grid.h-full",
+     "text": "Beforemera Aadhaar 2341 2341 2346 hai, P",
+     "msg": "the two columns of the split start 123px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)",
+     "fix": "top-align both columns of the split (align-items: start)",
+     "rule": "SR-8 T-mode",
+     "crop": "1440-rhythm-07-split-pair.jpg"
+    },
+    {
+     "check": "split-pair",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-12.flex-1 > div.overflow-hidden.rounded-xl > div.grid.h-full",
+     "text": "Beforemera Aadhaar 2341 2341 2346 hai, P",
+     "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 720, on none of the split lines 637 (k=5), 732 (k=6), 827 (k=7) (SR-8)",
+     "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
+     "rule": "SR-8 T-pair"
+    },
+    {
+     "check": "split-pair",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-12.flex-1 > div.overflow-hidden.rounded-xl > div.grid.h-full",
+     "text": "Beforemera Aadhaar 2341 2341 2346 hai, P",
+     "msg": "the split does not run edge to edge on the container: its left column starts at 209px, the container's left at 160px; its right column ends at 1231px, the container's right at 1280px (SR-8)",
+     "fix": "run the split from the container's left line to its right line",
+     "rule": "SR-8 T-edges"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "screens": 10,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1) > div.pointer-events-none.absolute",
+     "text": "",
+     "msg": "section.relative.overflow-hidden:nth-of-type(1) and section#the-problem run together: 1px between their content, on one ground",
+     "stop": 1,
+     "crop": "390-13-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3)",
+     "text": "AI prompts leak Developers and analysts send pro",
+     "msg": "section#the-problem and section#how-it-works run together: -303px between their content, on one ground",
+     "stop": 2,
+     "crop": "390-27-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "section#how-it-works > div.wrap.h-full > div.flex.flex-col > p.mt-4.text-xs",
+     "text": "Example identifiers are synthetic; the Aadhaar s",
+     "msg": "its last line sits -285px above the lower edge of section#how-it-works, where the ground changes to section#playground",
+     "stop": 3,
+     "crop": "390-38-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.text-sm.font-semibold",
+     "text": "Privacy Playground",
+     "msg": "its first line sits 1px under the top edge of section#playground, where the ground changes",
+     "stop": 3,
+     "crop": "390-39-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-8.landing-card > div.flex.w-full > div.rounded-2xl.border:nth-of-type(2)",
+     "text": "Side-by-side redaction preview Pick an example a",
+     "msg": "its last line sits -241px above the lower edge of section#playground, where the ground changes to section#tricky-cases",
+     "stop": 4,
+     "crop": "390-52-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-3xl.space-y-4 > span.inline-block.rounded-full",
+     "text": "CONTEXT + CHECKSUMS",
+     "msg": "its first line sits 6px under the top edge of section#tricky-cases, where the ground changes",
+     "stop": 4,
+     "crop": "390-53-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-6.flex-1 > div.sticker-card.p-6",
+     "text": "HINGLISH & DEVANAGARI Exact-match guard prevents",
+     "msg": "its last line sits 4px above the lower edge of section#tricky-cases, where the ground changes to section#use-cases",
+     "stop": 5,
+     "crop": "390-66-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.text-sm.font-semibold",
+     "text": "Use cases",
+     "msg": "its first line sits 1px under the top edge of section#use-cases, where the ground changes",
+     "stop": 5,
+     "crop": "390-67-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(8)",
+     "text": "Local Python package Import shield.engine direct",
+     "msg": "section#use-cases and section#benchmark run together: -1209px between their content, on one ground",
+     "stop": 8,
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1)",
+     "text": "Rules + checksum Detect structured IDs and disti",
+     "msg": "runs 22px past the bottom edge of the panel it sits on (div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3))",
+     "stop": 2,
+     "crop": "390-28-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-8.landing-card > div.flex.w-full > div.flex.flex-col",
+     "text": "Privacy Playground Test English, Hinglish, or De",
+     "msg": "runs 18px past the bottom edge of the panel it sits on (section#playground > div.wrap.h-full > div.flex.flex-col > div.mt-8.landing-card)",
+     "stop": 4,
+     "crop": "390-54-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) > div.rounded-xl.border-2",
+     "text": "“Hi, my order no 483917250263 has not arrived ye",
+     "msg": "runs 24px past the bottom edge of the panel it sits on (div.flex.flex-col > div.mt-8.landing-card > div.flex.w-full > div.rounded-2xl.border:nth-of-type(2))",
+     "stop": 4,
+     "crop": "390-55-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1)",
+     "text": "12-digit Order ID · Kept Fails Verhoeff “Hi, my ",
+     "msg": "lies across the edge of the card div.flex.w-full > div.rounded-2xl.border:nth-of-type(2): 324x128px on it, 122px past its bottom, 13px past its left, 13px past its right",
+     "stop": 5,
+     "crop": "390-68-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3)",
+     "text": "Log scrubbing Replace identifiers before applica",
+     "msg": "runs 32px past the bottom edge of the panel it sits on (section#use-cases)",
+     "stop": 6,
+     "crop": "390-70-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.flex-1 > div.overflow-hidden.rounded-xl",
+     "text": "Recall and false-alarm comparison across six sys",
+     "msg": "lies across the edge of the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(7): 350x42px on it, 497px past its top",
+     "stop": 7,
+     "crop": "390-76-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "section#the-problem",
+     "text": "The problem Extra copies of personal data leave ",
+     "msg": "lies over the text \"0 / 4,000\" (div.flex.flex-wrap > span.font-mono.tabular-nums)",
+     "stop": 1,
+     "crop": "390-14-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > h2.mt-3.text-3xl",
+     "text": "Extra copies of personal data leave the building",
+     "msg": "lies over the text \"Rules only\" (div.inline-flex.w-full > button.inline-flex.flex-1:nth-of-type(1))",
+     "stop": 1,
+     "crop": "390-15-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.mt-4.text-base",
+     "text": "Support desks, log pipelines and AI prompts all ",
+     "msg": "lies over the text \"Shield it\" (div.rounded-b-2xl.flex > button.inline-flex.shrink-0)",
+     "stop": 1,
+     "crop": "390-16-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1)",
+     "text": "Support tickets leak Agents paste full customer ",
+     "msg": "lies over the text \"Pick an example above or paste your own \" (div.space-y-1 > p.text-xs.leading-relaxed)",
+     "stop": 1,
+     "crop": "390-17-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1)",
+     "text": "Rules + checksum Detect structured IDs and disti",
+     "msg": "lies over the text \"AI prompts leak\" (div.flex-1.pt-12 > h3.text-base.font-semibold)",
+     "stop": 2,
+     "crop": "390-29-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > h2.mt-3.text-3xl",
+     "text": "Try it on your own text.",
+     "msg": "lies over the text \"BEFORE\" (div.border-r.border-slate-200 > p.mb-3.text-xs)",
+     "stop": 3,
+     "crop": "390-40-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.mt-3.text-base",
+     "text": "Choose a detection mode and preset, then review ",
+     "msg": "lies over the text \"mera Aadhaar 2341 2341 2346 hai, PAN ABC\" (div.border-r.border-slate-200 > p.font-mono.text-sm)",
+     "stop": 3,
+     "crop": "390-41-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "section#playground > div.wrap.h-full > div.flex.flex-col > div.mt-8.landing-card",
+     "text": "Privacy Playground Test English, Hinglish, or De",
+     "msg": "lies over the text \"AFTER (AI_PROMPT PRESET)\" (div.p-5.h-full:nth-of-type(2) > p.mb-3.text-xs)",
+     "stop": 3,
+     "crop": "390-42-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "section#tricky-cases",
+     "text": "CONTEXT + CHECKSUMS Order ID or Aadhaar? 12-digi",
+     "msg": "lies over the text \"Side-by-side redaction preview\" (div.space-y-1 > p.text-sm.font-semibold)",
+     "stop": 4,
+     "crop": "390-56-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "section#use-cases",
+     "text": "Use cases Eight ways teams use DPDP-Shield today",
+     "msg": "lies over the text \"मेरा नाम [NAME_1] है। मेरा आधार नंबर [AA\" (div.grid.grid-cols-1 > div.rounded-xl.border-2:nth-of-type(2))",
+     "stop": 5,
+     "crop": "390-69-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.max-w-2xl > p.mt-4.text-base",
+     "text": "Evaluated on 2,000 held-out samples (English, Hi",
+     "msg": "lies over the text \"Vendor export minimiser\" (article.landing-card.h-full:nth-of-type(4) > h3.mt-5.text-base) (and 2 more like it: \"Recall and false-alarm c\", \"FAQ Common questions. Is\")",
+     "stop": 7,
+     "crop": "390-77-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.flex-1 > div.overflow-hidden.rounded-xl > p.px-5.py-4",
+     "text": "Higher recall is better; lower false alarms is b",
+     "msg": "lies over the text \"Address recall\" (tr:nth-of-type(7) > th.px-5.py-4)",
+     "stop": 7,
+     "crop": "390-78-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mb-8 > h2.mt-3.text-3xl",
+     "text": "Common questions.",
+     "msg": "lies over the text \"Run the FastAPI service on your infra; z\" (article.landing-card.h-full:nth-of-type(7) > p.mt-2.text-sm) (and 1 more like it: \"Does it support Hinglish\")",
+     "stop": 8,
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div#root > div.min-h-screen.w-full > header.fixed.inset-x-0",
+     "text": "DPDP-Shield Starting…",
+     "msg": "at the top of the page the fixed bar covers \"Local PII protection for Indian \": nothing scrolls it out from under the bar",
+     "rest": "top",
+     "stop": 0,
+     "crop": "390-01-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > div.flex-1.pt-12 > p.mt-2.text-sm",
+     "text": "Developers and analysts send production data to ",
+     "msg": "the words \"Developers and analysts send pro\" lie over \"Rules + checksum\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 2,
+     "crop": "390-30-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > div.mt-4.inline-flex > span",
+     "text": "Real risk under DPDP Act",
+     "msg": "the words \"Real risk under DPDP Act\" lie over \"Detect structured IDs and distin\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 2,
+     "crop": "390-31-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > div.flex-1.pt-12 > h3.text-base.font-semibold",
+     "text": "AI prompts leak",
+     "msg": "the words \"AI prompts leak\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+     "stop": 2,
+     "crop": "390-32-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(2)",
+     "text": "SMS and call logs leak Banks and fintechs ingest",
+     "msg": "the words \"How DPDP-Shield works\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 2,
+     "crop": "390-33-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3)",
+     "text": "AI prompts leak Developers and analysts send pro",
+     "msg": "the words \"Detect. Mask. Restore.\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 2,
+     "crop": "390-34-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.border-r.border-slate-200 > p.mb-3.text-xs",
+     "text": "BEFORE",
+     "msg": "the words \"BEFORE\" lie over \"Try it on your own text.\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-43-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm",
+     "text": "mera Aadhaar 2341 2341 2346 hai, PAN ABCDE1234F,",
+     "msg": "the words \"mera Aadhaar 2341 2341 2346 hai,\" lie over \"Choose a detection mode and pres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-44-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm > mark.rounded.bg-teal-50:nth-of-type(1)",
+     "text": "2341 2341 2346",
+     "msg": "the words \"2341 2341 2346\" lie over \"Choose a detection mode and pres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-45-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm > mark.rounded.bg-teal-50:nth-of-type(2)",
+     "text": "ABCDE1234F",
+     "msg": "the words \"ABCDE1234F\" lie over \"Choose a detection mode and pres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-46-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm > mark.rounded.bg-teal-50:nth-of-type(3)",
+     "text": "demo.user@okaxis",
+     "msg": "the words \"demo.user@okaxis\" lie over \"Choose a detection mode and pres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-47-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.p-5.h-full:nth-of-type(2) > p.mb-3.text-xs",
+     "text": "AFTER (AI_PROMPT PRESET)",
+     "msg": "the words \"AFTER (AI_PROMPT PRESET)\" lie over \"Privacy Playground\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-48-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "section#how-it-works > div.wrap.h-full > div.flex.flex-col > p.mt-4.text-xs",
+     "text": "Example identifiers are synthetic; the Aadhaar s",
+     "msg": "the words \"Example identifiers are syntheti\" lie over \"Test English, Hinglish, or Devan\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 3,
+     "crop": "390-49-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-12.flex-1 > div.overflow-hidden.rounded-xl",
+     "text": "BEFORE mera Aadhaar 2341 2341 2346 hai, PAN ABCD",
+     "msg": "the words \"Try it on your own text.\" and the card div.mt-12.flex-1 > div.overflow-hidden.rounded-xl of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 3,
+     "crop": "390-50-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.space-y-1 > p.text-xs.leading-relaxed",
+     "text": "Pick an example above or paste your own message,",
+     "msg": "the words \"Pick an example above or paste y\" lie over \"12-digit Order ID · Kept\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 4,
+     "crop": "390-57-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.mx-auto.flex > div.space-y-1 > p.text-xs.leading-relaxed > span.font-semibold.text-slate-900",
+     "text": "Shield it",
+     "msg": "the words \"Shield it\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+     "stop": 4,
+     "crop": "390-58-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.mt-1.flex > span.inline-flex.items-center:nth-of-type(1)",
+     "text": "AADHAAR_1",
+     "msg": "the words \"AADHAAR_1\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+     "stop": 4,
+     "crop": "390-59-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.mt-1.flex > span.inline-flex.items-center:nth-of-type(2)",
+     "text": "PAN_1",
+     "msg": "the words \"PAN_1\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+     "stop": 4,
+     "crop": "390-60-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.mt-1.flex > span.inline-flex.items-center:nth-of-type(3)",
+     "text": "UPI_1",
+     "msg": "the words \"UPI_1\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+     "stop": 4,
+     "crop": "390-61-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-8.landing-card > div.flex.w-full > div.rounded-2xl.border:nth-of-type(2)",
+     "text": "Side-by-side redaction preview Pick an example a",
+     "msg": "the words \"CONTEXT + CHECKSUMS\" and the card div.flex.w-full > div.rounded-2xl.border:nth-of-type(2) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 4,
+     "crop": "390-62-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3)",
+     "text": "Log scrubbing Replace identifiers before applica",
+     "msg": "the words \"Benchmark\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 6,
+     "crop": "390-71-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(4) > h3.mt-5.text-base",
+     "text": "Vendor export minimiser",
+     "msg": "the words \"Vendor export minimiser\" lie over \"Evaluated on 2,000 held-out samp\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 7,
+     "crop": "390-79-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(4) > p.mt-2.text-sm",
+     "text": "Remove identifiers before sharing support export",
+     "msg": "the words \"Remove identifiers before sharin\" lie over \"Evaluated on 2,000 held-out samp\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 7,
+     "crop": "390-80-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5) > h3.mt-5.text-base",
+     "text": "Redacted test datasets",
+     "msg": "the words \"Redacted test datasets\" lie over \"Aadhaar recall\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5) > p.mt-2.text-sm",
+     "text": "Prepare safer fixtures for development and QA wi",
+     "msg": "the words \"Prepare safer fixtures for devel\" lie over \"PAN recall\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(6) > h3.mt-5.text-base",
+     "text": "Desktop hotkey & clipboard guard",
+     "msg": "the words \"Desktop hotkey & clipboard guard\" lie over \"Name recall (Hinglish/Devanagari\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(6) > p.mt-2.text-sm",
+     "text": "Mask or restore selected text anywhere with Ctrl",
+     "msg": "the words \"Mask or restore selected text an\" lie over \"Higher recall is better; lower f\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(4)",
+     "text": "Vendor export minimiser Remove identifiers befor",
+     "msg": "the words \"Six systems, one test set — no c\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(4) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5)",
+     "text": "Redacted test datasets Prepare safer fixtures fo",
+     "msg": "the words \"METRIC\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(5) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(6)",
+     "text": "Desktop hotkey & clipboard guard Mask or restore",
+     "msg": "the words \"Phone recall\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(6) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(7)",
+     "text": "Self-hosted API Run the FastAPI service on your ",
+     "msg": "the words \"Higher recall is better; lower f\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(7) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 7,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(7) > p.mt-2.text-sm",
+     "text": "Run the FastAPI service on your infra; zero exte",
+     "msg": "the words \"Run the FastAPI service on your \" lie over \"Common questions.\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 8,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(8) > p.mt-2.text-sm",
+     "text": "Import shield.engine directly — no network, no d",
+     "msg": "the words \"Import shield.engine directly — \" lie over \"Does it support Hinglish and Dev\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+     "stop": 8,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(8)",
+     "text": "Local Python package Import shield.engine direct",
+     "msg": "the words \"Does data leave my machine?\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(8) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+     "stop": 8,
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "tap-size",
+     "sev": "FAIL",
+     "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.inline-flex.w-full > button.inline-flex.flex-1:nth-of-type(1)",
+     "text": "Rules only",
+     "msg": "a 138x28px tap target: 0px from the next one (\"DPDP-Shield AI\"), so a thumb lands on the wrong one",
+     "stop": 1,
+     "crop": "390-18-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "FAIL",
+     "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.inline-flex.w-full > button.inline-flex.flex-1:nth-of-type(2)",
+     "text": "DPDP-Shield AI",
+     "msg": "a 138x28px tap target: 0px from the next one (\"Rules only\"), so a thumb lands on the wrong one",
+     "stop": 1,
+     "crop": "390-19-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "cut-text",
+     "sev": "FAIL",
+     "sel": "table.w-full.border-collapse > tbody.divide-y.divide-slate-200 > tr:nth-of-type(6) > th.px-5.py-4",
+     "text": "Name recall (Hinglish/Devanagari)",
+     "msg": "1 of 2 lines hidden by the overflow of div.flex.flex-col > div.mt-10.flex-1 > div.overflow-hidden.rounded-xl > div.overflow-x-auto.flex-1",
+     "stop": 7,
+     "fix": "give the text room: no overflow clipping a line, no line past its box"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#the-problem",
+     "text": "Extra copies of personal data leave the building",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 1,
+     "crop": "390-20-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#how-it-works",
+     "text": "Detect. Mask. Restore.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 2,
+     "crop": "390-35-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#playground",
+     "text": "Try it on your own text.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 4,
+     "crop": "390-63-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#use-cases",
+     "text": "Eight ways teams use DPDP-Shield today.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 6,
+     "crop": "390-72-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "section#benchmark",
+     "text": "Six systems, one test set — no cherry-picking.",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 7,
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "text-only",
+     "sev": "FAIL",
+     "sel": "section#faq",
+     "text": "Common questions.",
+     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+     "stop": 8,
+     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
+    },
+    {
+     "check": "button-styles",
+     "sev": "FAIL",
+     "sel": "(the page)",
+     "text": "",
+     "stop": 9,
+     "msg": "4 button styles on the page: pill, fill #ffffff, outline #e2e8ef x5 (\"Hinglish KYC ticket\"); soft, fill #00786f x2 (\"Shield it\"); pill, outline #e2e8ef x5 (\"Hinglish KYC ticket\"); pill, fill #00786f x1 (\"Try the playground\")",
+     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(1)",
+     "text": "Hinglish KYC ticket",
+     "stop": 0,
+     "msg": "\"Hinglish KYC ticket\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "390-02-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(2)",
+     "text": "Bank SMS log line",
+     "stop": 0,
+     "msg": "\"Bank SMS log line\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "390-03-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(3)",
+     "text": "Devanagari complaint",
+     "stop": 0,
+     "msg": "\"Devanagari complaint\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "390-04-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(4)",
+     "text": "Order ID that looks like an Aadhaar",
+     "stop": 0,
+     "msg": "\"Order ID that looks like an Aadhaar\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "390-05-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "same-action",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(5)",
+     "text": "Loan collection note",
+     "stop": 0,
+     "msg": "\"Loan collection note\" appears 2 times in different looks: pill, fill #ffffff, outline #e2e8ef and pill, outline #e2e8ef",
+     "crop": "390-06-same-action.jpg",
+     "fix": "draw one action the same way everywhere (only the nav copy may be one size smaller)"
+    },
+    {
+     "check": "copy-actions",
+     "sev": "FAIL",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(3)",
+     "text": "Devanagari complaint",
+     "msg": "7 actions in the hero (\"Hinglish KYC ticket\", \"Bank SMS log line\", \"Devanagari complaint\", \"Order ID that looks like an Aadhaar\", \"Loan collection note\", \"AI prompt [AADHAAR_1]\", \"Shield it\"); at most 2",
+     "stop": 0,
+     "crop": "390-07-copy-actions.jpg",
+     "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) > h3.mt-5.text-base",
+     "text": "AI prompt gateway",
+     "stop": 6,
+     "msg": "a caption, label or muted line in #ffffff on #ffffff reads 1:1 (needs 4.5:1); 8 like it, like \"BPO ticket masking\", \"Log scrubbing\", \"Vendor export minimise\"",
+     "crop": "390-73-text-contrast.jpg",
+     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) > p.mt-2.text-sm",
+     "text": "Mask text before forwarding prompts to any AI se",
+     "stop": 6,
+     "msg": "body text in #90a1b9 on #ffffff reads 2.63:1 (needs 7:1); 5 like it, like \"Reduce exposed persona\", \"Prepare safer fixtures\", \"Run the FastAPI servic\"",
+     "crop": "390-74-text-contrast.jpg",
+     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > p.mt-2.text-sm",
+     "text": "Replace identifiers before application text reac",
+     "stop": 6,
+     "msg": "a caption, label or muted line in #90a1b9 on #ffffff reads 2.63:1 (needs 4.5:1); 3 like it, like \"Remove identifiers bef\", \"Mask or restore select\"",
+     "crop": "390-75-text-contrast.jpg",
+     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "FAIL",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1) / section#the-problem",
+     "text": "",
+     "stop": 1,
+     "msg": "1px between these sections, -80% against the median 5px",
+     "crop": "390-21-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "FAIL",
+     "sel": "section#benchmark / section#faq",
+     "text": "",
+     "stop": 8,
+     "msg": "33px between these sections, +560% against the median 5px",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "div.min-h-screen.w-full > header.fixed.inset-x-0 > div.wrap.flex > a.inline-flex.shrink-0",
+     "text": "DPDP-Shield",
+     "msg": "a 140x36px tap target: under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-08-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "header.fixed.inset-x-0 > div.wrap.flex > div.flex.items-center > button.inline-flex.items-center",
+     "text": "",
+     "msg": "a 40x40px tap target: under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-09-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(1)",
+     "text": "Hinglish KYC ticket",
+     "msg": "a 139x30px tap target (and 4 more like it on this screen): under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-10-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.flex.items-center > button.flex.items-center",
+     "text": "AI prompt [AADHAAR_1]",
+     "msg": "a 237x32px tap target: under the 44px a phone needs",
+     "stop": 1,
+     "crop": "390-22-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "div.flex.w-full > div.flex.flex-col > div.rounded-b-2xl.flex > button.inline-flex.shrink-0",
+     "text": "Shield it",
+     "msg": "a 282x36px tap target: under the 44px a phone needs",
+     "stop": 1,
+     "crop": "390-23-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "footer.bg-white > div.wrap.py-12 > div.flex.flex-col > a.inline-flex.items-center:nth-of-type(1)",
+     "text": "DPDP-Shield",
+     "msg": "a 350x20px tap target: under the 44px a phone needs",
+     "stop": 9,
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "footer.bg-white > div.wrap.py-12 > div.flex.flex-col > a.inline-flex.items-center:nth-of-type(2)",
+     "text": "GitHub",
+     "msg": "a 350x20px tap target: under the 44px a phone needs",
+     "stop": 9,
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "button-styles",
+     "sev": "WARN",
+     "sel": "a.skip-link",
+     "text": "Skip to main content",
+     "msg": "on the phone 2 buttons run the full width of their column, but 2 keep their own width, like \"Skip to main content\" is 195px of 390px: one action in two sizes",
+     "fix": "give every button the same width rule on the phone: all full width, or all at their own width",
+     "stop": null
+    },
+    {
+     "check": "centre-axis",
+     "sev": "WARN",
+     "sel": "div.wrap.flex-1 > div.mx-auto.max-w-4xl > div.mb-6.inline-flex > span",
+     "text": "Local PII protection for Indian text",
+     "msg": "centred text 12px right of the middle of its page (207px against 195px)",
+     "stop": 0,
+     "crop": "390-11-centre-axis.jpg",
+     "fix": "centre the block on its container (margin-inline: auto), or set it on the left grid"
+    },
+    {
+     "check": "body-size",
+     "sev": "WARN",
+     "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) > div.flex-1.pt-12 > p.mt-2.text-sm",
+     "text": "Agents paste full customer conversations — Aadha",
+     "stop": 1,
+     "msg": "15 of 20 paragraphs of running text are set under 16px (14px)",
+     "crop": "390-24-body-size.jpg",
+     "fix": "set running text at 16px or more"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#the-problem / section#how-it-works",
+     "text": "",
+     "stop": 2,
+     "msg": "the sections overlap by 303px",
+     "crop": "390-36-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#how-it-works / section#playground",
+     "text": "",
+     "stop": 3,
+     "msg": "the sections overlap by 284px",
+     "crop": "390-51-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#playground / section#tricky-cases",
+     "text": "",
+     "stop": 4,
+     "msg": "the sections overlap by 235px",
+     "crop": "390-64-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#use-cases / section#benchmark",
+     "text": "",
+     "stop": null,
+     "msg": "the sections overlap by 1209px",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "stranded-action",
+     "sev": "WARN",
+     "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-8.flex-shrink-0 > a.inline-flex.items-center",
+     "text": "Try the playground",
+     "msg": "stands 700px down from the nearest text of its block (\"Common questions.\")",
+     "stop": 9,
+     "fix": "put the button under or beside the text it belongs to"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > div.flex-1.pt-12 > h3.text-base.font-semibold",
+     "text": "AI prompts leak",
+     "stop": 2,
+     "msg": "2 lines of article.landing-card.h-full:nth-of-type(3) fade out under its edge (\"AI prompts leak\", \"Developers and analyst\"): drawn at a fraction of #0f172b on #ffffff, half-erased",
+     "crop": "390-37-fade-cut.jpg",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.space-y-1 > p.text-sm.font-semibold",
+     "text": "Side-by-side redaction preview",
+     "stop": 4,
+     "msg": "2 lines of div.mt-8.landing-card fade out under its edge (\"Side-by-side redaction\", \"AADHAAR_1\"): drawn at a fraction of #0f172b on #fafbfc, half-erased",
+     "crop": "390-65-fade-cut.jpg",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5) > p.mt-2.text-sm",
+     "text": "Prepare safer fixtures for development and QA wi",
+     "stop": 7,
+     "msg": "a line of article.landing-card.h-full:nth-of-type(5) fades out under its edge (\"Prepare safer fixtures\"): drawn at a fraction of #90a1b9 on #ffffff, half-erased",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(7) > p.mt-2.text-sm",
+     "text": "Run the FastAPI service on your infra; zero exte",
+     "stop": 8,
+     "msg": "a line of article.landing-card.h-full:nth-of-type(7) fades out under its edge (\"Run the FastAPI servic\"): drawn at a fraction of #90a1b9 on #ffffff, half-erased",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(8) > p.mt-2.text-sm",
+     "text": "Import shield.engine directly — no network, no d",
+     "stop": 8,
+     "msg": "a line of article.landing-card.h-full:nth-of-type(8) fades out under its edge (\"Import shield.engine d\"): drawn at a fraction of #90a1b9 on #ffffff, half-erased",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "grounds",
+     "sev": "WARN",
+     "sel": "main#main > section.relative.overflow-hidden:nth-of-type(1)",
+     "text": "Local PII protection for Indian text PII",
+     "msg": "5 flat grounds across the page (#07090d section, #ffffff band x24, #ffe14d section, #e8dcff band, #0b1220 section): three at most (the base, a surface, an inverse)",
+     "stop": 0,
+     "crop": "390-12-grounds.jpg",
+     "fix": "three flat grounds at most (the base, one surface, one inverse): lay the other bands on one of them"
+    },
+    {
+     "check": "fold-action",
+     "sev": "WARN",
+     "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.flex.items-center > button.flex.items-center",
+     "text": "",
+     "msg": "the hero's second button \"AI prompt [AADHAAR_1]\" starts 99px below the first screen (844px tall): it is not seen on load",
+     "stop": 1,
+     "crop": "390-25-fold-action.jpg",
+     "fix": "bring the hero's buttons onto the first screen: a shorter headline or line, the picture under the buttons"
+    },
+    {
+     "check": "fold-action",
+     "sev": "WARN",
+     "sel": "div.flex.w-full > div.flex.flex-col > div.rounded-b-2xl.flex > button.inline-flex.shrink-0",
+     "text": "",
+     "msg": "the hero's second button \"Shield it\" starts 143px below the first screen (844px tall): it is not seen on load",
+     "stop": 1,
+     "crop": "390-26-fold-action.jpg",
+     "fix": "bring the hero's buttons onto the first screen: a shorter headline or line, the picture under the buttons"
+    }
+   ],
+   "glAsked": 0
+  }
+ ],
+ "notChecked": [
+  "scroll-linked (stepping)",
+  "scroll-reveal (the reveal walk; IntersectionObserver reveals are read)",
+  "hover-spill",
+  "hidden-visual",
+  "loop-pause",
+  "forms",
+  "reduced-motion",
+  "the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion)",
+  "hover-move"
+ ],
+ "shaders": 0,
+ "hidden": {
+  "screens": 10,
+  "quick": true
+ },
+ "sweep": {
+  "widths": [
+   1280,
+   1152,
+   1024,
+   896,
+   768
+  ],
+  "errors": [],
+  "findings": []
+ },
+ "narrow": {
+  "width": 320,
+  "height": 640,
+  "errors": [],
+  "findings": [
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div#root > div.min-h-screen.w-full > header.fixed.inset-x-0",
+    "text": "DPDP-Shield Starting…",
+    "msg": "at the top of the page the fixed bar covers \"Local PII protection for Indian \": nothing scrolls it out from under the bar",
+    "rest": "top",
+    "crop": "narrow-320-01-collide.jpg",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "div.min-h-screen.w-full > header.fixed.inset-x-0 > div.wrap.flex > a.inline-flex.shrink-0",
+    "text": "DPDP-Shield",
+    "msg": "a 140x36px tap target: under the 44px a phone needs",
+    "crop": "narrow-320-02-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "header.fixed.inset-x-0 > div.wrap.flex > div.flex.items-center > button.inline-flex.items-center",
+    "text": "",
+    "msg": "a 40x40px tap target: under the 44px a phone needs",
+    "crop": "narrow-320-03-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(1)",
+    "text": "Hinglish KYC ticket",
+    "msg": "a 139x30px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+    "crop": "narrow-320-04-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "FAIL",
+    "sel": "div.space-y-4 > div.space-y-2:nth-of-type(1) > div.flex.flex-wrap > button.inline-flex.shrink-0:nth-of-type(4)",
+    "text": "Order ID that looks like an Aadhaar",
+    "msg": "a 229x30px tap target: 0px from the next one (\"DPDP-Shield\"), so a thumb lands on the wrong one",
+    "crop": "narrow-320-05-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.flex.items-center > button.flex.items-center",
+    "text": "AI prompt [AADHAAR_1]",
+    "msg": "a 190x32px tap target: under the 44px a phone needs",
+    "crop": "narrow-320-06-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "div.flex.w-full > div.flex.flex-col > div.rounded-b-2xl.flex > button.inline-flex.shrink-0",
+    "text": "Shield it",
+    "msg": "a 212x36px tap target: under the 44px a phone needs",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) > div.flex-1.pt-12 > p.mt-2.text-sm",
+    "text": "Banks and fintechs ingest millions of transactio",
+    "msg": "the words \"Banks and fintechs ingest millio\" lie over \"Rules + checksum\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) > div.mt-4.inline-flex > span",
+    "text": "Real risk under DPDP Act",
+    "msg": "the words \"Real risk under DPDP Act\" lie over \"Detect structured IDs and distin\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > div.flex-1.pt-12 > p.mt-2.text-sm",
+    "text": "Developers and analysts send production data to ",
+    "msg": "the words \"Developers and analysts send pro\" lie over \"Small model for names and addres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > div.flex-1.pt-12 > h3.text-base.font-semibold",
+    "text": "AI prompts leak",
+    "msg": "the words \"AI prompts leak\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(1)",
+    "text": "Support tickets leak Agents paste full customer ",
+    "msg": "the words \"How DPDP-Shield works\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(1) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(2)",
+    "text": "SMS and call logs leak Banks and fintechs ingest",
+    "msg": "the words \"Detect. Mask. Restore.\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3)",
+    "text": "AI prompts leak Developers and analysts send pro",
+    "msg": "the words \"Small model for names and addres\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > h3.mt-5.text-lg",
+    "text": "Reversible tokens",
+    "msg": "the words \"Reversible tokens\" lie over \"Choose a detection mode and pres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > p.mt-3.text-sm",
+    "text": "Swap matches for placeholders and restore values",
+    "msg": "the words \"Swap matches for placeholders an\" lie over \"Choose a detection mode and pres\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm > mark.rounded.bg-teal-50:nth-of-type(3)",
+    "text": "demo.user@okaxis",
+    "msg": "the words \"demo.user@okaxis\" lie over \"Bank SMS log line\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "section#how-it-works > div.wrap.h-full > div.flex.flex-col > p.mt-4.text-xs",
+    "text": "Example identifiers are synthetic; the Aadhaar s",
+    "msg": "the words \"Example identifiers are syntheti\" lie over \"Loan collection note\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.border-r.border-slate-200 > p.mb-3.text-xs",
+    "text": "BEFORE",
+    "msg": "the words \"BEFORE\" and the card div.flex.flex-col > div.mt-8.landing-card of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm",
+    "text": "mera Aadhaar 2341 2341 2346 hai, PAN ABCDE1234F,",
+    "msg": "the words \"mera Aadhaar 2341 2341 2346 hai,\" and the card div.flex.flex-col > div.mt-8.landing-card of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm > mark.rounded.bg-teal-50:nth-of-type(1)",
+    "text": "2341 2341 2346",
+    "msg": "the words \"2341 2341 2346\" and the card div.flex.flex-col > div.mt-8.landing-card of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.grid.h-full > div.border-r.border-slate-200 > p.font-mono.text-sm > mark.rounded.bg-teal-50:nth-of-type(2)",
+    "text": "ABCDE1234F",
+    "msg": "the words \"ABCDE1234F\" and the card div.flex.flex-col > div.mt-8.landing-card of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.overflow-hidden.rounded-xl > div.grid.h-full > div.p-5.h-full:nth-of-type(2) > p.mb-3.text-xs",
+    "text": "AFTER (AI_PROMPT PRESET)",
+    "msg": "the words \"AFTER (AI_PROMPT PRESET)\" and the card div.flex.flex-col > div.mt-8.landing-card of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-12.flex-1 > div.overflow-hidden.rounded-xl",
+    "text": "BEFORE mera Aadhaar 2341 2341 2346 hai, PAN ABCD",
+    "msg": "the words \"Test English, Hinglish, or Devan\" and the card div.mt-12.flex-1 > div.overflow-hidden.rounded-xl of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.inline-flex.w-full > button.inline-flex.flex-1:nth-of-type(1)",
+    "text": "Rules only",
+    "msg": "the words \"Rules only\" lie over \"12-digit Order ID · Kept\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.inline-flex.w-full > button.inline-flex.flex-1:nth-of-type(2)",
+    "text": "DPDP-Shield AI",
+    "msg": "the words \"DPDP-Shield AI\" lie over \"Fails Verhoeff\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-b-2xl.flex > div.flex.flex-col > div.flex.items-center > span.text-xs.font-medium",
+    "text": "Preset",
+    "msg": "the words \"Preset\" lie over \"“Hi, my order no 483917250263 ha\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.items-center > button.flex.items-center > span > span.font-medium",
+    "text": "AI prompt",
+    "msg": "the words \"AI prompt\" lie over \"“Hi, my order no 483917250263 ha\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.w-full > div.flex.flex-col > div.rounded-b-2xl.flex > button.inline-flex.shrink-0",
+    "text": "Shield it",
+    "msg": "the words \"Shield it\" lie over \"“Hi, my order no 483917250263 ha\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.space-y-1 > p.text-xs.leading-relaxed",
+    "text": "Pick an example above or paste your own message,",
+    "msg": "the words \"Pick an example above or paste y\" lie over \"Valid Aadhaar · Masked\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.mx-auto.flex > div.space-y-1 > p.text-xs.leading-relaxed > span.font-semibold.text-slate-900",
+    "text": "Shield it",
+    "msg": "the words \"Shield it\" lie over \"Valid Aadhaar · Masked\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.mt-1.flex > span.inline-flex.items-center:nth-of-type(3)",
+    "text": "UPI_1",
+    "msg": "the words \"UPI_1\" lie over \"“For KYC my Aadhaar is [AADHAAR_\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.items-center > button.flex.items-center > span > span.font-mono.text-slate-500",
+    "text": "[AADHAAR_1]",
+    "msg": "the words \"[AADHAAR_1]\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.space-y-1 > p.text-sm.font-semibold",
+    "text": "Side-by-side redaction preview",
+    "msg": "the words \"Side-by-side redaction preview\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.mt-1.flex > span.inline-flex.items-center:nth-of-type(1)",
+    "text": "AADHAAR_1",
+    "msg": "the words \"AADHAAR_1\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(2) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.rounded-2xl.border:nth-of-type(2) > div.mx-auto.flex > div.mt-1.flex > span.inline-flex.items-center:nth-of-type(2)",
+    "text": "PAN_1",
+    "msg": "the words \"PAN_1\" and the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(2) of another section lie in one place: the words run out of their section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-8.landing-card > div.flex.w-full > div.flex.flex-col",
+    "text": "Privacy Playground Test English, Hinglish, or De",
+    "msg": "the words \"CONTEXT + CHECKSUMS\" and the card div.flex.w-full > div.flex.flex-col of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-8.landing-card > div.flex.w-full > div.rounded-2xl.border:nth-of-type(2)",
+    "text": "Side-by-side redaction preview Pick an example a",
+    "msg": "the words \"Left untouched — order numbers, \" and the card div.flex.w-full > div.rounded-2xl.border:nth-of-type(2) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1)",
+    "text": "12-digit Order ID · Kept Fails Verhoeff “Hi, my ",
+    "msg": "the card div.mt-10.grid > article.sticker-card.h-full:nth-of-type(1) lies over the button \"DPDP-Shield AI\" (103x44px of it)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(2) > p.mt-2.text-sm",
+    "text": "Reduce exposed personal data in support conversa",
+    "msg": "the words \"Reduce exposed personal data in \" lie over \"Benchmark\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > h3.mt-5.text-base",
+    "text": "Log scrubbing",
+    "msg": "the words \"Log scrubbing\" lie over \"Evaluated on 2,000 held-out samp\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(3) > p.mt-2.text-sm",
+    "text": "Replace identifiers before application text reac",
+    "msg": "the words \"Replace identifiers before appli\" lie over \"Evaluated on 2,000 held-out samp\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(4) > h3.mt-5.text-base",
+    "text": "Vendor export minimiser",
+    "msg": "the words \"Vendor export minimiser\" lie over \"Higher recall is better; lower f\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(4) > p.mt-2.text-sm",
+    "text": "Remove identifiers before sharing support export",
+    "msg": "the words \"Remove identifiers before sharin\" lie over \"Higher recall is better; lower f\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(4)",
+    "text": "Vendor export minimiser Remove identifiers befor",
+    "msg": "the words \"METRIC\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(4) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5) > p.mt-2.text-sm",
+    "text": "Prepare safer fixtures for development and QA wi",
+    "msg": "the words \"Prepare safer fixtures for devel\" lie over \"Is it free?\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(6) > h3.mt-5.text-base",
+    "text": "Desktop hotkey & clipboard guard",
+    "msg": "the words \"Desktop hotkey & clipboard guard\" lie over \"What is the model size and laten\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(6) > p.mt-2.text-sm",
+    "text": "Mask or restore selected text anywhere with Ctrl",
+    "msg": "the words \"Mask or restore selected text an\" lie over \"What is the model size and laten\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(5)",
+    "text": "Redacted test datasets Prepare safer fixtures fo",
+    "msg": "the words \"FAQ\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(5) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.flex-1 > div.overflow-hidden.rounded-xl",
+    "text": "Recall and false-alarm comparison across six sys",
+    "msg": "the words \"FAQ\" and the card div.mt-10.flex-1 > div.overflow-hidden.rounded-xl of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(6)",
+    "text": "Desktop hotkey & clipboard guard Mask or restore",
+    "msg": "the words \"Does it support Hinglish and Dev\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(6) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.wrap.h-full > div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(7)",
+    "text": "Self-hosted API Run the FastAPI service on your ",
+    "msg": "the words \"Try the playground\" and the card div.mt-10.grid > article.landing-card.h-full:nth-of-type(7) of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "collide",
+    "sev": "FAIL",
+    "sel": "div.flex.flex-col > div.mt-10.grid > article.landing-card.h-full:nth-of-type(7) > p.mt-2.text-sm",
+    "text": "Run the FastAPI service on your infra; zero exte",
+    "msg": "the words \"Run the FastAPI service on your \" lie over \"DPDP-Shield\" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)",
+    "width": 320,
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "footer.bg-white > div.wrap.py-12 > div.flex.flex-col > a.inline-flex.items-center:nth-of-type(1)",
+    "text": "DPDP-Shield",
+    "msg": "a 280x20px tap target: under the 44px a phone needs",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "footer.bg-white > div.wrap.py-12 > div.flex.flex-col > a.inline-flex.items-center:nth-of-type(2)",
+    "text": "GitHub",
+    "msg": "a 280x20px tap target: under the 44px a phone needs",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   }
+  ]
+ },
+ "counts": {
+  "FAIL": 196,
+  "WARN": 57
+ },
+ "checks": {
+  "assets": "WARN",
+  "shader-lint": "PASS",
+  "gl-fallback": "PASS",
+  "empty-visual": "PASS",
+  "hero-fill": "PASS",
+  "flush": "FAIL",
+  "placeholder": "PASS",
+  "sample-label": "PASS",
+  "caption": "PASS",
+  "credit-wall": "PASS",
+  "nav": "FAIL",
+  "nav-covers": "PASS",
+  "spill": "FAIL",
+  "off-viewport": "PASS",
+  "fold-card": "PASS",
+  "hover-spill": "not checked",
+  "overlap-text": "FAIL",
+  "collide": "FAIL",
+  "tap-size": "FAIL",
+  "row-gap": "PASS",
+  "cut-text": "FAIL",
+  "fold-cut": "PASS",
+  "marquee": "PASS",
+  "scroll-linked": "not checked",
+  "scroll-reveal": "not checked",
+  "pinned": "PASS",
+  "loop-pause": "not checked",
+  "reduced-motion": "not checked",
+  "hidden-content": "PASS",
+  "webgl": "PASS",
+  "no-visual": "FAIL",
+  "text-only": "FAIL",
+  "card-visual": "PASS",
+  "hidden-visual": "not checked",
+  "card-family": "PASS",
+  "card-layout": "PASS",
+  "nesting": "PASS",
+  "effect-repeat": "PASS",
+  "ui-fit": "PASS",
+  "ui-centre": "PASS",
+  "dark-ground": "PASS",
+  "button-styles": "FAIL",
+  "button-shape": "PASS",
+  "same-action": "FAIL",
+  "button-picture": "PASS",
+  "cta": "PASS",
+  "pricing-tiers": "PASS",
+  "copy-headline": "PASS",
+  "copy-fact": "PASS",
+  "copy-headings": "FAIL",
+  "copy-buttons": "WARN",
+  "copy-actions": "FAIL",
+  "heading-scale": "PASS",
+  "stagger": "PASS",
+  "top-stagger": "PASS",
+  "off-grid": "PASS",
+  "col-edge": "PASS",
+  "right-edge": "PASS",
+  "centre-axis": "WARN",
+  "tilt": "PASS",
+  "contrast": "PASS",
+  "text-contrast": "FAIL",
+  "body-size": "WARN",
+  "busy-ground": "PASS",
+  "section-gaps": "FAIL",
+  "proximity": "PASS",
+  "hole": "FAIL",
+  "links": "PASS",
+  "forms": "not checked",
+  "photo-upscale": "PASS",
+  "photo-set": "PASS",
+  "photo-credit": "WARN",
+  "nav-family": "WARN",
+  "nav-labels": "WARN",
+  "link-styles": "PASS",
+  "heading-align": "PASS",
+  "label-centre": "PASS",
+  "fake-button": "PASS",
+  "stranded-action": "WARN",
+  "orphan": "WARN",
+  "unit-break": "PASS",
+  "tab-wrap": "PASS",
+  "effects-fit": "PASS",
+  "fade-cut": "WARN",
+  "photo-weight": "PASS",
+  "copy-length": "WARN",
+  "nav-current": "WARN",
+  "progress-bar": "PASS",
+  "photo-repeat": "PASS",
+  "button-contrast": "PASS",
+  "photo-print": "PASS",
+  "grounds": "WARN",
+  "split-align": "PASS",
+  "fact-agree": "PASS",
+  "fold-action": "WARN",
+  "action-count": "PASS",
+  "one-screen": "PASS",
+  "hover": "not checked",
+  "hover-move": "not checked",
+  "product-shown": "PASS",
+  "same-object": "PASS",
+  "font-load": "PASS",
+  "visual-caption": "PASS",
+  "visual-empty": "PASS",
+  "effect-kind": "PASS",
+  "hero-enter": "PASS",
+  "moment-none": "WARN",
+  "street-number": "PASS",
+  "postcode": "PASS",
+  "coordinates": "PASS",
+  "company-number": "PASS",
+  "phone-number": "PASS",
+  "hero-screen": "FAIL",
+  "section-height": "FAIL",
+  "section-air": "FAIL",
+  "one-section": "FAIL",
+  "one-heading": "PASS",
+  "container-edges": "FAIL",
+  "row-lines": "FAIL",
+  "split-pair": "FAIL",
+  "motion-layer": "PASS",
+  "count-text": "PASS",
+  "loop-cycle": "PASS",
+  "section-tile": "PASS",
+  "empty-area": "WARN",
+  "a11y-name": "PASS",
+  "img-alt": "PASS",
+  "field-label": "FAIL",
+  "heading-order": "PASS",
+  "tabindex": "PASS",
+  "focus-ring": "FAIL",
+  "focus-visible": "FAIL",
+  "focus-hidden": "PASS",
+  "skip-link": "PASS",
+  "menu-toggle": "PASS",
+  "lang": "PASS",
+  "page-meta": "PASS",
+  "share-meta": "PASS",
+  "action-repeat": "PASS",
+  "map-link": "PASS",
+  "open-now": "PASS",
+  "assumed": "PASS",
+  "run-on": "PASS",
+  "form-fields": "PASS",
+  "form-send": "PASS"
+ }
+}

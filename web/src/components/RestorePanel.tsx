@@ -52,10 +52,12 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
   }
 
   return (
-    <div className="space-y-3 border-t pt-4">
+    <div className="space-y-3 border-t border-[#1c2a2d] pt-4">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold">Restore the real values</h3>
-        <p className="text-xs text-muted-foreground">
+        <h3 className="font-orbitron text-sm font-bold tracking-wider text-[#e6f2ef]">
+          RESTORE THE REAL VALUES
+        </h3>
+        <p className="font-mono text-xs leading-relaxed text-[#7a948f]">
           Send the masked text to any AI tool, paste its reply here, and the placeholders turn back
           into the real values. They were never sent anywhere; they stay in this server&apos;s
           memory for 30 minutes.
@@ -66,7 +68,7 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
         onChange={(e) => setReply(e.target.value)}
         rows={3}
         aria-label="AI reply containing placeholders"
-        className="text-sm leading-relaxed"
+        className="rounded-[4px] border border-[#1c2a2d] bg-[#0a1012] p-3 font-mono text-sm leading-relaxed text-[#e6f2ef] focus-visible:border-[#2af5c8] focus-visible:ring-[#2af5c8]/40"
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -75,25 +77,26 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
           size="sm"
           onClick={() => void handleRestore()}
           disabled={busy || !reply.trim()}
+          className="h-8 rounded-[4px] border-[#2af5c8]/40 bg-[#0a1012] font-mono text-xs text-[#2af5c8] hover:bg-[#2af5c8]/10"
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}
-          Restore
+          RESTORE
         </Button>
         {restored !== null && (
-          <span className="text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-[#7a948f]">
             {replaced} {replaced === 1 ? 'placeholder' : 'placeholders'} restored
           </span>
         )}
       </div>
       {error && (
-        <p role="alert" className="text-xs font-medium text-destructive">
+        <p role="alert" className="font-mono text-xs font-medium text-rose-400">
           {error}
         </p>
       )}
       {restored !== null && (
         <div
           aria-label="Restored text"
-          className="rounded-lg border border-emerald-300 bg-emerald-50/60 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words dark:border-emerald-800 dark:bg-emerald-950/30"
+          className="rounded-[4px] border border-[#2af5c8]/40 bg-[#2af5c8]/[0.06] p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-[#e6f2ef]"
         >
           {restored}
         </div>

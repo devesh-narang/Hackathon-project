@@ -12,11 +12,11 @@ export type SpanAction = 'masked' | 'kept' | 'ask'
 export type ModelStatus = 'off' | 'asleep' | 'waking' | 'ready'
 
 export interface HealthResponse {
-  status: string
+  status: 'ok'
   model_loaded: boolean
   engine_version: string
-  /** The fine-tuned model's state (shared/contract.md). Missing on very old servers. */
-  model_status?: ModelStatus
+  /** The fine-tuned model's state (shared/contract.md). */
+  model_status: ModelStatus
 }
 
 export interface SampleItem {
@@ -81,7 +81,8 @@ export const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '')
 
 export function apiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  return `${API_BASE_URL}${normalizedPath}`
+  const requestBase = import.meta.env.DEV ? '' : API_BASE_URL
+  return `${requestBase}${normalizedPath}`
 }
 
 async function fetchJsonWithTimeout<T>(
@@ -444,8 +445,8 @@ export const COMPARE_SYSTEMS = [
 export type CompareSystem = (typeof COMPARE_SYSTEMS)[number]
 
 export const SYSTEM_NAMES: Record<string, string> = {
-  finetuned: 'DPDP-Shield (rules + fine-tuned model)',
-  regex: 'DPDP-Shield, rules only',
+  finetuned: 'Obscura (rules + model)',
+  regex: 'Obscura, rules only',
   privacy_filter: 'OpenAI privacy filter',
   presidio: 'Microsoft Presidio',
   indic_pii: 'indic-pii',
