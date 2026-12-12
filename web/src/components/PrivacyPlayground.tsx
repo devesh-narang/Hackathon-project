@@ -1,0 +1,535 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  Check,
+  Clock,
+  Copy,
+  Eraser,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from 'lucide-react'
+import { toast } from 'sonner'
+
+import {
+  ApiRequestError,
+  getHealth,
+  getSamples,
+  redactText,
+  type RedactMode,
+  type RedactPreset,
+  type RedactResponse,
+  type SampleItem,
+} from '@/api'
+import { HighlightedText } from '@/components/HighlightedText'
+import { MaskedTextOutput } from '@/components/MaskedTextOutput'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
+
+const MAX_CHARS = 4000
+
+const PRESET_OPTIONS: Array<{ value: RedactPreset; label: string; hint: string }> = [
+  { value: 'ai_prompt', label: 'AI prompt', hint: '[AADHAAR_1]' },
+  { value: 'support_screen', label: 'Support screen', hint: 'XXXX XXXX 2346' },
+  { value: 'log_file', label: 'Log file', hint: '[AADHAAR:hash]' },
+]
+
+function countCodePoints(value: string): number {
+  return Array.from(value).length
+}
+
+export function PrivacyPlayground() {
+  const [engineReady, setEngineReady] = useState(false)
+  const [samples, setSamples] = useState<SampleItem[]>([])
+  const [samplesLoading, setSamplesLoading] = useState(true)
+  const [usingMockData, setUsingMockData] = useState(false)
+
+  const [inputText, setInputText] = useState('')
+  const [mode, setMode] = useState<RedactMode>('finetuned')
+  const [preset, setPreset] = useState<RedactPreset>('ai_prompt')
+  const [validationError, setValidationError] = useState<string | null>(null)
+
+  const [redacting, setRedacting] = useState(false)
+  const [analyzedText, setAnalyzedText] = useState('')
+  const [redactResult, setRedactResult] = useState<RedactResponse | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const copyTimerRef = useRef<number | null>(null)
+  const charCount = countCodePoints(inputText)
+  const isOverLimit = charCount > MAX_CHARS
+
+  // Poll GET /api/health until the backend wakes up. Never show raw errors.
+  useEffect(() => {
+    let active = true
+    let retryTimer: number | undefined
+
+    async function loadSamplesFromApi() {
+      setSamplesLoading(true)
+      try {
+        const res = await getSamples()
+        if (!active) return
+        setSamples(res.data)
+        setUsingMockData(res.isMock)
+      } catch {
+        // Ignore transient sample fetch errors; mock fallback handles offline mode.
+      } finally {
+        if (active) {
+          setSamplesLoading(false)
+        }
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        await getHealth()
+        if (!active) return
+        setEngineReady(true)
+        const res = await getSamples()
+        if (!active) return
+        setSamples(res.data)
+        setUsingMockData(res.isMock)
+      } catch {
+        if (!active) return
+        retryTimer = window.setTimeout(checkHealth, 5000)
+      }
+    }
+
+    void loadSamplesFromApi()
+    void checkHealth()
+
+    return () => {
+      active = false
+      if (retryTimer !== undefined) {
+        window.clearTimeout(retryTimer)
+      }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+    }
+  }, [])
+
+  function handleTextChange(nextValue: string) {
+    setInputText(nextValue)
+    const nextCount = countCodePoints(nextValue)
+    if (nextCount > MAX_CHARS) {
+      setValidationError(`Text exceeds the ${MAX_CHARS.toLocaleString()} character limit.`)
+    } else if (validationError) {
+      setValidationError(null)
+    }
+  }
+
+  function handleSelectSample(sample: SampleItem) {
+    setInputText(sample.text)
+    setValidationError(null)
+    setRedactResult(null)
+    setAnalyzedText('')
+    setCopied(false)
+  }
+
+  function handleClear() {
+    setInputText('')
+    setValidationError(null)
+    setRedactResult(null)
+    setAnalyzedText('')
+    setCopied(false)
+  }
+
+  async function handleShield() {
+    if (!inputText.trim()) {
+      setValidationError('Please enter or choose some text to shield.')
+      return
+    }
+    if (isOverLimit) {
+      setValidationError(`Text exceeds the ${MAX_CHARS.toLocaleString()} character limit.`)
+      return
+    }
+
+    setValidationError(null)
+    setRedacting(true)
+    setCopied(false)
+
+    try {
+      const response = await redactText({
+        text: inputText,
+        mode,
+        preset,
+      })
+      setAnalyzedText(inputText)
+      setRedactResult(response.data)
+      setUsingMockData(response.isMock)
+    } catch (err) {
+      if (err instanceof ApiRequestError) {
+        setValidationError(err.message)
+      } else {
+        setValidationError('Could not shield the text right now. Please try again.')
+      }
+    } finally {
+      setRedacting(false)
+    }
+  }
+
+  async function handleCopyMasked() {
+    if (!redactResult) return
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(redactResult.masked_text)
+      } else {
+        const helper = document.createElement('textarea')
+        helper.value = redactResult.masked_text
+        helper.setAttribute('readonly', '')
+        helper.style.position = 'fixed'
+        helper.style.opacity = '0'
+        document.body.appendChild(helper)
+        helper.select()
+        document.execCommand('copy')
+        document.body.removeChild(helper)
+      }
+
+      setCopied(true)
+      toast.success('Masked text copied to clipboard')
+
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error('Could not copy automatically. Please select and copy the text.')
+    }
+  }
+
+  const maskedCount = redactResult
+    ? redactResult.spans.filter((span) => span.action === 'masked' || span.action === 'ask').length
+    : 0
+  const keptCount = redactResult
+    ? redactResult.spans.filter((span) => span.action === 'kept').length
+    : 0
+
+  return (
+    <div className="flex w-full flex-col gap-5 text-white">
+      {/* Privacy Playground Card */}
+      <Card className="hud-card border border-[#2af5c8]/30 bg-[#070d0e]/90 text-white shadow-none rounded-[4px]">
+        <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2 border-b border-[#2af5c8]/20">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="font-orbitron text-base font-bold tracking-wider text-white sm:text-lg">
+                PRIVACY PLAYGROUND
+              </CardTitle>
+              {engineReady && !usingMockData && (
+                <Badge
+                  variant="outline"
+                  className="rounded-[2px] border-[#2af5c8]/40 bg-[#2af5c8]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2af5c8]"
+                >
+                  <span className="size-1.5 rounded-full bg-[#2af5c8] mr-1" />
+                  ENGINE: READY
+                </Badge>
+              )}
+              {engineReady && usingMockData && (
+                <Badge
+                  variant="outline"
+                  className="rounded-[2px] border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300"
+                >
+                  DEMO MODE
+                </Badge>
+              )}
+            </div>
+            <CardDescription className="font-mono text-xs text-slate-400">
+              Test English, Hinglish, or Devanagari messages before sending them to an LLM or log sink.
+            </CardDescription>
+          </div>
+          {inputText.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={handleClear}
+              className="font-mono text-xs text-slate-400 hover:bg-[#2af5c8]/10 hover:text-[#2af5c8] rounded-[4px]"
+            >
+              <Eraser className="size-3.5 mr-1" />
+              CLEAR
+            </Button>
+          )}
+        </CardHeader>
+
+        <CardContent className="space-y-4 pt-4">
+          {/* Sample buttons */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold text-slate-400">
+              <span>SAMPLES:</span>
+              {samplesLoading && <Loader2 className="size-3 animate-spin text-[#2af5c8]" />}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {samples.map((sample) => {
+                const isSelected = inputText === sample.text
+                return (
+                  <Button
+                    key={sample.id}
+                    type="button"
+                    variant={isSelected ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => handleSelectSample(sample)}
+                    className={cn(
+                      'h-auto rounded-[4px] px-3 py-1.5 font-mono text-xs transition-all duration-150',
+                      isSelected
+                        ? 'bg-[#2af5c8] text-[#05090a] font-bold hover:bg-[#1de8b8]'
+                        : 'border-[#2af5c8]/30 bg-[#05090a]/80 text-slate-300 hover:border-[#2af5c8] hover:text-[#2af5c8]',
+                    )}
+                  >
+                    {sample.title}
+                  </Button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Large textarea */}
+          <div className="space-y-2">
+            <Textarea
+              value={inputText}
+              onChange={(e) => handleTextChange(e.target.value)}
+              placeholder="Paste a support ticket, SMS log, or customer message containing Aadhaar, PAN, UPI, phone numbers, names, or addresses..."
+              rows={5}
+              aria-label="Input text to shield"
+              aria-invalid={Boolean(validationError) || isOverLimit}
+              className="min-h-[140px] resize-y p-3.5 font-mono text-sm leading-relaxed bg-[#05090a] border border-[#2af5c8]/30 text-white placeholder:text-slate-600 focus-visible:border-[#2af5c8] focus-visible:ring-[#2af5c8]/40 rounded-[4px]"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="min-h-[1rem]">
+                {validationError && (
+                  <p role="alert" className="font-mono font-medium text-rose-400">
+                    {validationError}
+                  </p>
+                )}
+              </div>
+              <span
+                className={cn(
+                  'font-mono text-[11px] tabular-nums text-slate-500',
+                  isOverLimit && 'font-bold text-rose-400',
+                )}
+              >
+                {charCount.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+              </span>
+            </div>
+          </div>
+        </CardContent>
+
+        {/* Footer controls bar */}
+        <CardFooter className="flex flex-col items-stretch justify-between gap-3 border-t border-[#2af5c8]/20 bg-[#05090a]/60 py-3.5 sm:flex-row sm:flex-wrap sm:items-center rounded-b-[4px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* Mode toggle */}
+            <div
+              role="group"
+              aria-label="Detection mode"
+              className="inline-flex w-full rounded-[4px] border border-[#2af5c8]/30 bg-[#05090a] p-0.5 sm:w-auto"
+            >
+              <button
+                type="button"
+                onClick={() => setMode('regex')}
+                aria-pressed={mode === 'regex'}
+                className={cn(
+                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-xs font-semibold transition-all duration-150 sm:flex-initial',
+                  mode === 'regex'
+                    ? 'bg-[#2af5c8] text-[#05090a]'
+                    : 'text-slate-400 hover:text-white',
+                )}
+              >
+                <Wrench className="size-3.5" />
+                RULES ONLY
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('finetuned')}
+                aria-pressed={mode === 'finetuned'}
+                className={cn(
+                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-xs font-semibold transition-all duration-150 sm:flex-initial',
+                  mode === 'finetuned'
+                    ? 'bg-[#2af5c8] text-[#05090a]'
+                    : 'text-slate-400 hover:text-white',
+                )}
+              >
+                <Sparkles className="size-3.5" />
+                OBSCURA AI
+              </button>
+            </div>
+
+            {/* Preset dropdown */}
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs text-slate-400">PRESET:</span>
+              <Select
+                value={preset}
+                onValueChange={(value) => setPreset(value as RedactPreset)}
+              >
+                <SelectTrigger className="h-8 w-full sm:w-[220px] font-mono text-xs bg-[#05090a] border border-[#2af5c8]/30 text-white rounded-[4px]" aria-label="Masking preset">
+                  <SelectValue placeholder="Choose preset" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#070d0e] border border-[#2af5c8]/30 text-white">
+                  {PRESET_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value} className="font-mono text-xs focus:bg-[#2af5c8]/20 focus:text-white">
+                      <span className="font-semibold">{opt.label}</span>
+                      <span className="ml-1.5 text-[10px] text-slate-400">
+                        {opt.hint}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            onClick={() => void handleShield()}
+            disabled={redacting}
+            className="h-9 w-full font-orbitron font-bold text-xs text-[#05090a] bg-[#2af5c8] hover:bg-[#1de8b8] rounded-[4px] px-6 sm:w-auto transition-all"
+          >
+            {redacting ? (
+              <>
+                <Loader2 className="size-4 animate-spin mr-1" />
+                SHIELDING...
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="size-4 mr-1" />
+                SHIELD IT
+              </>
+            )}
+          </Button>
+        </CardFooter>
+      </Card>
+
+      {/* Output Card or Empty State */}
+      {redactResult ? (
+        <Card className="hud-card border border-[#2af5c8]/30 bg-[#070d0e]/90 text-white shadow-none rounded-[4px]">
+          <CardHeader className="flex flex-col gap-3 border-b border-[#2af5c8]/20 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <CardTitle className="font-orbitron text-base font-bold tracking-wider text-white sm:text-lg">
+                SHIELDED OUTPUT
+              </CardTitle>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant="secondary"
+                  className="rounded-[2px] border border-slate-700 bg-slate-900/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-300 tabular-nums"
+                >
+                  <Clock className="size-3 text-[#2af5c8] mr-1" />
+                  {redactResult.latency_ms} ms
+                </Badge>
+                <Badge className="rounded-[2px] bg-[#2af5c8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#05090a]">
+                  {maskedCount} {maskedCount === 1 ? 'ITEM' : 'ITEMS'} MASKED
+                </Badge>
+                {keptCount > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="rounded-[2px] border-slate-700 px-2.5 py-0.5 font-mono text-[11px] text-slate-400"
+                  >
+                    {keptCount} {keptCount === 1 ? 'DECOY' : 'DECOYS'} KEPT
+                  </Badge>
+                )}
+                {redactResult.fallback_used && (
+                  <Badge
+                    variant="outline"
+                    className="rounded-[2px] border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] text-amber-300"
+                  >
+                    RULES FALLBACK
+                  </Badge>
+                )}
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleCopyMasked()}
+              className="h-8 w-full rounded-[4px] border-[#2af5c8]/40 bg-[#05090a] font-mono text-xs text-[#2af5c8] hover:bg-[#2af5c8]/10 sm:w-auto"
+            >
+              {copied ? (
+                <>
+                  <Check className="size-3.5 text-[#2af5c8] mr-1" />
+                  COPIED
+                </>
+              ) : (
+                <>
+                  <Copy className="size-3.5 mr-1" />
+                  COPY MASKED TEXT
+                </>
+              )}
+            </Button>
+          </CardHeader>
+
+          <CardContent className="pt-4">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between font-mono text-xs font-semibold text-slate-400">
+                  <span>BEFORE (DETECTED SPANS)</span>
+                </div>
+                <div className="p-3 bg-[#05090a] border border-[#2af5c8]/20 rounded-[4px]">
+                  <HighlightedText text={analyzedText} spans={redactResult.spans} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between font-mono text-xs font-semibold text-slate-400">
+                  <span>AFTER (RESTOREABLE PLACEHOLDERS)</span>
+                  {redactResult.vault_id && (
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#2af5c8]">
+                      <span className="size-1.5 rounded-full bg-[#2af5c8]" />
+                      VAULT ACTIVE
+                    </span>
+                  )}
+                </div>
+                <div className="p-3 bg-[#05090a] border border-[#2af5c8]/20 rounded-[4px]">
+                  <MaskedTextOutput maskedText={redactResult.masked_text} />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="rounded-[4px] border border-dashed border-[#2af5c8]/30 bg-[#070d0e]/60 px-6 py-8 text-center backdrop-blur-sm">
+          <div className="mx-auto flex max-w-md flex-col items-center gap-2.5">
+            <div className="flex size-10 items-center justify-center rounded-[4px] border border-[#2af5c8]/30 bg-[#05090a] text-[#2af5c8]">
+              <ShieldCheck className="size-5" />
+            </div>
+            <div className="space-y-1">
+              <p className="font-orbitron text-xs font-bold tracking-wider text-white">
+                SIDE-BY-SIDE REDACTION PREVIEW
+              </p>
+              <p className="font-mono text-xs leading-relaxed text-slate-400">
+                Pick a sample above or enter your text, then click{' '}
+                <span className="text-[#2af5c8] font-semibold">SHIELD IT</span> to inspect detected PII spans.
+              </p>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-[2px] border border-[#2af5c8]/30 bg-[#2af5c8]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2af5c8]">
+                &lt;AADHAAR_1&gt;
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-[2px] border border-[#2af5c8]/30 bg-[#2af5c8]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2af5c8]">
+                &lt;PAN_1&gt;
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-[2px] border border-[#2af5c8]/30 bg-[#2af5c8]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2af5c8]">
+                &lt;UPI_1&gt;
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
