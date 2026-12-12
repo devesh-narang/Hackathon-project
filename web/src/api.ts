@@ -9,10 +9,14 @@ export type RedactPreset = 'ai_prompt' | 'support_screen' | 'log_file'
 export type SpanSource = 'rule' | 'model'
 export type SpanAction = 'masked' | 'kept' | 'ask'
 
+export type ModelStatus = 'off' | 'asleep' | 'waking' | 'ready'
+
 export interface HealthResponse {
   status: string
   model_loaded: boolean
   engine_version: string
+  /** The fine-tuned model's state (shared/contract.md). Missing on very old servers. */
+  model_status?: ModelStatus
 }
 
 export interface SampleItem {
@@ -425,4 +429,82 @@ export async function restoreText(request: RestoreRequest): Promise<ApiResult<Re
     }
     return { data: restoreMock as RestoreResponse, isMock: true }
   }
+}
+
+// ---- Compare and metrics (shared/contract.md, real data since 12 Dec) ----
+
+export const COMPARE_SYSTEMS = [
+  'finetuned',
+  'regex',
+  'privacy_filter',
+  'presidio',
+  'indic_pii',
+  'base_qwen',
+] as const
+export type CompareSystem = (typeof COMPARE_SYSTEMS)[number]
+
+export const SYSTEM_NAMES: Record<string, string> = {
+  finetuned: 'DPDP-Shield (rules + fine-tuned model)',
+  regex: 'DPDP-Shield, rules only',
+  privacy_filter: 'OpenAI privacy filter',
+  presidio: 'Microsoft Presidio',
+  indic_pii: 'indic-pii',
+  base_qwen: 'Qwen3.5-2B, not fine-tuned',
+}
+
+export interface CompareResult {
+  masked_text: string
+  spans: Span[]
+  latency_ms: number
+}
+
+export interface CompareResponse {
+  sample_id: string | null
+  /** null means "not run for this input". */
+  results: Record<CompareSystem, CompareResult | null>
+}
+
+/** POST /api/compare for a built-in sample. No mock: the caller shows a message on failure. */
+export async function compareSample(sampleId: string): Promise<CompareResponse> {
+  return fetchJsonWithTimeout<CompareResponse>(
+    '/api/compare',
+    { method: 'POST', body: JSON.stringify({ sample_id: sampleId }) },
+    20000,
+  )
+}
+
+export interface MetricsOverall {
+  leak_rate_all_labels: number | null
+  over_redaction: number | null
+  fidelity: number | null
+  latency_p50_ms: number | null
+}
+
+export interface MetricsSystem {
+  status: string
+  is_placeholder: boolean
+  note?: string
+  overall: MetricsOverall | null
+}
+
+export interface MetricsResponse {
+  is_placeholder: boolean
+  rows: number
+  entities: number
+  decoys: number
+  generated_at?: string
+  systems: Record<string, MetricsSystem>
+  extra_systems?: Record<string, MetricsSystem>
+}
+
+/** GET /api/metrics: data/results.json exactly as ml/eval.py wrote it. */
+export async function getMetrics(): Promise<MetricsResponse> {
+  return fetchJsonWithTimeout<MetricsResponse>('/api/metrics', { method: 'GET' }, 10000)
+}
+
+/** "842 ms" below a second, "2.9 s" above. */
+export function formatLatency(ms: number): string {
+  if (ms < 1) return '<1 ms'
+  if (ms < 1000) return `${Math.round(ms)} ms`
+  return `${(ms / 1000).toFixed(1)} s`
 }

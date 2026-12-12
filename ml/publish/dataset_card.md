@@ -28,7 +28,7 @@ addresses and dates of birth, in English, Hinglish and Devanagari. It also conta
 must **not** be listed.
 
 It was used to fine-tune the DPDP-Shield v1 adapter (Qwen3.5-2B + LoRA). Project code:
-https://github.com/devesh-narang/Hackathon-project (live demo: https://hackathon-project-r093.onrender.com)
+https://github.com/devesh-narang/Hackathon-project (live demo: https://obscura-india.onrender.com)
 
 ## Everything here is synthetic
 

@@ -1,6 +1,6 @@
 # Render Blueprint: the API + rules engine + the built web playground (served at /) as a free
 # Docker web service. Values are set in the Render dashboard (sync: false), never in this file.
-# The live service (hackathon-project-r093.onrender.com) was created by hand, not from this file:
+# The live service (obscura-india.onrender.com) was created by hand, not from this file:
 # keep its dashboard settings in line with it (Docker, health check /api/live).
 services:
   - type: web

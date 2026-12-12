@@ -78,7 +78,7 @@ All values in the examples are synthetic. The Aadhaar numbers are Verhoeff-valid
 
 ### The playground is served by the API (12 Dec)
 
-- The deployed service, **https://hackathon-project-r093.onrender.com**, serves the built
+- The deployed service, **https://obscura-india.onrender.com**, serves the built
   playground (`web/dist`, built from `web/` inside the Docker image) at `/`. The API paths above
   are unchanged, and unknown `/api/...` or `/v1/...` paths are still JSON 404s.
 - That build has no `VITE_API_URL`, so the page calls `/api/...` on the same server: no CORS

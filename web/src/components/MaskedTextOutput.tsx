@@ -2,6 +2,8 @@ import { cn } from '@/lib/utils'
 
 interface MaskedTextOutputProps {
   maskedText: string
+  /** Smaller box, for the comparison grid. */
+  compact?: boolean
 }
 
 const TOKEN_PATTERN = /(\[[A-Z][A-Z0-9_]*(?:_\d+|:[a-zA-Z0-9_-]+)?\])/g
@@ -24,11 +26,16 @@ const CHIP_STYLES: Record<string, string> = {
 const DEFAULT_CHIP_STYLE =
   'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700'
 
-export function MaskedTextOutput({ maskedText }: MaskedTextOutputProps) {
+export function MaskedTextOutput({ maskedText, compact = false }: MaskedTextOutputProps) {
   const parts = maskedText.split(TOKEN_PATTERN)
 
   return (
-    <div className="min-h-[140px] rounded-lg border bg-muted/20 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">
+    <div
+      className={cn(
+        'rounded-lg border bg-muted/20 leading-relaxed whitespace-pre-wrap break-words',
+        compact ? 'p-2.5 text-xs' : 'min-h-[140px] p-4 text-sm',
+      )}
+    >
       {parts.map((part, idx) => {
         const match = EXACT_TOKEN_PATTERN.exec(part)
         if (!match) {

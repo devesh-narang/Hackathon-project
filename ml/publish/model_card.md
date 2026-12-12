@@ -20,7 +20,7 @@ tags:
 A LoRA adapter (r=32, alpha=64, all attention and MLP projections) for
 [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) that **lists the Indian personal data
 in a text** as a short JSON list. It is the model behind the DPDP-Shield playground, desktop app
-and OpenAI-compatible gateway: https://github.com/devesh-narang/Hackathon-project (live demo: https://hackathon-project-r093.onrender.com)
+and OpenAI-compatible gateway: https://github.com/devesh-narang/Hackathon-project (live demo: https://obscura-india.onrender.com)
 
 ```
 Input : Mera aadhaar 2341 2341 2346 hai, naam रमेश कुमार, order 483917250263
@@ -86,10 +86,10 @@ training. Numbers come only from the project's `ml/eval.py` (`data/results.json`
 
 | System | Left visible | Decoys hidden | Text intact | p50 latency |
 |---|---|---|---|---|
-| Rules + this adapter (L4 GPU, HTTP) | 2.4% | 9.6% | 98.5% | 2.9 s |
+| Rules + this adapter (L4 GPU, HTTP) | 2.9% | 6.5% | 99.0% | 3.0 s |
 | This adapter alone | 6.5% | 1.5% | 99.8% | 2.9 s |
 | Qwen3.5-2B, not fine-tuned | 100% | 0% | 100% | 6.1 s |
-| Rules only | 42.5% | 8.0% | 98.7% | <1 ms |
+| Rules only | 42.5% | 4.9% | 99.2% | <1 ms |
 | OpenAI privacy filter (CPU) | 12.0% | 88.3% | 80.9% | 231 ms |
 | Presidio + India recognizers (CPU) | 33.8% | 54.9% | 80.2% | 9 ms |
 

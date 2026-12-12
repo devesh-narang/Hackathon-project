@@ -1,6 +1,6 @@
 # Deploying DPDP-Shield
 
-Live: **https://hackathon-project-r093.onrender.com**: the playground at `/`, the API at
+Live: **https://obscura-india.onrender.com**: the playground at `/`, the API at
 `/api/...` and `/v1/...`, and the API docs at `/docs`.
 
 Two services, both on free tiers or credit:
@@ -17,10 +17,16 @@ The API works without the model: if `MODEL_URL` is empty, down or slower than 8 
 
 ## 1. API and web UI on Render
 
-The live service, `hackathon-project` (URL above), was created by hand (**New → Web Service** →
-the repo → language **Docker**), not from the Blueprint, so `render.yaml` does not drive it. Keep
-its dashboard settings in line with that file: in **Settings**, the language is Docker and the
-**Health Check Path** is `/api/live`. Every push to `main` redeploys it.
+The live service, `obscura-india` (URL above), was created by hand on 12 Dec (**New → Web
+Service** → the repo → language **Docker**, Free instance, Singapore), not from the Blueprint, so
+`render.yaml` does not drive it. Keep its dashboard settings in line with that file: in
+**Settings**, the language is Docker and the **Health Check Path** is `/api/live`. Every push to
+`main` redeploys it.
+
+The first service, `hackathon-project` (https://hackathon-project-r093.onrender.com), runs the
+same code and also redeploys on every push. Render cannot rename an `onrender.com` address, which
+is why the second one exists. Nothing keeps the first one awake any more, so after 15 idle
+minutes its next visit waits about a minute.
 
 To create a new one instead:
 
@@ -122,10 +128,17 @@ otherwise. Nothing runs on a laptop. Change the window with `WARM_FROM` / `WARM_
 and `modal deploy deploy/keep_warm.py`; stop it with `modal app stop dpdp-shield-keep-warm`.
 Cost estimate and cheaper options: `PROBLEMS.md` item 6.
 
-## 3. Keep-alive (UptimeRobot)
+## 3. Keep-alive for Render
 
 Render's free service sleeps after 15 minutes idle and takes about a minute to wake. The page
 itself is served by Render, so a sleeping service means a visitor waits that minute for the page.
+
+**Already done (12 Dec):** the same Modal app (`deploy/keep_warm.py`, function `ping_render`)
+fetches `https://obscura-india.onrender.com/api/live` every 10 minutes until
+**20 Dec 24:00 IST** (the live-link deadline), then stops by itself. It is a tiny CPU job, so it
+costs almost nothing. Change the address with `RENDER_URL` and the end with `PING_UNTIL`.
+
+UptimeRobot is a backup if Modal is ever unavailable:
 
 1. Sign up at uptimerobot.com (free).
 2. **Add New Monitor** → type **HTTP(s)** → URL `https://<service>.onrender.com/api/live`
@@ -141,7 +154,7 @@ cron-job.org works the same way if UptimeRobot is unavailable.
 Not needed for the live link. A static copy on Vercel loads instantly even while Render sleeps.
 
 1. Vercel → **Add New → Project** → the repo. **Root Directory** `web`, framework **Vite**.
-2. Environment variable `VITE_API_URL` = `https://hackathon-project-r093.onrender.com`.
+2. Environment variable `VITE_API_URL` = `https://obscura-india.onrender.com`.
 3. On Render, set `ALLOWED_ORIGINS` to the Vercel URL plus `http://localhost:5173`, or the
    browser blocks the page's API calls.
 

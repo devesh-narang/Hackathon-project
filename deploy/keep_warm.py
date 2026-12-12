@@ -1,4 +1,6 @@
-"""Keep one model container awake during a fixed window (judging), asleep-when-idle otherwise.
+"""Two schedules on Modal: keep the model warm while judging, and keep Render from sleeping.
+
+Model: one container awake during a fixed window (judging), asleep-when-idle otherwise.
 
 A tiny scheduled job on Modal itself (no laptop or GitHub Action needed). Every 15 minutes it
 sets the model's ``min_containers`` to 1 inside the window and to 0 outside it, so:
@@ -49,3 +51,29 @@ def apply_window() -> int:
     extractor.update_autoscaler(min_containers=1 if warm else 0)
     print(f"{now.isoformat(timespec='minutes')}: min_containers={int(warm)}")  # no user data
     return int(warm)
+
+
+# --- Keep the Render service awake (replaces an UptimeRobot monitor) ---------------------------
+# Render's free plan sleeps after 15 idle minutes and then takes about a minute to load the page.
+# A GET on /api/live every 10 minutes keeps it up. /api/live touches neither the model nor any
+# user data (/api/health would wake the GPU model, so it is never pinged here). Stops on its own
+# after the date the live link must work until.
+RENDER_URL = os.environ.get("RENDER_URL", "https://obscura-india.onrender.com")
+PING_UNTIL = os.environ.get("PING_UNTIL", "2026-12-20T18:30:00+00:00")  # 21 Dec 00:00 IST
+
+
+@app.function(
+    schedule=modal.Cron("*/10 * * * *"),
+    timeout=120,
+    image=image.env({"RENDER_URL": RENDER_URL, "PING_UNTIL": PING_UNTIL}),
+)
+def ping_render() -> int:
+    import urllib.request
+
+    now = datetime.now(UTC)
+    if now >= datetime.fromisoformat(os.environ["PING_UNTIL"]):
+        return 0
+    # A sleeping service can take about a minute to answer the first request.
+    with urllib.request.urlopen(os.environ["RENDER_URL"] + "/api/live", timeout=100) as r:  # noqa: S310
+        print(f"{now.isoformat(timespec='minutes')}: /api/live {r.status}")
+        return r.status

@@ -33,7 +33,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.12
+          "latency_ms": 0.11
         },
         "presidio": {
           "masked_text": "Sir [NAME_1] [AADHAAR_1] se KYC fail [NAME_2]. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - [NAME_3]",
@@ -214,7 +214,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 3929.26
+          "latency_ms": 3970.85
         }
       }
     },
@@ -373,7 +373,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 3755.2
+          "latency_ms": 3670.61
         }
       }
     },
@@ -399,7 +399,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.09
+          "latency_ms": 0.1
         },
         "presidio": {
           "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [DOB_1] पर कॉल करें।",
@@ -508,7 +508,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 3661.97
+          "latency_ms": 3555.8
         }
       }
     },
@@ -635,7 +635,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 1938.1
+          "latency_ms": 1984.96
         }
       }
     },
@@ -669,7 +669,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.09
+          "latency_ms": 0.08
         },
         "presidio": {
           "masked_text": "[PAN_1] note [DOB_1]: spoke to [NAME_1], promised EMI of Rs 4,200 by 15 Dec via UPI sunita.v@okicici. Alt contact [DOB_2], mail [EMAIL_1]. Visit address: Flat 12B, [ADDRESS_1], [ADDRESS_2], [ADDRESS_3] 400069.",
@@ -914,7 +914,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 5366.38
+          "latency_ms": 5375.69
         }
       }
     }

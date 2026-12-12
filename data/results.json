@@ -1,7 +1,7 @@
 {
   "is_placeholder": false,
   "generated_by": "ml/eval.py",
-  "generated_at": "2026-12-12T11:04:21Z",
+  "generated_at": "2026-12-12T12:47:21Z",
   "test_set": "data/test_heldout.jsonl",
   "rows": 300,
   "entities": 698,
@@ -27,10 +27,10 @@
       "overall": {
         "leak_rate": 0.052,
         "leak_rate_all_labels": 0.4255,
-        "over_redaction": 0.0802,
-        "fidelity": 0.9871,
+        "over_redaction": 0.0494,
+        "fidelity": 0.992,
         "latency_p50_ms": 0.08,
-        "latency_p95_ms": 0.12,
+        "latency_p95_ms": 0.13,
         "entities_scored": 423,
         "decoys": 324,
         "errors": 0
@@ -38,8 +38,8 @@
       "per_label": {
         "AADHAAR": {
           "leak_rate": 0.0,
-          "over_redaction": 0.0802,
-          "fidelity": 0.9871,
+          "over_redaction": 0.0494,
+          "fidelity": 0.992,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
           "n": 72,
@@ -169,13 +169,13 @@
         },
         "handwritten": {
           "leak_rate": 0.0357,
-          "over_redaction": 0.0417,
+          "over_redaction": 0.0,
           "entities_scored": 56,
           "decoys": 24
         },
         "hinglish": {
           "leak_rate": 0.0393,
-          "over_redaction": 0.1111,
+          "over_redaction": 0.0,
           "entities_scored": 178,
           "decoys": 81
         },
@@ -883,15 +883,15 @@
     "finetuned": {
       "is_placeholder": false,
       "status": "ok",
-      "note": "model served on Modal (served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt), called from India); latency includes the HTTP call; rows that fell back to rules-only: 0",
+      "note": "model served on Modal (served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt), called from India); latency includes the HTTP call; rows that fell back to rules-only: 3",
       "na_labels": [],
       "overall": {
-        "leak_rate": 0.0244,
-        "leak_rate_all_labels": 0.0244,
-        "over_redaction": 0.0957,
-        "fidelity": 0.9851,
-        "latency_p50_ms": 2885.75,
-        "latency_p95_ms": 4805.82,
+        "leak_rate": 0.0287,
+        "leak_rate_all_labels": 0.0287,
+        "over_redaction": 0.0648,
+        "fidelity": 0.99,
+        "latency_p50_ms": 2982.82,
+        "latency_p95_ms": 4770.63,
         "entities_scored": 698,
         "decoys": 324,
         "errors": 0
@@ -899,8 +899,8 @@
       "per_label": {
         "AADHAAR": {
           "leak_rate": 0.0,
-          "over_redaction": 0.0802,
-          "fidelity": 0.9871,
+          "over_redaction": 0.0494,
+          "fidelity": 0.992,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
           "n": 72,
@@ -961,7 +961,7 @@
           "na": false
         },
         "OTP": {
-          "leak_rate": 0.0,
+          "leak_rate": 0.037,
           "over_redaction": 0.0062,
           "fidelity": 0.9995,
           "latency_p50_ms": null,
@@ -970,7 +970,7 @@
           "na": false
         },
         "NAME": {
-          "leak_rate": 0.0632,
+          "leak_rate": 0.0684,
           "over_redaction": 0.0,
           "fidelity": 1.0,
           "latency_p50_ms": null,
@@ -979,7 +979,7 @@
           "na": false
         },
         "ADDRESS": {
-          "leak_rate": 0.0192,
+          "leak_rate": 0.0385,
           "over_redaction": 0.0031,
           "fidelity": 0.9994,
           "latency_p50_ms": null,
@@ -1030,18 +1030,18 @@
         },
         "handwritten": {
           "leak_rate": 0.0215,
-          "over_redaction": 0.0417,
+          "over_redaction": 0.0,
           "entities_scored": 93,
           "decoys": 24
         },
         "hinglish": {
           "leak_rate": 0.0,
-          "over_redaction": 0.1111,
+          "over_redaction": 0.0,
           "entities_scored": 291,
           "decoys": 81
         },
         "logs_json": {
-          "leak_rate": 0.0242,
+          "leak_rate": 0.0484,
           "over_redaction": 0.1364,
           "entities_scored": 124,
           "decoys": 44

@@ -23,7 +23,7 @@ task_categories:
 300 short texts for measuring how well a tool hides **Indian personal data** in English,
 Hinglish and Devanagari, without hiding look-alike numbers that are not personal data.
 Every value is synthetic. It is the frozen test set of the DPDP-Shield project
-(https://github.com/devesh-narang/Hackathon-project) (live demo: https://hackathon-project-r093.onrender.com): it was fixed before any model was
+(https://github.com/devesh-narang/Hackathon-project) (live demo: https://obscura-india.onrender.com): it was fixed before any model was
 trained and **was never used for training**. Its wording deliberately covers other domains
 (insurance, gas, schools, courier, IRCTC, ITR, PF, hotels, cabs) and other log formats (nginx,
 syslog, SQL, YAML, XML, HTTP dumps) than the training templates, and training templates that
@@ -70,11 +70,11 @@ The scorer is `ml/eval.py` in the project repo.
 
 | System | Left visible | Decoys hidden | Text intact |
 |---|---|---|---|
-| DPDP-Shield rules + v1 model (L4 GPU) | 2.4% | 9.6% | 98.5% |
+| DPDP-Shield rules + v1 model (L4 GPU) | 2.9% | 6.5% | 99.0% |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% |
 | Presidio + India recognizers | 33.8% | 54.9% | 80.2% |
 | indic-pii 0.1.1 | 38.7% | 48.1% | 78.6% |
-| DPDP-Shield rules only | 42.5% | 8.0% | 98.7% |
+| DPDP-Shield rules only | 42.5% | 4.9% | 99.2% |
 
 "Left visible" here counts every planted value, including labels a system has no recognizer
 for (rules alone cannot find names or addresses, Presidio has no UPI recognizer, and so on).

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Check,
   Copy,
+  ExternalLink,
   Loader2,
   ShieldCheck,
   Sparkles,
@@ -11,16 +12,22 @@ import { toast } from 'sonner'
 
 import {
   ApiRequestError,
+  formatLatency,
   getHealth,
   getSamples,
   redactText,
+  type ModelStatus,
   type RedactMode,
+  type RedactRequest,
   type RedactPreset,
   type RedactResponse,
   type SampleItem,
 } from '@/api'
+import { ComparePanel } from '@/components/ComparePanel'
 import { HighlightedText } from '@/components/HighlightedText'
 import { MaskedTextOutput } from '@/components/MaskedTextOutput'
+import { RestorePanel } from '@/components/RestorePanel'
+import { ResultsPanel } from '@/components/ResultsPanel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -37,6 +44,11 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 const MAX_CHARS = 4000
+// While the AI model wakes up (about 25 s), poll /api/health this often, for at most this long.
+const MODEL_POLL_MS = 4000
+const MODEL_WAIT_MAX_MS = 180_000
+const REPO_URL = 'https://github.com/devesh-narang/Hackathon-project'
+const MODEL_URL = 'https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1'
 
 const PRESET_OPTIONS: Array<{ value: RedactPreset; label: string; hint: string }> = [
   { value: 'ai_prompt', label: 'AI prompt', hint: '[AADHAAR_1]' },
@@ -50,6 +62,11 @@ function countCodePoints(value: string): number {
 
 function App() {
   const [engineReady, setEngineReady] = useState(false)
+  const [modelStatus, setModelStatus] = useState<ModelStatus | null>(null)
+  // Set when an AI request came back rules-only because the model was asleep: the request is
+  // re-run automatically once /api/health reports the model ready.
+  const [pendingRerun, setPendingRerun] = useState<RedactRequest | null>(null)
+  const [modelWaitFailed, setModelWaitFailed] = useState(false)
   const [samples, setSamples] = useState<SampleItem[]>([])
   const [samplesLoading, setSamplesLoading] = useState(true)
   const [usingMockData, setUsingMockData] = useState(false)
@@ -91,9 +108,10 @@ function App() {
 
     async function checkHealth() {
       try {
-        await getHealth()
+        const health = await getHealth()
         if (!active) return
         setEngineReady(true)
+        setModelStatus(health.model_status ?? null)
         // Refresh samples from the live server now that it is awake.
         const res = await getSamples()
         if (!active) return
@@ -118,6 +136,51 @@ function App() {
       }
     }
   }, [])
+
+  // Wait for the AI model to wake, then re-run the request that fell back to the rules.
+  useEffect(() => {
+    if (!pendingRerun) return
+    let active = true
+    const started = Date.now()
+    let timer: number | undefined
+
+    async function poll() {
+      try {
+        const health = await getHealth()
+        if (!active) return
+        setModelStatus(health.model_status ?? null)
+        if (health.model_status === 'off' || health.model_status === undefined) {
+          // No model on this server: nothing to wait for.
+          setPendingRerun(null)
+          setModelWaitFailed(true)
+          return
+        }
+        if (health.model_status === 'ready') {
+          const response = await redactText(pendingRerun!)
+          if (!active) return
+          setRedactResult(response.data)
+          setUsingMockData(response.isMock)
+          setPendingRerun(null)
+          if (response.data.fallback_used) setModelWaitFailed(true)
+          return
+        }
+      } catch {
+        // Keep polling; the rules-only result stays on screen meanwhile.
+      }
+      if (Date.now() - started > MODEL_WAIT_MAX_MS) {
+        setPendingRerun(null)
+        setModelWaitFailed(true)
+        return
+      }
+      timer = window.setTimeout(() => void poll(), MODEL_POLL_MS)
+    }
+
+    timer = window.setTimeout(() => void poll(), MODEL_POLL_MS)
+    return () => {
+      active = false
+      if (timer !== undefined) window.clearTimeout(timer)
+    }
+  }, [pendingRerun])
 
   function handleTextChange(nextValue: string) {
     setInputText(nextValue)
@@ -150,16 +213,19 @@ function App() {
     setValidationError(null)
     setRedacting(true)
     setCopied(false)
+    setPendingRerun(null)
+    setModelWaitFailed(false)
 
     try {
-      const response = await redactText({
-        text: inputText,
-        mode,
-        preset,
-      })
+      const request: RedactRequest = { text: inputText, mode, preset }
+      const response = await redactText(request)
       setAnalyzedText(inputText)
       setRedactResult(response.data)
       setUsingMockData(response.isMock)
+      // Rules-only because the model is asleep or waking: re-run when it is ready.
+      if (mode === 'finetuned' && response.data.fallback_used && !response.isMock) {
+        setPendingRerun(request)
+      }
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setValidationError(err.message)
@@ -242,6 +308,14 @@ function App() {
                 Keep Aadhaar, PAN and UPI out of your logs and AI prompts
               </p>
             </div>
+            <nav className="flex flex-wrap gap-3 text-xs text-muted-foreground sm:pt-2">
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
+                GitHub <ExternalLink className="size-3" />
+              </a>
+              <a href={MODEL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
+                Model on Hugging Face <ExternalLink className="size-3" />
+              </a>
+            </nav>
           </header>
 
           {/* 2, 3, 4. Input, Samples, Controls */}
@@ -372,6 +446,12 @@ function App() {
                   </div>
                 </div>
 
+                {mode === 'finetuned' && (modelStatus === 'waking' || modelStatus === 'asleep') && !pendingRerun && (
+                  <span role="status" className="inline-flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-200">
+                    <Loader2 className="size-3 animate-spin" /> AI model warming up (about 25 s)
+                  </span>
+                )}
+
                 {/* Shield it button */}
                 <Button
                   type="button"
@@ -403,7 +483,7 @@ function App() {
                   <CardTitle className="text-base sm:text-lg">Shielded Output</CardTitle>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="secondary" className="font-mono">
-                      {redactResult.latency_ms} ms
+                      {formatLatency(redactResult.latency_ms)}
                     </Badge>
                     <Badge variant="default">
                       {maskedCount} {maskedCount === 1 ? 'item' : 'items'} masked
@@ -453,7 +533,28 @@ function App() {
                 </Button>
               </CardHeader>
 
-              <CardContent>
+              <CardContent className="space-y-4">
+                {pendingRerun && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100"
+                  >
+                    <Loader2 className="mt-0.5 size-3.5 shrink-0 animate-spin" />
+                    <span>
+                      The AI model was asleep and is waking up (usually about 25 s). Below is the
+                      rules-only result, which cannot find names or addresses; it will update by
+                      itself when the model is ready.
+                    </span>
+                  </div>
+                )}
+                {!pendingRerun && modelWaitFailed && (
+                  <p className="text-xs text-amber-800 dark:text-amber-200">
+                    {modelStatus === 'off'
+                      ? 'The AI model is not available on this server, so this is the rules-only result.'
+                      : 'The AI model is busy or still starting, so this is the rules-only result. Try "Shield it" again in a minute.'}
+                  </p>
+                )}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
@@ -474,9 +575,19 @@ function App() {
                     <MaskedTextOutput maskedText={redactResult.masked_text} />
                   </div>
                 </div>
+                {redactResult.vault_id && !usingMockData && (
+                  <RestorePanel
+                    key={redactResult.vault_id}
+                    vaultId={redactResult.vault_id}
+                    maskedText={redactResult.masked_text}
+                  />
+                )}
               </CardContent>
             </Card>
           )}
+
+          {samples.length > 0 && <ComparePanel samples={samples} />}
+          <ResultsPanel />
         </div>
       </div>
       <Toaster />

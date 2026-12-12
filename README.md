@@ -9,7 +9,7 @@ Sir mera aadhaar 2341 2341 2346 se KYC fail ho gaya. PAN ABCPE1234F hai, refund 
 Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - [NAME_1]
 ```
 
-**Try it:** https://hackathon-project-r093.onrender.com (playground and API on one URL) ·
+**Try it:** https://obscura-india.onrender.com (playground and API on one URL) ·
 [model](https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1) ·
 [Hinglish PII benchmark](https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark) ·
 [training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train)
@@ -67,8 +67,8 @@ Frozen test set: 300 synthetic texts (English, Hinglish, Devanagari) with 698 pl
 
 | System | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| **DPDP-Shield (rules + fine-tuned model)** | 2.4% | 9.6% | 98.5% | 2.9 s |
-| DPDP-Shield, rules only | 42.5% | 8.0% | 98.7% | <1 ms |
+| **DPDP-Shield (rules + fine-tuned model)** | 2.9% | 6.5% | 99.0% | 3.0 s |
+| DPDP-Shield, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
@@ -91,13 +91,15 @@ IDs, long messages). On the frozen test set it did worse than v1, so **v1 stays 
 
 | Version | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| v1, rules + model (**live**) | 2.4% | 9.6% | 98.5% | 2.9 s |
+| v1, rules + model (**live**) | 2.9% | 6.5% | 99.0% | 3.0 s |
 | v2, rules + model | 4.3% | 13.6% | 98.0% | 3.6 s |
 | v1, model alone | 6.5% | 1.5% | 99.8% | 2.9 s |
 | v2, model alone | 7.2% | 5.6% | 99.2% | 3.6 s |
 
 The v2 rows were measured earlier on 12 Dec, before the rule fixes and the faster HTTP client
-(v2 is no longer deployed); the v1 rows are the evening re-run.
+(v2 is no longer deployed). "v1, rules + model" is the 12 Dec night re-run after the
+booking/trip/PNR decoy words; in that run 3 of the 300 texts hit the 8 s model timeout and were
+answered by the rules alone, as the live service does. "v1, model alone" is the evening re-run.
 
 With the model alone, v2 left fewer Aadhaar numbers (4.2% → 1.4%) and cards
 (10.0% → 0.0%) visible, but more names (6.3% → 10.5%) and addresses
@@ -174,7 +176,7 @@ The contract is in [`shared/contract.md`](shared/contract.md). In short:
 | Templates | **Invent** (`ml/adaption_templates.py`) | Four jobs. Pilot 196/200, main 853/900 and Devanagari/names 586/600 valid templates went into v1 (1,635). A "hard cases" job (2,793/3,000 valid) went into v2. |
 | Labels kept exact | **Raw upload** (`processing_mode="raw"`) | 12,979 rows (v1) and 35,176 rows (v2) uploaded unchanged; a download matched the probe upload row for row. Uploads cost 0 credits. |
 | Fine-tune | **AutoScientist** (instruction format, LoRA, `batch_size: "max"`) | v1: 3 iterations, 105 min, best win rate 55.0%. v2: 66 min, win rate 56.7%. |
-| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (4.3% left visible against 2.4% for v1), so v1 is the one served. |
+| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (4.3% left visible against 2.4% for v1 in the same run), so v1 is the one served. |
 
 Published on Hugging Face (cards in [`ml/publish/`](ml/publish/), uploaded by
 [`ml/publish_hf.py`](ml/publish_hf.py)):

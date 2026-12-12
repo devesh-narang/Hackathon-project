@@ -373,3 +373,20 @@ def test_aadhaar_spelling_variants_are_context_words():
 @pytest.mark.parametrize("field", ["orderRef", "order_id", "txnId", "invoice_no", "utrNumber"])
 def test_decoy_field_names_keep_the_number(field):
     assert found(f'"{field}": "{ORDER_ID}"') == [("AADHAAR", ORDER_ID, "kept")]
+
+
+@pytest.mark.parametrize("word", ["Booking ID", "trip", "PNR", "claim no", "policy", "shipment"])
+def test_travel_and_insurance_references_keep_the_number(word):
+    assert found(f"{word} {ORDER_ID} ka status") == [("AADHAAR", ORDER_ID, "kept")]
+
+
+def test_aadhaar_word_still_wins_next_to_a_booking_reference():
+    assert found(f"booking ke liye aadhaar {AADHAAR} diya") == [("AADHAAR", AADHAAR, "masked")]
+
+
+def test_decoy_check_set_rates():
+    # ml/decoy_check.py: a separate synthetic set, not the frozen test set.
+    from ml.decoy_check import build, measure
+
+    result = measure(build(n=200))
+    assert result["decoys_hidden"] == 0.0 and result["aadhaar_left_visible"] == 0.0

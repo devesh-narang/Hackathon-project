@@ -13,11 +13,11 @@ Owner names follow AGENTS.md (Devesh: backend, model, deploy; Tanishq: `web/`, `
 | 3 | The spelling "adhaar" was not a context word | Medium | Fixed | Devesh |
 | 4 | Field names like `orderRef`, `order_id`, `txnId` were not read as decoy words | Low | Fixed | Devesh |
 | 5 | AI mode takes ~3 s per request (model generation on Modal) | High | Partly fixed (−0.5 s); faster engine tested, not live | Devesh |
-| 6 | First AI request after 5 idle minutes answers rules-only (model asleep ~25 s) | High | Keep-warm scheduled for judging; page needs a hint | Devesh / Tanishq |
-| 7 | Render free plan sleeps: the first visit can take ~1 minute | High | Open: UptimeRobot | Devesh |
-| 8 | The site has no Restore, Compare or Results view | High | Open | Tanishq |
+| 6 | First AI request after 5 idle minutes answers rules-only (model asleep ~25 s) | High | Fixed: keep-warm for judging, and the page now says so and re-runs by itself | Devesh |
+| 7 | Render free plan sleeps: the first visit can take ~1 minute | High | Fixed: pinged from Modal every 10 min until 20 Dec | Devesh |
+| 8 | The site has no Restore, Compare or Results view | High | Fixed (built by Devesh's agent, with the team's OK) | Devesh |
 | 9 | Public API had no limit on model calls (GPU spend) | Medium | Fixed (30/min per visitor) | Devesh |
-| 10 | Booking / trip / PNR numbers are hidden as "ask" (over-redaction) | Medium | Open | Devesh |
+| 10 | Booking / trip / PNR numbers are hidden as "ask" (over-redaction) | Medium | Fixed (measured on a separate check set) | Devesh |
 | 11 | Names still leak 6.3% of the time with the model | Medium | Open | Devesh |
 | 12 | Hugging Face account name `swaggerlatino` doesn't match the project | Low | Open (cosmetic) | Devesh |
 | 13 | README "Demo" and "Screenshots" sections are empty | Medium | Open | Tanishq |
@@ -53,14 +53,30 @@ re-run on the live endpoint, 0 fallbacks): left visible 2.44% (unchanged), decoy
 9.88% → 9.57%, median time 3.6 s → 2.9 s (the faster HTTP client, item 5). All in
 `data/results.json`.
 
-### 10. Booking, trip and PNR numbers are over-redacted: open
+### 10. Booking, trip and PNR numbers were over-redacted: fixed
 A 12-digit number that passes the Aadhaar checksum and has no context word is "ask", which is
-hidden to be safe. Booking IDs, trip IDs, PNRs, claim numbers and policy numbers are common in
-Indian support text and are not in the decoy word list. Adding `booking|trip|pnr|claim|policy|
-consignment|shipment` would very likely cut over-redaction, **but** the frozen test set is where
-we saw these errors, so measuring the change on it would be tuning on the test set. Do it only
-with a fresh check set (for example 100 new synthetic rows from `ml/heldout_templates.py`-style
-templates with a new seed), and report it as such.
+hidden to be safe. Booking IDs, trip IDs, PNRs, claim and policy numbers are common in Indian
+support text and were not decoy words. Now `booking, trip, ride, pnr, claim, policy, shipment,
+consignment, reservation` (and field forms like `booking_id`, `policyNo`) are decoy words.
+
+Because the frozen test set is where these errors were seen, the change was measured first on a
+**separate** check set, `ml/decoy_check.py`: 400 new synthetic texts with their own wording and a
+new seed, every decoy a checksum-valid 12-digit number (the hardest case), 100 of them also
+containing a real-looking Aadhaar after an Aadhaar word.
+
+| Rules only, `ml/decoy_check.py` | Before | After |
+|---|---|---|
+| Booking/trip/PNR-style numbers wrongly hidden | 100% | 0% |
+| Aadhaar numbers left visible | 0% | 0% |
+
+The frozen test set was re-run afterwards for reporting only (rules only, `ml/eval.py`): decoys
+wrongly hidden 8.02% → 4.94%, other text intact 98.71% → 99.20%, values left visible unchanged
+(42.55% of all planted values; the rules have no detector for names and addresses).
+Rules + v1 model, full re-run on the live endpoint: decoys wrongly hidden 9.57% → 6.48%, text
+intact 98.51% → 99.00%, values left visible 2.44% → 2.87%. The rise in "left visible" comes from
+3 of the 300 texts hitting the 8 s model timeout in this run and being answered by the rules
+alone (the earlier run had 0). The extra misses are names and addresses, which only the model
+finds, so they match those timeouts.
 
 ### 11. Names still leak sometimes: open
 With the model, 6.3% of planted names stay visible (`data/results.json`, per-label leak). Mostly
@@ -118,16 +134,19 @@ price) that's roughly **$60–65** of credit, plus the CPU/memory of the contain
 - **Faster cold start instead of keep-warm**: Modal memory snapshots can cut start-up to a few
   seconds; not tried yet (it is a beta feature for GPUs).
 
-**Open (Tanishq, `web/src/App.tsx`):** when `fallback_used` is true in AI mode, show a short
-line such as "AI model is waking up (about 25 s); showing rules-only result" and re-run once
-`GET /api/health` reports `model_status: "ready"`. The page already polls `/api/health` but
-only checks that it answers, not `model_status`.
+**Done on the page:** when an AI request comes back rules-only because the model is asleep, the
+page says "The AI model was asleep and is waking up (usually about 25 s)", keeps showing the
+rules-only result, polls `GET /api/health` every 4 s and re-runs the request by itself once
+`model_status` is `ready` (it gives up after 3 minutes and says so). A small "AI model warming
+up" note also shows next to the button while the model starts.
 
-### 7. Render sleeps: open (2 minutes of your time)
+### 7. Render sleeps: fixed
 Render's free plan stops the service after 15 idle minutes; the next visit takes up to a
-minute. Fix: UptimeRobot (free) → HTTP(s) monitor on
-`https://hackathon-project-r093.onrender.com/api/live` every 5 minutes. Use `/api/live`, **not**
-`/api/health` (that one wakes the GPU model and costs credit). Steps: `deploy/README.md` §3.
+minute. Now the Modal keep-warm app also has `ping_render`, which fetches
+`https://obscura-india.onrender.com/api/live` every 10 minutes until 20 Dec 24:00 IST
+(the live-link deadline), then stops by itself. Tested: Render answered 200. It uses `/api/live`,
+**not** `/api/health` (that one wakes the GPU model and costs credit). No UptimeRobot account
+needed; `deploy/README.md` §3 keeps it as a backup.
 
 ### 9. Rate limit on model calls: fixed
 The API is public and each AI request uses GPU time. Now each visitor gets at most 30 AI
@@ -141,21 +160,18 @@ requests a minute (`MODEL_RATE_LIMIT_PER_MIN`); past that they get the rules-onl
 Checked live on 12 Dec at desktop and phone width. It loads, the examples work, both modes work,
 the rules-only badge shows, and the phone layout is clean. Missing pieces, most important first:
 
-### 8. No Restore, Compare or Results view: open
-The three things judges can't see on the site today:
-1. **Restore** (our main difference from Presidio and indic-pii): paste an AI reply containing
-   `[NAME_1]` etc. and get the real values back. `restore()` already exists in `web/src/api.ts`
-   (`POST /api/restore` with the `vault_id` from the last redact); it just needs a panel under
-   the masked text.
-2. **Compare**: `POST /api/compare {sample_id}` returns all six systems' output for a sample
-   (regex, Presidio, indic-pii, OpenAI privacy filter, base Qwen, ours). A side-by-side table is
-   the fastest way to show the result.
-3. **Results**: `GET /api/metrics` serves `data/results.json`; the chart is `data/results.png`.
-
-### Smaller website items
-- Cold-start hint (see 6).
-- Header link to GitHub and to the Hugging Face model.
-- The latency badge shows the raw value (`5793.81 ms`); round it (`5.8 s`).
+### 8. Restore, Compare and Results views: fixed
+Built in `web/` by Devesh's agent with the team's agreement (Tanishq: please pull before editing
+`web/`). Tested in a browser against the API with the live model, at desktop and phone width.
+1. **Restore** (`web/src/components/RestorePanel.tsx`), under the masked text: a box pre-filled
+   with an example AI reply that uses the placeholders; "Restore" calls `POST /api/restore` with
+   the last `vault_id` and shows the real values. An expired vault (30 min) gets a clear message.
+2. **Compare** (`ComparePanel.tsx`): pick an example and see all six systems side by side
+   (ours, rules only, OpenAI privacy filter, Presidio, indic-pii, base Qwen), with times.
+3. **Results** (`ResultsPanel.tsx`): the main table from `GET /api/metrics`, so the site always
+   shows the numbers in `data/results.json`.
+Also done: header links to GitHub and the Hugging Face model; the time badge reads "2.9 s" /
+"842 ms" instead of the raw value.
 
 ### 13. README "Demo" and "Screenshots": open
 Still the placeholder comments. Needs 2–3 screenshots (KYC example masked, restore, compare) and
@@ -178,11 +194,13 @@ the video link.
 | File | Change |
 |---|---|
 | `shield/validators.py` | ~70 UPI handles; `looks_like_upi()` for unknown handles |
-| `shield/rules.py` | unknown-handle UPI and checksum-failing "Aadhaar" → `ask`; "adhaar" spellings; decoy field names |
+| `shield/rules.py` | unknown-handle UPI and checksum-failing "Aadhaar" → `ask`; "adhaar" spellings; decoy field names; booking/trip/PNR/claim/policy decoy words |
 | `shield/model.py` | keep-alive HTTPS to Modal; wake-up timeout 300 s; corrected cold-start comment |
 | `api/main.py` | per-visitor limit on AI requests (`MODEL_RATE_LIMIT_PER_MIN`, default 30) |
-| `deploy/keep_warm.py` | new: Modal cron keeping the model warm Sun 13 Dec 17:00 – Wed 16 Dec 24:00 IST (deployed) |
+| `deploy/keep_warm.py` | new: Modal cron keeping the model warm Sun 13 Dec 17:00 – Wed 16 Dec 24:00 IST, and pinging Render every 10 min until 20 Dec (deployed) |
+| `ml/decoy_check.py` | new: separate synthetic check set for booking/trip/PNR decoys |
+| `web/src/` | waking-up message with automatic re-run; Restore, Compare and Results views; header links; rounded times |
 | `deploy/modal_vllm.py` | new: vLLM serving experiment, not live |
-| `tests/` | tests for all of the above (516 pass) |
+| `tests/` | tests for all of the above (524 pass) |
 | `data/results.json`, `data/compare_precomputed.json` | re-run with `ml/eval.py` |
 | `README.md`, `deploy/README.md`, `shared/contract.md`, `.env.example`, `ml/publish/*.md` | live link at the top, new numbers, keep-warm, new `ask` cases, new env variable |

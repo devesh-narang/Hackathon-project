@@ -137,7 +137,10 @@ _AADHAAR_WORDS = re.compile(
 )
 _DECOY_WORDS = re.compile(
     # Also the field-name forms in logs and JSON: orderRef, order_id, txnId, invoice_no.
-    r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf|tickets?)"
+    r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf|tickets?"
+    # Travel, insurance and courier references (added 12 Dec, measured with ml/decoy_check.py).
+    r"|bookings?|trips?|rides?|pnr|claims?|polic(?:y|ies)|shipments?|consignments?"
+    r"|reservations?)"
     r"(?:_?(?:id|ref|no|num|number))?(?![a-z])",
     re.IGNORECASE,
 )
