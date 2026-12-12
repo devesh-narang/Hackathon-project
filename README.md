@@ -170,6 +170,9 @@ Published on Hugging Face (cards in [`ml/publish/`](ml/publish/), uploaded by
 [training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train) ·
 [Hinglish PII benchmark](https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark) (the frozen test set) ·
 [v1 LoRA adapter](https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1).
+The two datasets are also on Kaggle ([`ml/publish_kaggle.py`](ml/publish_kaggle.py)):
+[training set](https://www.kaggle.com/datasets/deveshnarang/dpdp-shield-pii-train) ·
+[Hinglish PII benchmark](https://www.kaggle.com/datasets/deveshnarang/hinglish-pii-benchmark).
 
 Credits: 470 of 1,250 used, all on Invent (training has not been charged so far); 780 left.
 Every estimate and charge is in [`ml/credit_log.md`](ml/credit_log.md). The win rate is
