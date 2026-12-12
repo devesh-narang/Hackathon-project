@@ -18,13 +18,18 @@ build/
 dist/
 
 ml/
-web/
 desktop/
 docs/
 tests/
 deploy/
 models/
 node_modules/
+
+# web/: the playground's source is built inside the image (the Dockerfile's "web" stage), so
+# only its local install, build output and env files stay out.
+web/node_modules/
+web/dist/
+web/.env*
 
 # data/: only what the API serves. Never the frozen held-out set.
 data/*

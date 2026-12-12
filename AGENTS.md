@@ -39,7 +39,7 @@ dpdp-shield/
 ├── CLAUDE.md            ← contains only: @AGENTS.md
 ├── README.md
 ├── .env.example         ← variable names only, never real values
-├── Dockerfile           ← API + rules engine on Render (free); the web UI is deployed separately on Vercel
+├── Dockerfile           ← API + rules engine + the built web UI (served at /) on Render (free)
 ├── modal_app.py         ← the fine-tuned model endpoint on Modal (free credit)
 ├── pyproject.toml / requirements.txt   ← pinned versions
 ├── shared/contract.md   ← API request/response shapes (Devesh owns)

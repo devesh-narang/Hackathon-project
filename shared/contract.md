@@ -75,3 +75,13 @@ All values in the examples are synthetic. The Aadhaar numbers are Verhoeff-valid
   (no 8 s wait). A UI can show "model warming up" from `model_status` and retry once it is `ready`.
 - Point uptime monitors and Render's health check at **`/api/live`**, never `/api/health`: periodic
   probes of `/api/health` would keep the GPU running (and billing) all the time.
+
+### The playground is served by the API (12 Dec)
+
+- The deployed service, **https://hackathon-project-r093.onrender.com**, serves the built
+  playground (`web/dist`, built from `web/` inside the Docker image) at `/`. The API paths above
+  are unchanged, and unknown `/api/...` or `/v1/...` paths are still JSON 404s.
+- That build has no `VITE_API_URL`, so the page calls `/api/...` on the same server: no CORS
+  setting needed. Locally nothing changes: `npm run dev` proxies `/api` to `localhost:8000`.
+- A separate Vercel deploy still works (`VITE_API_URL` = the Render URL, and the Vercel URL in
+  `ALLOWED_ORIGINS` on Render). See `deploy/README.md` section 4.

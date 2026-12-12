@@ -55,11 +55,13 @@ tok = AutoTokenizer.from_pretrained("<this repo>")
 text = "Mera aadhaar 2341 2341 2346 hai, naam रमेश कुमार"
 prompt = tok.apply_chat_template(
     [{"role": "user", "content": "List the personal data in this text as JSON:\n" + text}],
-    tokenize=False, add_generation_prompt=True, enable_thinking=False,
+    tokenize=False,
+    add_generation_prompt=True,
+    enable_thinking=False,
 )
 inputs = tok(prompt, return_tensors="pt")
 out = model.generate(**inputs, max_new_tokens=128, do_sample=False)
-print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
+print(tok.decode(out[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True))
 ```
 
 Greedy decoding (temperature 0) and `max_new_tokens=128`, as in the live endpoint

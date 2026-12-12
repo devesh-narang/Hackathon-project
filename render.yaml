@@ -1,5 +1,7 @@
-# Render Blueprint: the API + rules engine as a free Docker web service.
-# Values are set in the Render dashboard (sync: false), never in this file.
+# Render Blueprint: the API + rules engine + the built web playground (served at /) as a free
+# Docker web service. Values are set in the Render dashboard (sync: false), never in this file.
+# The live service (hackathon-project-r093.onrender.com) was created by hand, not from this file:
+# keep its dashboard settings in line with it (Docker, health check /api/live).
 services:
   - type: web
     name: dpdp-shield-api
@@ -11,7 +13,8 @@ services:
     healthCheckPath: /api/live
     autoDeploy: true
     envVars:
-      # Comma-separated browser origins, e.g. https://dpdp-shield.vercel.app,http://localhost:5173
+      # Comma-separated browser origins for a page on another site (e.g. a Vercel copy of web/):
+      # https://<your-app>.vercel.app,http://localhost:5173. The page served at / needs nothing.
       - key: ALLOWED_ORIGINS
         sync: false
       # Fine-tuned model endpoint on Modal (POST /extract). Empty = rules only, fallback_used=true.

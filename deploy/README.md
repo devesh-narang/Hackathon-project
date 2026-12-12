@@ -1,17 +1,28 @@
 # Deploying DPDP-Shield
 
-Three pieces, all on free tiers:
+Live: **https://hackathon-project-r093.onrender.com**: the playground at `/`, the API at
+`/api/...` and `/v1/...`, and the API docs at `/docs`.
+
+Two services, both on free tiers or credit:
 
 | Piece | Where | What |
 |---|---|---|
-| Web UI | Vercel | `web/` (Tanishq). `VITE_API_URL` = the Render URL. |
-| API + rules engine | Render, free Docker web service | `Dockerfile`, `render.yaml` |
+| Web UI + API + rules engine | Render, free Docker web service | `Dockerfile` (builds `web/` and serves it at `/`), `render.yaml` |
 | Fine-tuned model | Modal | `deploy/modal_app.py`, `POST /extract` |
+
+A separate Vercel deploy of `web/` is optional (section 4).
 
 The API works without the model: if `MODEL_URL` is empty, down or slower than 8 s,
 `mode:"finetuned"` returns the rules-only result with `fallback_used: true`.
 
-## 1. API on Render
+## 1. API and web UI on Render
+
+The live service, `hackathon-project` (URL above), was created by hand (**New → Web Service** →
+the repo → language **Docker**), not from the Blueprint, so `render.yaml` does not drive it. Keep
+its dashboard settings in line with that file: in **Settings**, the language is Docker and the
+**Health Check Path** is `/api/live`. Every push to `main` redeploys it.
+
+To create a new one instead:
 
 1. Push `main` to GitHub.
 2. Render dashboard → **New → Blueprint** → pick the repo. Render reads `render.yaml` and creates
@@ -20,7 +31,7 @@ The API works without the model: if `MODEL_URL` is empty, down or slower than 8 
 
    | Variable | Value |
    |---|---|
-   | `ALLOWED_ORIGINS` | `https://<your-app>.vercel.app,http://localhost:5173` (comma-separated; default is only `http://localhost:5173`) |
+   | `ALLOWED_ORIGINS` | Only for a page on another site, such as a Vercel deploy: `https://<your-app>.vercel.app,http://localhost:5173` (comma-separated; default is only `http://localhost:5173`). The page served at `/` needs nothing here. |
    | `MODEL_URL` | The Modal URL from step 2 below, without `/extract`. Empty = rules only. |
    | `UPSTREAM_BASE_URL` | An OpenAI-compatible base URL such as `https://api.openai.com/v1`. Empty = gateway demo mode. |
    | `UPSTREAM_API_KEY` | The upstream key. |
@@ -41,9 +52,13 @@ docker build -t dpdp-shield-api .
 docker run --rm -p 8000:8000 dpdp-shield-api
 ```
 
-The image holds only `shield/`, `api/`, `shared/` and the data files the API serves
-(`data/samples.json`, `data/results.json`, `data/compare_precomputed.json` when they exist).
-`.dockerignore` keeps out `ml/`, `web/`, `desktop/`, tests, `.env` and `data/test_heldout.jsonl`.
+The image holds only `shield/`, `api/`, `shared/`, the data files the API serves
+(`data/samples.json`, `data/results.json`, `data/compare_precomputed.json` when they exist) and
+the built playground in `web/dist`. The Dockerfile's first stage builds `web/` with Node 24
+(`npm ci`, `npm run build`) and only the output is copied into the final image, with no Node in it.
+`VITE_API_URL` is not set for that build, so the page calls `/api/...` on the server it came
+from. `.dockerignore` keeps out `ml/`, `desktop/`, tests, `.env`, `web/node_modules`, `web/dist`
+and `data/test_heldout.jsonl`.
 
 ## 2. Model on Modal
 
@@ -101,7 +116,8 @@ Settings in `deploy/modal_app.py`:
 
 ## 3. Keep-alive (UptimeRobot)
 
-Render's free service sleeps after 15 minutes idle and takes about a minute to wake.
+Render's free service sleeps after 15 minutes idle and takes about a minute to wake. The page
+itself is served by Render, so a sleeping service means a visitor waits that minute for the page.
 
 1. Sign up at uptimerobot.com (free).
 2. **Add New Monitor** → type **HTTP(s)** → URL `https://<service>.onrender.com/api/live`
@@ -111,3 +127,15 @@ Render's free service sleeps after 15 minutes idle and takes about a minute to w
 3. Save. One always-on free service fits in Render's 750 free hours a month.
 
 cron-job.org works the same way if UptimeRobot is unavailable.
+
+## 4. Optional: the web UI on Vercel as well
+
+Not needed for the live link. A static copy on Vercel loads instantly even while Render sleeps.
+
+1. Vercel → **Add New → Project** → the repo. **Root Directory** `web`, framework **Vite**.
+2. Environment variable `VITE_API_URL` = `https://hackathon-project-r093.onrender.com`.
+3. On Render, set `ALLOWED_ORIGINS` to the Vercel URL plus `http://localhost:5173`, or the
+   browser blocks the page's API calls.
+
+`dpdp-shield.vercel.app` already belongs to another company's product, so pick another project
+name.

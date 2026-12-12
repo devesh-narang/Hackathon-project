@@ -5,6 +5,8 @@ OpenAI-compatible gateway (api/gateway.py). /api/metrics serves data/results.jso
 ml/eval.py) and /api/compare serves data/compare_precomputed.json plus live regex and
 finetuned runs; each falls back to its shared/examples/ file if the data file is missing.
 Request bodies are validated per shared/contract.md; errors are {error:{code, message}}.
+When the web playground has been built into web/dist (the Docker image does this), it is served
+at /, so one deployed URL is the whole demo.
 
 Privacy: this module never logs request bodies, and error messages never echo the input.
 """
@@ -19,6 +21,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -30,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = ROOT / "shared" / "examples"
 RESULTS_FILE = ROOT / "data" / "results.json"  # written by ml/eval.py
 COMPARE_FILE = ROOT / "data" / "compare_precomputed.json"  # slow baselines, run offline
+WEB_DIST = ROOT / "web" / "dist"  # the built playground (`npm run build` in web/)
 COMPARE_SYSTEMS = ("regex", "presidio", "indic_pii", "privacy_filter", "base_qwen", "finetuned")
 LIVE_SYSTEMS = ("regex", "finetuned")  # cheap enough to run on every request
 DEFAULT_ORIGINS = ["http://localhost:5173"]
@@ -205,3 +209,34 @@ def metrics():
 
 # POST /v1/chat/completions and GET /v1/models: the OpenAI-compatible gateway.
 app.include_router(gateway_router)
+
+
+# ---- the web playground at / ----
+
+
+class _Playground(StaticFiles):
+    """The built playground's files. Paths under /api and /v1 never fall through to a file
+    lookup, so an unknown API path stays a JSON 404 whatever the method (StaticFiles alone
+    would answer a POST with 405)."""
+
+    async def __call__(self, scope, receive, send):
+        path = scope["path"]
+        if path in ("/api", "/v1") or path.startswith(("/api/", "/v1/")):
+            raise StarletteHTTPException(status_code=404)
+        await super().__call__(scope, receive, send)
+
+
+def mount_web(target: FastAPI, dist: Path) -> bool:
+    """Serve the built playground in ``dist`` at / if there is one. Without a build (local
+    development, where the Vite dev server serves the page, and tests) nothing is mounted.
+
+    The page calls /api/... on the server it came from when VITE_API_URL is unset at build
+    time, so this needs no CORS entry."""
+    if not (dist / "index.html").is_file():
+        return False
+    target.mount("/", _Playground(directory=dist, html=True), name="web")
+    return True
+
+
+# Mounted last: a mount at / matches every path, so the API routes above must come first.
+WEB_MOUNTED = mount_web(app, WEB_DIST)
