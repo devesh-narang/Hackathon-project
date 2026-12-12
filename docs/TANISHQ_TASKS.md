@@ -1,5 +1,9 @@
 # Tanishq: frontend tasks (web playground, desktop app, deck, video, pitch)
 
+> **13 Dec:** the site was rebuilt (see PROBLEMS.md item 14) and the deck and video plans below
+> are replaced by [deck-notes.md](deck-notes.md) and [video-script.md](video-script.md), which use
+> the real numbers and the Qwen3.5-2B model. Kept here as the original plan.
+
 > You own: `web/`, `desktop/`, `docs/`, and the README's Demo and Screenshots sections.
 > Your agents: **Antigravity** (main), then Codex and Copilot as backups, plus **OxCode for commits**.
 > Open the **repo root** in Antigravity so it reads `AGENTS.md`.

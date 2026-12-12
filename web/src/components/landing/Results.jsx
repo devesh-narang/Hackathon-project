@@ -1,83 +1,111 @@
-import { useEffect, useState } from 'react'
+import { SYSTEM_NAMES } from '../../api'
+import { pct, time, useNumbers } from './numbers'
 
-import { formatLatency, getMetrics } from '../../api'
+// The tools in the table, ours first. Base Qwen is left out here (it is a model on its own, not
+// a tool you would deploy) and appears in the fine-tune note below instead.
+const ROWS = ['finetuned', 'regex', 'privacy_filter', 'presidio', 'indic_pii']
 
-// Shown until GET /api/metrics answers (and if it can't): the values in data/results.json on
-// 12 Dec (rules + v1 re-run that night). The live response replaces them, so the page always
-// matches the file ml/eval.py wrote.
-const FALLBACK = [
-  ['finetuned', 'OBSCURA (rules + model)', '2.9%', '6.5%', '99.0%', '3.0 s', true],
-  ['regex', 'OBSCURA rules only', '42.5%', '4.9%', '99.2%', '<1 ms', false],
-  ['privacy_filter', 'OpenAI privacy filter', '12.0%', '88.3%', '80.9%', '231 ms', false],
-  ['presidio', 'Microsoft Presidio', '33.8%', '54.9%', '80.2%', '9 ms', false],
-  ['indic_pii', 'indic-pii', '38.7%', '48.1%', '78.6%', '5 ms', false],
-]
-
-const pct = (v) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(1)}%`)
+/** A bar on a 0-100% scale with its value written next to it (lower is better for both). */
+function Bar({ value, ours }) {
+  const width = Math.max(0, Math.min(1, value ?? 0)) * 100
+  return (
+    <div className="flex items-center gap-3">
+      <div className="h-3 flex-1 bg-desk" aria-hidden="true">
+        <div className={ours ? 'h-full bg-pen' : 'h-full bg-[#9aa3b8]'} style={{ width: `${width}%` }} />
+      </div>
+      <span className={`num w-[3.6rem] text-right ${ours ? 'font-semibold text-pen' : ''}`}>{pct(value)}</span>
+    </div>
+  )
+}
 
 export function Results() {
-  const [systems, setSystems] = useState(FALLBACK)
-
-  useEffect(() => {
-    let active = true
-    getMetrics()
-      .then((m) => {
-        if (!active || m.is_placeholder) return
-        setSystems(
-          FALLBACK.map((row) => {
-            const o = m.systems[row[0]]?.overall
-            if (!o) return row
-            const time = o.latency_p50_ms === null ? '—' : formatLatency(o.latency_p50_ms)
-            return [row[0], row[1], pct(o.leak_rate_all_labels), pct(o.over_redaction), pct(o.fidelity), time, row[6]]
-          }),
-        )
-      })
-      .catch(() => undefined)
-    return () => {
-      active = false
-    }
-  }, [])
+  const n = useNumbers()
+  const ours = n.systems.finetuned
+  // The other tool that leaves the least visible, for the one-sentence finding.
+  const [bestKey, best] = ROWS.slice(2)
+    .map((key) => [key, n.systems[key]])
+    .sort((a, b) => a[1].leak - b[1].leak)[0]
 
   return (
-    <section id="results" className="scroll-mt-24 pt-24 sm:py-28">
-      <div className="mx-auto w-[min(100%-32px,1100px)]">
-        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
-          How much still gets through
+    <section id="results" aria-labelledby="results-title" className="scroll-mt-6 border-t border-rule py-20 sm:py-24">
+      <div className="frame">
+        <h2 id="results-title" className="max-w-[22ch] text-[clamp(2rem,3.6vw,3rem)]">
+          Measured on {n.rows} texts it never saw during training.
         </h2>
-        <p className="mt-4 text-lg text-muted sm:text-sm">
-          300 synthetic texts, 698 planted values, 324 decoys (order IDs, UTRs, PF UANs). Our own test set.
+        <p className="mt-5 max-w-[46ch] font-display text-[clamp(1.35rem,2.2vw,1.75rem)] font-semibold leading-[1.35]">
+          Obscura left <span className="text-pen">{pct(ours.leak)}</span> of {n.entities} planted values
+          visible. The next best tool, {SYSTEM_NAMES[bestKey]}, left {pct(best.leak)} and covered{' '}
+          {pct(best.over)} of the look-alike numbers by mistake.
         </p>
-        <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left font-body text-[15px]">
-            <thead>
-              <tr className="border-b border-border text-sm text-muted">
-                <th scope="col" className="px-4 py-4 font-medium">System</th>
-                <th scope="col" className="px-4 py-4 text-right font-medium">Left visible</th>
-                <th scope="col" className="px-4 py-4 text-right font-medium">Decoys hidden by mistake</th>
-                <th scope="col" className="px-4 py-4 text-right font-medium">Text intact</th>
-                <th scope="col" className="px-4 py-4 text-right font-medium">Time per text</th>
-              </tr>
-            </thead>
-            <tbody>
-              {systems.map(([, name, visible, decoys, intact, time, highlighted]) => (
-                <tr
-                  key={name}
-                  className={`border-b border-border last:border-b-0 ${highlighted ? 'bg-dim text-ink' : 'text-muted'}`}
-                >
-                  <th scope="row" className="px-4 py-4 text-left font-medium">{name}</th>
-                  <td className="px-4 py-4 text-right">{visible}</td>
-                  <td className="px-4 py-4 text-right">{decoys}</td>
-                  <td className="px-4 py-4 text-right">{intact}</td>
-                  <td className="px-4 py-4 text-right">{time}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+
+        <div className="mt-10" role="table" aria-label="Results per tool">
+          <div
+            role="row"
+            className="hidden border-b border-ink pb-2 text-[14px] font-semibold text-ink-2 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_minmax(0,1fr)_6rem_6rem] md:gap-6"
+          >
+            <span role="columnheader">Tool</span>
+            <span role="columnheader">Personal data left visible</span>
+            <span role="columnheader">Look-alike numbers covered by mistake</span>
+            <span role="columnheader" className="text-right">Text intact</span>
+            <span role="columnheader" className="text-right">Time per text</span>
+          </div>
+          {ROWS.map((key) => {
+            const s = n.systems[key]
+            const mine = key === 'finetuned'
+            return (
+              <div
+                role="row"
+                key={key}
+                className="grid grid-cols-1 gap-x-6 gap-y-2 border-b border-rule py-4 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_minmax(0,1fr)_6rem_6rem] md:items-center"
+              >
+                <span role="rowheader" className={mine ? 'font-semibold text-pen' : 'font-semibold'}>
+                  {SYSTEM_NAMES[key]}
+                </span>
+                <span role="cell">
+                  <span className="text-[14px] text-ink-2 md:hidden">Left visible</span>
+                  <Bar value={s.leak} ours={mine} />
+                </span>
+                <span role="cell">
+                  <span className="text-[14px] text-ink-2 md:hidden">Look-alikes covered by mistake</span>
+                  <Bar value={s.over} ours={mine} />
+                </span>
+                <span role="cell" className="num md:text-right">
+                  <span className="text-[14px] text-ink-2 md:hidden">Text intact: </span>
+                  {pct(s.fid)}
+                </span>
+                <span role="cell" className="num md:text-right">
+                  <span className="text-[14px] text-ink-2 md:hidden">Time per text: </span>
+                  {time(s.p50)}
+                </span>
+              </div>
+            )
+          })}
         </div>
-        <p className="mt-6 max-w-3xl font-body text-sm leading-6 text-muted">
-          Note: our decoy false-hide rate ({systems[0][3]}) is higher than rules-only ({systems[1][3]}). We are
-          working on it. Source: data/results.json.
-        </p>
+
+        <div className="mt-10 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+          <div>
+            <h3 className="text-[22px]">What the fine-tune changed</h3>
+            <p className="mt-2 text-ink-2">
+              The same Qwen3.5-2B model, asked the same way. Before fine-tuning it covered nothing:{' '}
+              {pct(n.systems.base_qwen.leak)} left visible. After fine-tuning with Adaption&apos;s
+              AutoScientist it leaves {pct(n.modelOnly.leak)} visible on its own, before the rules
+              add their checksums.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-[22px]">How this was measured</h3>
+            <p className="mt-2 text-ink-2">
+              {n.rows} synthetic texts in English, Hinglish and Devanagari that we generated and
+              kept out of training, with {n.entities} planted values and {n.decoys} look-alike
+              numbers such as order IDs, UTRs and PF UANs. Time is the median per text, including the
+              network call to the model. Every number on this page is read from{' '}
+              <a className="link-pen" href="https://github.com/devesh-narang/Hackathon-project/blob/main/data/results.json">
+                data/results.json
+              </a>
+              , which ml/eval.py writes.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -13,14 +13,15 @@ Owner names follow AGENTS.md (Devesh: backend, model, deploy; Tanishq: `web/`, `
 | 3 | The spelling "adhaar" was not a context word | Medium | Fixed | Devesh |
 | 4 | Field names like `orderRef`, `order_id`, `txnId` were not read as decoy words | Low | Fixed | Devesh |
 | 5 | AI mode takes ~3 s per request (model generation on Modal) | High | Partly fixed (−0.5 s); faster engine tested, not live | Devesh |
-| 6 | First AI request after 5 idle minutes answers rules-only (model asleep ~25 s) | High | Fixed: keep-warm for judging, and the page now says so and re-runs by itself | Devesh |
+| 6 | First AI request after 5 idle minutes answers rules-only (model asleep ~25 s) | High | Fixed: warm on demand only (no always-on GPU); the page says so and re-runs by itself | Devesh |
 | 7 | Render free plan sleeps: the first visit can take ~1 minute | High | Fixed: pinged from Modal every 10 min until 20 Dec | Devesh |
 | 8 | The site has no Restore, Compare or Results view | High | Fixed (built by Devesh's agent, with the team's OK) | Devesh |
 | 9 | Public API had no limit on model calls (GPU spend) | Medium | Fixed (30/min per visitor) | Devesh |
 | 10 | Booking / trip / PNR numbers are hidden as "ask" (over-redaction) | Medium | Fixed (measured on a separate check set) | Devesh |
 | 11 | Names still leak 6.3% of the time with the model | Medium | Open | Devesh |
 | 12 | Hugging Face account name `swaggerlatino` doesn't match the project | Low | Open (cosmetic) | Devesh |
-| 13 | README "Demo" and "Screenshots" sections are empty | Medium | Open | Tanishq |
+| 13 | README "Demo" and "Screenshots" sections are empty | Medium | Fixed (video link to add after recording) | Devesh |
+| 14 | The site looked generic, "made by AI" | High | Fixed (13 Dec redesign) | Devesh |
 
 ---
 
@@ -182,9 +183,18 @@ Built in `web/` by Devesh's agent with the team's agreement (Tanishq: please pul
 Also done: header links to GitHub and the Hugging Face model; the time badge reads "2.9 s" /
 "842 ms" instead of the raw value.
 
-### 13. README "Demo" and "Screenshots": open
-Still the placeholder comments. Needs 2–3 screenshots (KYC example masked, restore, compare) and
-the video link.
+### 13. README "Demo" and "Screenshots": fixed
+Written on 13 Dec: live links, what to try on the page, the gateway call (tested against the
+demo gateway) and the desktop command; four screenshots in `docs/screenshots/`. Still to add:
+the video link, once it is recorded (`docs/video-script.md`).
+
+### 14. The site looked generic: fixed
+Rebuilt on 13 Dec around one idea from the subject, the self-attested photocopy: the original
+and the copy that leaves, each value covered by a slip with its placeholder, and the purpose
+written across the copy. Indian typefaces (Eczar, Hind; both cover Devanagari), one pen-blue
+field, no scroll animations or effects. The comparison now runs only on a click, so a page visit
+wakes the GPU at most once. The page also says what it still gets wrong, with the measured
+numbers. Dead components from the first version were removed.
 
 ---
 

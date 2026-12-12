@@ -1,0 +1,147 @@
+# Deck notes (10 slides, official template)
+
+Template: https://rackitup.karmaenterprises.tech/RackItUp-2026-PPT-Template.pptx. One idea per
+slide, big text, real screenshots from `docs/screenshots/`.
+
+Every number below comes from `data/results.json` (written by `ml/eval.py`, 12 Dec) or from the
+README, which reads the same file. Do not round differently on the slides. Lines marked
+**check** are claims we have not verified ourselves; check the source or drop them.
+
+Naming: the site is **Obscura**, the engine and repo are **DPDP-Shield**. Pick one name for the
+title slide and use "Obscura (engine: DPDP-Shield)" once, so judges can match the GitHub repo.
+
+---
+
+## 1. Title
+
+**On the slide:** Obscura: never hand over the original.
+Covers Indian personal data in text before it reaches a log file or an AI tool, and puts it
+back afterwards. Devesh Narang · Tanishq · Rack It Up 2026, Developer Tools & Infra.
+
+**Visual:** `docs/screenshots/desktop-masthead.png` (the two sheets).
+
+**Say:** In India nobody hands over their original Aadhaar. We give a photocopy and write the
+purpose across it: "for KYC only". Text has no such habit. Obscura gives it one.
+
+## 2. The problem
+
+**On the slide:** Personal data leaks from copies: logs, support screens, vendor files, AI
+prompts. And Indian support tickets look like this:
+`Sir mera aadhaar 2341 2341 2346 se KYC fail ho gaya. PAN ABCPE1234F hai, refund rahul.s@okaxis pe bhej do.`
+
+**Say:** Hinglish, Devanagari, IDs next to order numbers. That is the kind of text that gets
+pasted into AI tools.
+
+- **check** before using: the DPDP Act, 2023 allows penalties of up to ₹250 crore for failing
+  to take reasonable security safeguards (Schedule to the Act). Cite the section if you use it.
+- **check** before using: the two incident examples in `docs/TANISHQ_TASKS.md` (SBI 2019 server,
+  SBI Card 2025). We have not verified them. Never say "DPDP compliant".
+
+## 3. The idea
+
+**On the slide:** A copy with the numbers covered and the purpose written across it.
+AI prompt: `[AADHAAR_1]` (restorable) · Support screen: `XXXX XXXX 2346` (UIDAI style) ·
+Log file: `[AADHAAR:19d8]` (no vault, a keyed hash).
+
+**Visual:** the masthead's purpose switch, or three crops of the copy sheet.
+
+**Say:** The same value always gets the same placeholder, so the AI's answer can be filled back
+in. The original never leaves.
+
+## 4. Why existing tools fall short
+
+**On the slide (numbers from our test set):**
+
+| | Names left visible | Look-alike numbers covered by mistake |
+|---|---|---|
+| Obscura | 6.8% | 6.5% |
+| OpenAI privacy filter | 15.8% | 88.3% |
+| Microsoft Presidio | 39.0% | 54.9% |
+| indic-pii | 37.9% | 48.1% |
+
+**Say, and keep it fair:** Presidio and indic-pii catch neatly written IDs well (Aadhaar left
+visible: Presidio 4.2%, indic-pii 1.4%). Where they struggle on our test set (English, Hinglish
+and Devanagari) is names, and telling an Aadhaar from a 12-digit order number. This is our
+synthetic Indian test set, our use case, not theirs.
+
+## 5. Demo
+
+**Visual:** `docs/screenshots/desktop-playground.png`, or a fresh screenshot of the compare
+section on the live site with the "Order ID that looks like an Aadhaar" example (take it with
+the model warm, see `docs/video-script.md`).
+
+**Say:** The order number stays; the Aadhaar is covered. Presidio and indic-pii cover both;
+OpenAI's privacy filter calls the order number an account and the Aadhaar a phone number.
+
+## 6. How it works
+
+**On the slide (a left-to-right strip):** rules and checksums (Verhoeff, Luhn, PAN pattern,
+context words) → Qwen3.5-2B + LoRA lists what it found as JSON → exact-match check (drop
+anything not in the text verbatim or failing its checksum) → placeholders and a 30-minute
+in-memory vault → restore.
+
+**Say:** The model never rewrites the text, so it cannot damage it: 99.0% of the other text
+stays intact. If the model is slow (over 8 s) or asleep, the rules answer alone and the page
+says so.
+
+## 7. The Adaption pipeline
+
+**On the slide:** Invent (templates) → local synthetic filling with checksum-valid fake IDs →
+raw upload → AutoScientist LoRA on Qwen3.5-2B → our own held-out test.
+The model alone, same prompt: **100% → 6.5%** of personal data left visible after training.
+
+**Say:** We also trained a bigger v2 on 35,176 rows; on the frozen test set it did worse
+(4.3% left visible, 13.6% of decoys covered, against v1's 2.9% and 6.5%), so v1 stays live.
+470 of 1,250 Adaption credits used; every charge is in `ml/credit_log.md`.
+
+## 8. Results
+
+**On the slide:** `docs/screenshots/desktop-results.png`, or this table:
+
+| Tool | Left visible ↓ | Look-alikes covered ↓ | Text intact ↑ | Time per text |
+|---|---|---|---|---|
+| **Obscura (rules + model)** | **2.9%** | **6.5%** | **99.0%** | 3.0 s |
+| Obscura, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
+| OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
+| Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
+| indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
+
+300 synthetic texts kept out of training: 698 planted values, 324 look-alike numbers. Time is
+the median per text on an L4 GPU, including the HTTP call.
+
+**One honest line:** names are still the hardest (6.8% left visible), and texts mixing
+Devanagari and Latin script are the weakest slice (8.6% left visible; 7 of 22 look-alikes
+covered).
+
+## 9. Works where the text already goes
+
+**On the slide:** Web playground · OpenAI-compatible gateway (change one `base_url`) · Windows
+tray app: `Ctrl+Alt+M` covers the selected text, `Ctrl+Alt+R` puts the values back, a
+clipboard guard warns, runs offline · Python package `shield`.
+
+**Say:** The gateway masks with the rules today (IDs, phones, emails, UPI, accounts), not yet
+names and addresses.
+
+## 10. Limits, next steps, links
+
+**On the slide:** Text only (no images or PDFs) · synthetic test set · names hardest · free GPU
+hosting sleeps (about 25 s to wake).
+Next: more Indian languages, numbers written in words, the model inside the gateway, a pip
+package.
+Links: https://obscura-india.onrender.com · github.com/devesh-narang/Hackathon-project ·
+huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1 ·
+huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark
+
+---
+
+## Questions to prepare (from the pitch plan)
+
+- **Why not regex?** Rules alone leave 42.5% visible: no names, addresses or dates of birth.
+- **Why not GPT?** You would be sending the original to a third party, which is the problem.
+- **False positives?** 6.5% of look-alike numbers are covered by mistake; 4.9% with the rules alone.
+- **Any real data?** No. Every ID is synthetic and checksum-valid; the test set is generated.
+- **Licences?** Code Apache 2.0; model and datasets on Hugging Face.
+- **How would a company deploy it?** The Docker image (API and page) or the gateway in front of
+  their AI client; the engine is a plain Python package.
+- **What if the model is wrong?** It only lists items; the exact-match check drops anything not
+  in the text, and the rules still run.

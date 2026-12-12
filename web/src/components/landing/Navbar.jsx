@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+
 import { getLive } from '../../api'
 
 const links = [
-  ['How it works', '#how-it-works'],
+  ['Try it', '#try'],
   ['Results', '#results'],
-  ['Use cases', '#use-cases'],
+  ['Use it', '#use'],
+  ['How it decides', '#how'],
 ]
 
 export function Navbar() {
-  const [ready, setReady] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [online, setOnline] = useState(null)
 
   // Polls /api/live, never /api/health: every /api/health call wakes the GPU model, so a
   // timer on it kept the model (and its bill) running for as long as any tab was open.
@@ -21,9 +21,9 @@ export function Navbar() {
     async function poll() {
       try {
         await getLive()
-        if (active) setReady(true)
+        if (active) setOnline(true)
       } catch {
-        if (active) setReady(false)
+        if (active) setOnline(false)
       } finally {
         if (active) timer = window.setTimeout(poll, 30000)
       }
@@ -37,46 +37,40 @@ export function Navbar() {
   }, [])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 border-b border-border bg-page">
-      <div className="mx-auto flex min-h-16 w-[min(100%-32px,1100px)] items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <a className="whitespace-nowrap font-display text-base tracking-tight" href="/" aria-label="Obscura home">
-            OBSCURA
-          </a>
-          <span role="status" aria-live="polite" className="hidden items-center gap-2 font-body text-sm text-muted sm:inline-flex">
-            <span className={`h-2 w-2 rounded-full ${ready ? 'bg-[#1f9d55]' : 'bg-muted'}`} />
-            ENGINE {ready ? 'READY' : 'STARTING'}
+    <nav aria-label="Main" className="frame flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5">
+      <div className="flex items-baseline gap-4">
+        <a href="/" className="font-display text-[28px] font-extrabold leading-none text-on-pen no-underline">
+          Obscura
+        </a>
+        <span role="status" aria-live="polite" className="inline-flex items-center gap-2 text-[14px] text-on-pen-2">
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${online ? 'bg-[#7ee2a8]' : online === false ? 'bg-[#ffb4a8]' : 'bg-on-pen-2'}`}
+          />
+          {/* On a phone only the dot shows, so the nav stays on one row; the words stay readable to
+              screen readers. */}
+          <span className="sr-only sm:not-sr-only">
+            {online ? 'server online' : online === false ? 'server waking up' : 'checking server'}
           </span>
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center sm:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-
-        <nav className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-16 flex-col gap-5 border-b border-border bg-page px-4 py-5 sm:static sm:flex sm:flex-row sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0`}>
-          {links.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="whitespace-nowrap font-body text-base text-ink hover:text-ink-blue">
-              {label}
-            </a>
-          ))}
-          <a href="https://github.com/devesh-narang/Hackathon-project" target="_blank" rel="noreferrer" className="font-body text-base text-ink hover:text-ink-blue">
-            GitHub
-          </a>
-          <a href="#playground" onClick={() => setOpen(false)} className="inline-flex min-h-10 items-center justify-center rounded-[4px] bg-stamp px-5 py-2 text-center font-body text-base font-bold text-page transition-colors hover:bg-stamp/90">
-            Try it
-          </a>
-        </nav>
-        <span className="absolute bottom-1 left-4 flex items-center gap-2 font-body text-sm text-muted sm:hidden">
-          <span className={`h-2 w-2 rounded-full ${ready ? 'bg-[#1f9d55]' : 'bg-muted'}`} />
-          ENGINE {ready ? 'READY' : 'STARTING'}
         </span>
       </div>
-    </header>
+      <ul className="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-1 p-0 text-[15px] font-medium">
+        {links.map(([label, href], i) => (
+          <li key={href} className={i === 0 ? '' : 'hidden sm:block'}>
+            <a href={href} className="text-on-pen underline-offset-4 hover:underline">
+              {label}
+            </a>
+          </li>
+        ))}
+        <li className="hidden sm:block">
+          <a
+            href="https://github.com/devesh-narang/Hackathon-project"
+            className="text-on-pen underline-offset-4 hover:underline"
+          >
+            GitHub
+          </a>
+        </li>
+      </ul>
+    </nav>
   )
 }

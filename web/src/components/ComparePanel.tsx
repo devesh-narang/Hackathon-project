@@ -11,26 +11,18 @@ import {
   type CompareSystem,
   type SampleItem,
 } from '@/api'
-import { MaskedTextOutput } from '@/components/MaskedTextOutput'
-import { cn } from '@/lib/utils'
+import { CopyText } from '@/components/MaskedTextOutput'
 
-/** The same sample through all six systems, side by side (POST /api/compare). */
+// Listed first because it shows the hardest call: a 12-digit order number next to an Aadhaar.
+const FIRST_SAMPLE = 'order-vs-aadhaar'
+
+/** The same sample through all six systems, as rows of one comparison sheet (POST /api/compare). */
 export function CompareSection() {
   const [samples, setSamples] = useState<SampleItem[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [data, setData] = useState<CompareResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-    getSamples()
-      .then((res) => active && !res.isMock && setSamples(res.data))
-      .catch(() => undefined)
-    return () => {
-      active = false
-    }
-  }, [])
 
   async function run(sampleId: string) {
     setSelected(sampleId)
@@ -46,86 +38,114 @@ export function CompareSection() {
     }
   }
 
+  // Runs only on a click: a comparison asks the AI model, and the model is billed while awake,
+  // so the page never starts it on its own beyond the playground's one example.
+  useEffect(() => {
+    let active = true
+    getSamples()
+      .then((res) => {
+        if (!active || res.isMock) return
+        const first = res.data.filter((s) => s.id === FIRST_SAMPLE)
+        setSamples([...first, ...res.data.filter((s) => s.id !== FIRST_SAMPLE)])
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
+
   // The comparison needs the live API; without it the section has nothing true to show.
   if (samples.length === 0) return null
   const sample = samples.find((s) => s.id === selected)
 
   return (
-    <section id="compare" className="scroll-mt-24 py-20 sm:py-28">
-      <div className="mx-auto w-[min(100%-32px,1100px)]">
-        <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">Same text, six tools</h2>
-        <p className="mt-4 max-w-3xl font-mono text-xs leading-6 text-muted sm:text-sm">
-          Pick an example. Obscura and its rules run live; the other tools were run offline on the
-          same input (data/compare_precomputed.json).
+    <section id="compare" aria-labelledby="compare-title" className="scroll-mt-6 border-t border-rule py-20 sm:py-24">
+      <div className="frame">
+        <h2 id="compare-title" className="max-w-[20ch] text-[clamp(2rem,3.6vw,3rem)]">
+          It can tell an Aadhaar from an order number.
+        </h2>
+        <p className="mt-4 max-w-[64ch] text-ink-2">
+          Run one example through six tools. In the first, a 12-digit order number sits next to a
+          real-looking Aadhaar: Obscura leaves the order number alone and covers only the Aadhaar.
+          Presidio and indic-pii cover both as Aadhaar numbers; OpenAI&apos;s privacy filter calls
+          the order number an account and the Aadhaar a phone number. Obscura runs live; the other
+          tools were run beforehand on the same text.
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-2">
+        {!sample && (
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <button type="button" className="btn-pen" onClick={() => void run(samples[0].id)}>
+              Run &ldquo;{samples[0].title}&rdquo; through all six
+            </button>
+            <span className="text-[15px] text-ink-2">or pick another example:</span>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Example text">
           {samples.map((s) => (
             <button
               key={s.id}
               type="button"
+              className="btn-plain"
               onClick={() => void run(s.id)}
               disabled={loading}
               aria-pressed={selected === s.id}
-              className={cn(
-                'rounded-[4px] border px-3 py-1.5 font-mono text-xs transition-all duration-150',
-                selected === s.id
-                  ? 'border-stamp bg-stamp font-bold text-page'
-                  : 'border-stamp/30 bg-page text-muted hover:border-stamp hover:text-stamp',
-              )}
             >
               {s.title}
             </button>
           ))}
         </div>
 
-        {loading && (
-          <p className="mt-5 flex items-center gap-2 font-mono text-xs text-muted">
-            <Loader2 className="size-3.5 animate-spin text-stamp" /> RUNNING EVERY SYSTEM…
-          </p>
-        )}
         {error && (
-          <p role="alert" className="mt-5 font-mono text-xs text-rose-400">
+          <p role="alert" className="mt-5 font-medium text-alert">
             {error}
           </p>
         )}
 
-        {data && sample && !loading && (
-          <div className="mt-6 space-y-3">
-            <div className="rounded-[4px] border border-border bg-page p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-muted">
-              <span className="font-semibold text-muted">INPUT: </span>
+        {sample && (
+          <div className="sheet mt-6">
+            <div className="sheet-label">
+              <span>The text</span>
+              {loading && (
+                <span className="inline-flex items-center gap-2 font-normal">
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" /> running every tool
+                </span>
+              )}
+            </div>
+            <p className="whitespace-pre-wrap break-words px-[18px] py-4 text-[17px] leading-[1.8]">
               {sample.text}
-            </div>
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {COMPARE_SYSTEMS.map((name: CompareSystem) => {
-                const result = data.results[name]
-                return (
-                  <div
-                    key={name}
-                    className={cn(
-                      'space-y-2 rounded-[4px] border p-3',
-                      name === 'finetuned'
-                        ? 'border-stamp/60 bg-stamp/[0.05]'
-                        : 'border-border bg-page',
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
-                      <span className={name === 'finetuned' ? 'text-stamp' : 'text-muted'}>
+            </p>
+
+            {data && !loading && (
+              <dl className="border-t border-rule">
+                {COMPARE_SYSTEMS.map((name: CompareSystem) => {
+                  const result = data.results[name]
+                  const ours = name === 'finetuned'
+                  return (
+                    <div
+                      key={name}
+                      className="grid gap-x-6 gap-y-1 border-b border-rule px-[18px] py-4 last:border-b-0 md:grid-cols-[220px_minmax(0,1fr)]"
+                    >
+                      <dt className={ours ? 'font-semibold text-pen' : 'font-semibold text-ink'}>
                         {SYSTEM_NAMES[name]}
-                      </span>
-                      {result && (
-                        <span className="text-muted">{formatLatency(result.latency_ms)}</span>
-                      )}
+                        {result && (
+                          <span className="num block text-[14px] font-normal text-ink-2">
+                            {formatLatency(result.latency_ms)}
+                          </span>
+                        )}
+                      </dt>
+                      <dd className="m-0">
+                        {result ? (
+                          <CopyText text={result.masked_text} className="text-[16px] leading-[1.8]" />
+                        ) : (
+                          <span className="text-ink-2">Not run for this text.</span>
+                        )}
+                      </dd>
                     </div>
-                    {result ? (
-                      <MaskedTextOutput maskedText={result.masked_text} compact />
-                    ) : (
-                      <p className="font-mono text-xs text-muted">Not run for this input.</p>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
+                  )
+                })}
+              </dl>
+            )}
           </div>
         )}
       </div>

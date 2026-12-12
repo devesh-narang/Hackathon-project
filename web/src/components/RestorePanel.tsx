@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { Loader2, Undo2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 
 import { ApiRequestError, restoreText } from '@/api'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 
 interface RestorePanelProps {
   vaultId: string
@@ -42,9 +40,9 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
     } catch (err) {
       setRestored(null)
       if (err instanceof ApiRequestError && err.code === 'vault_not_found') {
-        setError('This vault has expired (vaults live 30 minutes in memory). Shield the text again.')
+        setError('These values have expired (they are kept in memory for 30 minutes). Make the copy again.')
       } else {
-        setError('Could not restore right now. Please try again.')
+        setError('Could not put the values back right now. Please try again.')
       }
     } finally {
       setBusy(false)
@@ -52,55 +50,63 @@ export function RestorePanel({ vaultId, maskedText }: RestorePanelProps) {
   }
 
   return (
-    <div className="space-y-3 border-t border-border pt-4">
-      <div className="space-y-1">
-        <h3 className="font-display text-lg font-bold text-ink">
-          Restore the real values
-        </h3>
-        <p className="font-mono text-xs leading-relaxed text-muted">
-          Send the masked text to any AI tool, paste its reply here, and the placeholders turn back
-          into the real values. They were never sent anywhere; they stay in this server&apos;s
-          memory for 30 minutes.
-        </p>
-      </div>
-      <Textarea
-        value={reply}
-        onChange={(e) => setReply(e.target.value)}
-        rows={3}
-        aria-label="AI reply containing placeholders"
-        className="rounded-[4px] border border-border bg-page p-3 font-mono text-sm leading-relaxed text-ink focus-visible:border-stamp focus-visible:ring-stamp/40"
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void handleRestore()}
-          disabled={busy || !reply.trim()}
-          className="h-8 rounded-[4px] border-stamp/40 bg-page font-mono text-xs text-stamp hover:bg-stamp/10"
-        >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}
-          RESTORE
-        </Button>
-        {restored !== null && (
-          <span className="font-mono text-xs text-muted">
-            {replaced} {replaced === 1 ? 'placeholder' : 'placeholders'} restored
-          </span>
-        )}
-      </div>
-      {error && (
-        <p role="alert" className="font-mono text-xs font-medium text-rose-400">
-          {error}
-        </p>
-      )}
-      {restored !== null && (
-        <div
-          aria-label="Restored text"
-          className="rounded-[4px] border border-stamp/40 bg-stamp/[0.06] p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-ink"
-        >
-          {restored}
+    <section aria-labelledby="restore-title" className="mt-10 border-t border-rule pt-8">
+      <div className="grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <h3 id="restore-title" className="text-[22px]">
+            When the answer comes back
+          </h3>
+          <p className="mt-2 max-w-[46ch] text-ink-2">
+            Send the copy to any AI tool and paste its reply here. Each placeholder is swapped back
+            for the real value. The values never left: they sit in this server&apos;s memory for 30
+            minutes, then they are gone.
+          </p>
         </div>
-      )}
-    </div>
+
+        <div>
+          <label htmlFor="restore-reply" className="text-[14px] font-semibold text-ink-2">
+            The AI&apos;s reply, with placeholders
+          </label>
+          <textarea
+            id="restore-reply"
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            rows={3}
+            className="mt-1.5 block w-full resize-y rounded-[2px] border border-rule bg-paper px-4 py-3 text-[16px] leading-relaxed text-ink focus:border-pen focus:outline-none"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              className="btn-pen"
+              onClick={() => void handleRestore()}
+              disabled={busy || !reply.trim()}
+            >
+              {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+              Put the real values back
+            </button>
+            {restored !== null && (
+              <span className="text-[15px] text-ink-2">
+                {replaced} {replaced === 1 ? 'value' : 'values'} put back
+              </span>
+            )}
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 text-[15px] font-medium text-alert">
+              {error}
+            </p>
+          )}
+          {restored !== null && (
+            <div className="sheet mt-4" aria-label="The reply with the real values">
+              <div className="sheet-label">
+                <span>The reply, for your eyes only</span>
+              </div>
+              <p className="whitespace-pre-wrap break-words px-[18px] py-4 text-[17px] leading-[1.8]">
+                {restored}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }

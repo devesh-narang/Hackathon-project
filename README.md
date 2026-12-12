@@ -15,10 +15,11 @@ Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1
 [training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train)
 
 > The free hosting sleeps when idle: the first visit can take up to a minute, and the first
-> "DPDP-Shield AI" request after a quiet spell answers from the rules while the model wakes.
+> "Rules + AI model" request after a quiet spell answers from the rules while the model wakes.
+> The page says so and updates the answer by itself when the model is ready.
 
 Built for **Rack It Up 2026** (Developer Tools & Infra track). All IDs in this repo are
-synthetic; the Aadhaar numbers pass the Verhoeff checksum but belong to nobody.
+synthetic; the Aadhaar numbers are made up but pass the Verhoeff checksum.
 
 ## What it catches
 
@@ -193,11 +194,63 @@ Adaption's judge comparing the trained model with the base model, not our accura
 
 ## Demo
 
-<!-- Tanishq: live links and how to try it -->
+The live site is called **Obscura**; it runs this engine.
+
+- **Site and API:** https://obscura-india.onrender.com (a second copy runs at
+  https://hackathon-project-r093.onrender.com)
+- **API reference:** https://obscura-india.onrender.com/docs
+<!-- Demo video: add the unlisted YouTube link here after recording (docs/video-script.md). -->
+
+What to try, top to bottom:
+
+1. **The masthead** shows one Hinglish KYC ticket as two sheets: the original, and the copy that
+   leaves. Switch the purpose (AI prompt, Support screen, Log file) to see the three masking styles.
+2. **Paste your own text.** The same ticket is copied once when the page opens. Choose
+   *Rules + AI model* and press *Make the copy*. If the model was asleep, the first copy comes
+   from the rules alone and updates by itself when the model is ready (about 25 seconds).
+3. **When the answer comes back.** Press *Put the real values back*: the example AI reply gets
+   the real values back from the in-memory vault (kept for 30 minutes).
+4. **It can tell an Aadhaar from an order number.** Run the order-ID example through all six
+   tools: ours leaves the order number alone; Presidio and indic-pii cover it as an Aadhaar.
+5. **Results** are read live from `/api/metrics`, which serves `data/results.json`.
+
+The gateway, with any OpenAI client (the public demo has no upstream model, so it answers with a
+canned reply that quotes the placeholders; they come back restored):
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="https://obscura-india.onrender.com/v1", api_key="unused")
+reply = client.chat.completions.create(
+    model="dpdp-shield-demo",
+    messages=[{"role": "user", "content": "Mera PAN ABCPE1234F hai, status batao"}],
+)
+print(reply.choices[0].message.content)  # the real PAN is back in the reply
+```
+
+The Windows tray app runs offline with the rules: `.venv\Scripts\python -m desktop.app`
+(set-up in [desktop/README.md](desktop/README.md)).
 
 ## Screenshots
 
-<!-- Tanishq -->
+Taken on 13 Dec from a local build of `web/` against the API without the model, so the
+playground shot uses *Rules only* (which is why the name is still visible there).
+
+**The masthead: the original, and the copy that leaves**
+
+![The masthead: the original ticket and its copy with Aadhaar, PAN, UPI ID and name covered](docs/screenshots/desktop-masthead.png)
+
+**The playground and the restore step**
+
+![The playground with the KYC ticket copied by the rules, and the restore box below](docs/screenshots/desktop-playground.png)
+
+**Results, read from `data/results.json`**
+
+![Results table: left visible, look-alikes covered by mistake, text intact and time per text for five tools](docs/screenshots/desktop-results.png)
+
+**On a phone, the support-screen copy**
+
+<img src="docs/screenshots/mobile-masthead.png" alt="The masthead on a phone with the support-screen copy: XXXX XXXX 2346" width="320">
 
 ## License
 

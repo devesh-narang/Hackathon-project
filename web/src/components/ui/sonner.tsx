@@ -12,7 +12,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4 text-emerald-500" />
+          <CircleCheckIcon className="size-4 text-pen" />
         ),
         info: (
           <InfoIcon className="size-4 text-sky-500" />
@@ -21,7 +21,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           <TriangleAlertIcon className="size-4 text-amber-500" />
         ),
         error: (
-          <OctagonXIcon className="size-4 text-rose-500" />
+          <OctagonXIcon className="size-4 text-alert" />
         ),
         loading: (
           <Loader2Icon className="size-4 animate-spin" />
@@ -29,16 +29,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "0.75rem",
+          "--normal-bg": "var(--paper)",
+          "--normal-text": "var(--ink)",
+          "--normal-border": "var(--rule)",
+          "--border-radius": "2px",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
           toast:
-            "cn-toast shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12),0_2px_6px_rgba(15,23,42,0.06)] border border-border/90 rounded-xl px-4 py-3 text-sm font-medium",
+            "cn-toast border border-rule rounded-[2px] px-4 py-3 text-[15px] font-medium",
         },
       }}
       {...props}

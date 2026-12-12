@@ -1,61 +1,68 @@
+/*
+DESIGN NOTES (anti-slop pass, 13 Dec)
+
+SUBJECT   Indian developers and support / fintech teams who paste customer text into logs and AI
+          tools. The page must make them paste a ticket into the tool and see that only a copy,
+          with the numbers covered, leaves; the original stays with them.
+WORLD     the self-attested Aadhaar photocopy; the digits covered with a slip of paper before
+          copying; "for KYC only" written across the copy in blue ballpoint, with a signature;
+          UIDAI's masked Aadhaar (XXXX XXXX 2346); the photocopy-shop counter and its pile of ID
+          copies; the blue ballpoint pen; a yellow highlighter on a printout; PAN cards; UPI QR
+          standees; OTP SMS ("do not share"); order numbers, PNRs and UTRs that look like IDs;
+          Hinglish support tickets; log files.
+IDEA      the self-attested photocopy: you never hand over the original, only a copy with the
+          numbers covered and the purpose written across it. Text in, copy out: each value is
+          covered by a slip carrying its placeholder, the purpose (preset) is written across the
+          copy in pen, and the original stays on your side so the values can go back later.
+          (Rejected: black "classified" bars, the rut for any privacy tool; the railway chart and
+          courier slip, which only tell the decoy story.)
+TYPE      Eczar 800/600 for titles (Rosetta, an Indian foundry) and Hind 400/500/600 for text
+          (Indian Type Foundry). Both cover Devanagari, so Hindi samples set in the same faces.
+COLOUR    pen blue (dominant field for title areas, primary actions, the written purpose note);
+          toner blue-black (text and the covering slips); white paper for reading; one sharp
+          accent, highlighter yellow, used only for "needs a second look". Red only for errors.
+SIGNATURE in the masthead, one real ticket as two sheets: the original, and the copy that
+          leaves. Switching the purpose (AI prompt / support screen / log file) re-covers the copy
+          with that preset's real output and rewrites the note across it.
+*/
+
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
 @theme inline {
-  --color-page: var(--page);
-  --color-panel: var(--panel);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-dim: var(--dim);
-  --color-stamp: var(--stamp);
-  --color-border: var(--border);
-  --color-ink-blue: var(--ink-blue);
-  --color-ink-on-blue: var(--ink-on-blue);
-  --color-text-on-white: var(--text-on-white);
   --font-display: "Eczar", serif;
   --font-body: "Hind", sans-serif;
 }
 
 :root {
   color-scheme: light;
-  --page: #ffffff;
-  --panel: #ffffff;
-  --ink: #14213d;
-  --muted: #4a5568;
-  --dim: #d5dbe8;
-  --stamp: #d8432b;
-  --border: #d5dbe8;
-  --ink-blue: #12264a;
-  --ink-on-blue: #f2f5fb;
-  --text-on-white: #14213d;
-  --space-1: 8px;
-  --space-2: 16px;
-  --space-3: 24px;
-  --space-4: 32px;
-  --space-5: 48px;
-  --space-6: 64px;
-  --radius-hud: 0px;
+  --paper: #ffffff;
+  --ink: #141a2e; /* toner blue-black */
+  --ink-2: #46506b; /* secondary text, 8:1 on white */
+  --rule: #d3d8e5;
+  --desk: #eef1f7; /* code blocks and quiet fills, tinted toward the pen */
+  --pen: #1f3d99; /* ballpoint blue */
+  --pen-deep: #172f78;
+  --on-pen: #ffffff;
+  --on-pen-2: #c9d4f2; /* secondary text on the pen field, 6:1 */
+  --toner: #121625; /* the covering slip */
+  --marker: #ffe14a; /* highlighter: "needs a second look" */
+  --alert: #b3261e;
 }
 
 @layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
   html {
     scroll-behavior: smooth;
-    background: var(--page);
+    background: var(--paper);
   }
 
   body {
     margin: 0;
-    background: var(--page);
+    background: var(--paper);
     color: var(--ink);
     font-family: "Hind", sans-serif;
-    font-size: 16px;
-    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -64,12 +71,13 @@
   h3 {
     font-family: "Eczar", serif;
     font-weight: 800;
+    line-height: 1.12;
     text-wrap: balance;
+    letter-spacing: -0.01em;
   }
 
   a {
     color: inherit;
-    text-decoration: none;
   }
 
   button {
@@ -77,29 +85,248 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--ink-blue);
-    outline-offset: 3px;
+    outline: 3px solid var(--pen);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--marker);
+    color: var(--ink);
   }
 }
 
-.hud-panel {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-hud);
-  background: var(--panel);
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 50;
+  background: var(--pen);
+  color: var(--on-pen);
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 12px;
 }
 
-.redaction-bar {
-  background-color: var(--stamp);
-  color: transparent;
-  user-select: none;
+/* Page width shared by every section, so columns line up down the page. */
+.frame {
+  width: min(100% - 40px, 1160px);
+  margin-inline: auto;
 }
 
-.text-on-blue {
-  color: var(--ink-on-blue);
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
-.hero-background {
-  background-color: var(--ink-blue);
+/* ---- the photocopy vocabulary ------------------------------------------------------------- */
+
+/* A sheet of paper. On the pen-blue field it needs no border; on white it gets a hairline. */
+.sheet {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+.on-pen .sheet {
+  border-color: transparent;
+  box-shadow: 0 1px 0 var(--pen-deep);
+}
+
+.sheet-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* The slip of paper covering a value: the placeholder is written on it. */
+.slip {
+  display: inline-block;
+  padding: 0 0.4em;
+  margin: 0 0.08em;
+  border-radius: 1px;
+  background: var(--toner);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92em;
+  line-height: 1.55;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.slip-index {
+  font-weight: 400;
+  color: #b9c0d4;
+}
+
+/* The purpose written across a copy in ballpoint, with a scrawled underline. */
+.purpose-note {
+  display: inline-block;
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+  color: var(--pen);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.purpose-note svg {
+  display: block;
+  margin-top: 2px;
+}
+
+/* Original-text marks after a copy is made. */
+.mark-masked {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 -0.42em 0 rgba(31, 61, 153, 0.16);
+  border-bottom: 2px solid var(--pen);
+}
+.mark-ask {
+  background: var(--marker);
+  color: var(--ink);
+}
+.mark-kept {
+  background: transparent;
+  color: inherit;
+  border-bottom: 2px dotted var(--ink-2);
+}
+
+/* ---- controls ----------------------------------------------------------------------------- */
+
+.btn-pen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--pen);
+  color: var(--on-pen);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.btn-pen:hover {
+  background: var(--pen-deep);
+}
+.btn-pen:active {
+  transform: translateY(1px);
+}
+.btn-pen:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.on-pen .btn-pen {
+  background: var(--paper);
+  color: var(--pen);
+}
+.on-pen .btn-pen:hover {
+  background: var(--on-pen-2);
+}
+
+.btn-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.btn-plain:hover {
+  border-color: var(--pen);
+}
+.btn-plain:active {
+  background: var(--desk);
+}
+.btn-plain[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+/* A row of mutually exclusive choices (a radio group drawn as joined buttons). */
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+}
+.seg button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.seg button:last-child {
+  border-right: 0;
+}
+.seg button:hover {
+  color: var(--ink);
+  background: var(--desk);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.on-pen .seg {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+}
+.on-pen .seg button {
+  color: var(--on-pen-2);
+  border-right-color: rgba(255, 255, 255, 0.45);
+}
+.on-pen .seg button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.on-pen .seg button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--pen);
+}
+
+.link-pen {
+  color: var(--pen);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.link-pen:hover {
+  text-decoration-thickness: 2px;
+}
+
+pre.code {
+  margin: 0;
+  overflow-x: auto;
+  padding: 14px 16px;
+  background: var(--desk);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,46 +1,50 @@
 import { cn } from '@/lib/utils'
 
-interface MaskedTextOutputProps {
-  maskedText: string
-  /** Smaller text and no minimum height, for the comparison grid. */
-  compact?: boolean
-}
+// What a covered value looks like in masked text, for each preset:
+//   ai_prompt       [AADHAAR_1]       (type + number; restorable)
+//   log_file        [AADHAAR:19d8]    (type + 4 characters of a keyed hash)
+//   support_screen  [PAN], or XXXX XXXX 2346 / XXXXXXXXXX7891 (only the last 4 digits shown)
+const COVER_PATTERN = /(\[[A-Z][A-Z0-9_]*(?:_\d+|:[a-zA-Z0-9_-]+)?\]|X{2,}(?:[ -]?X+)*[ -]?\d{4})/g
+const TOKEN_PARTS = /^\[([A-Z][A-Z0-9_]*?)((?:_\d+|:[a-zA-Z0-9_-]+)?)\]$/
 
-const TOKEN_PATTERN = /(\[[A-Z][A-Z0-9_]*(?:_\d+|:[a-zA-Z0-9_-]+)?\])/g
-const EXACT_TOKEN_PATTERN = /^\[([A-Z][A-Z0-9_]*?)((?:_\d+|:[a-zA-Z0-9_-]+)?)\]$/
-
-export function MaskedTextOutput({ maskedText, compact = false }: MaskedTextOutputProps) {
-  const parts = maskedText.split(TOKEN_PATTERN)
-
+/** Masked text with every covered value drawn as a slip of paper carrying its placeholder. */
+export function CopyText({ text, className }: { text: string; className?: string }) {
+  const parts = text.split(COVER_PATTERN)
   return (
-    <div
-      className={cn(
-        'rounded-[4px] border border-border bg-page font-body text-ink whitespace-pre-wrap break-words',
-        compact ? 'p-2.5 text-sm leading-6' : 'min-h-[172px] p-4 text-base leading-7',
-      )}
-    >
+    <p className={cn('whitespace-pre-wrap break-words', className)}>
       {parts.map((part, idx) => {
-        const match = EXACT_TOKEN_PATTERN.exec(part)
-        if (!match) {
-          return <span key={`text-${idx}`}>{part}</span>
-        }
-
-        const [, label, suffix] = match
-        return (
-          <span
-            key={`chip-${idx}-${part}`}
-            className={cn(
-              'mx-0.5 inline-flex items-center gap-1.5 rounded-[2px] border border-stamp bg-stamp/10 px-2.5 py-0.5 align-baseline font-body text-sm font-semibold text-stamp',
-            )}
-          >
-            <span className="size-1.5 shrink-0 rounded-full bg-stamp" aria-hidden="true" />
-            <span>
-              {label}
-              {suffix && <span className="font-medium text-muted">{suffix}</span>}
+        if (idx % 2 === 0) return part ? <span key={idx}>{part}</span> : null
+        const token = TOKEN_PARTS.exec(part)
+        if (!token) {
+          return (
+            <span key={idx} className="slip" title="Covered: only the last 4 digits are shown">
+              {part}
             </span>
+          )
+        }
+        const [, label, suffix] = token
+        return (
+          <span key={idx} className="slip" title={`Covered ${label.toLowerCase()}`}>
+            {label}
+            {suffix && <span className="slip-index">{suffix}</span>}
           </span>
         )
       })}
-    </div>
+    </p>
+  )
+}
+
+interface MaskedTextOutputProps {
+  maskedText: string
+  /** Smaller text, for the comparison grid. */
+  compact?: boolean
+}
+
+export function MaskedTextOutput({ maskedText, compact = false }: MaskedTextOutputProps) {
+  return (
+    <CopyText
+      text={maskedText}
+      className={compact ? 'text-[15px] leading-[1.75]' : 'text-[17px] leading-[1.8]'}
+    />
   )
 }

@@ -1,6 +1,5 @@
 import type { Span, SpanAction } from '@/api'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 
 interface HighlightedTextProps {
   text: string
@@ -13,27 +12,24 @@ interface TextSegment {
   span?: Span
 }
 
-const ACTION_STYLES: Record<SpanAction, string> = {
-  masked:
-    'bg-stamp/10 text-stamp ring-1 ring-inset ring-stamp/50 border-b-2 border-stamp hover:bg-stamp/15',
-  ask: 'bg-dim text-ink ring-1 ring-inset ring-border border-b-2 border-muted hover:bg-border',
-  kept: 'border border-dashed border-border bg-page text-muted hover:bg-dim',
-}
-
-const ACTION_DOT: Record<SpanAction, string> = {
-  masked: 'bg-stamp',
-  ask: 'bg-muted',
-  kept: 'bg-muted',
+// How each decision is marked on the original: underlined in pen = covered; highlighter =
+// covered to be safe, worth a second look ("ask"); dotted = left alone (a decoy such as an order
+// number).
+const ACTION_CLASS: Record<SpanAction, string> = {
+  masked: 'mark-masked',
+  ask: 'mark-ask',
+  kept: 'mark-kept',
 }
 
 const ACTION_LABEL: Record<SpanAction, string> = {
-  masked: 'Masked',
-  ask: 'Ask · fail-safe masked',
-  kept: 'Kept decoy',
+  masked: 'Covered',
+  ask: 'Covered to be safe; worth a second look',
+  kept: 'Left alone: not personal data here',
 }
 
 /**
- * Splits original text into plain and highlighted segments using Python character offsets.
+ * Splits original text into plain and highlighted segments using Python character offsets
+ * (code points, hence Array.from rather than string indexes).
  */
 function buildSegments(text: string, spans: Span[]): TextSegment[] {
   const chars = Array.from(text)
@@ -49,102 +45,72 @@ function buildSegments(text: string, spans: Span[]): TextSegment[] {
   for (const span of sorted) {
     const start = Math.max(0, Math.min(span.start, total))
     const end = Math.max(0, Math.min(span.end, total))
-
-    if (end <= start || start < cursor) {
-      continue
-    }
-
+    if (end <= start || start < cursor) continue
     if (start > cursor) {
-      segments.push({
-        key: `plain-${cursor}-${start}`,
-        content: chars.slice(cursor, start).join(''),
-      })
+      segments.push({ key: `plain-${cursor}-${start}`, content: chars.slice(cursor, start).join('') })
     }
-
     segments.push({
       key: `span-${start}-${end}-${span.label}`,
       content: chars.slice(start, end).join(''),
       span,
     })
-
     cursor = end
   }
 
   if (cursor < total) {
-    segments.push({
-      key: `plain-${cursor}-${total}`,
-      content: chars.slice(cursor).join(''),
-    })
+    segments.push({ key: `plain-${cursor}-${total}`, content: chars.slice(cursor).join('') })
   }
-
   return segments
 }
 
 export function HighlightedText({ text, spans }: HighlightedTextProps) {
   const segments = buildSegments(text, spans)
+  const used = new Set(spans.map((s) => s.action))
 
   return (
-    <div className="space-y-3">
-      <div className="min-h-[172px] rounded-[4px] border border-border bg-page p-4 font-body text-base leading-7 text-ink whitespace-pre-wrap break-words">
+    <div>
+      <p className="whitespace-pre-wrap break-words text-[17px] leading-[1.8]">
         {segments.map((segment) => {
-          if (!segment.span) {
-            return <span key={segment.key}>{segment.content}</span>
-          }
-
+          if (!segment.span) return <span key={segment.key}>{segment.content}</span>
           const { span } = segment
-          const confidencePct = Math.round(span.confidence * 100)
-
           return (
             <Tooltip key={segment.key}>
               <TooltipTrigger asChild>
-                <mark
-                  tabIndex={0}
-                  className={cn(
-                    'mx-0.5 inline cursor-help rounded-[2px] px-1.5 py-0.5 font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-ink-blue/20',
-                    ACTION_STYLES[span.action],
-                  )}
-                >
+                <mark tabIndex={0} className={`${ACTION_CLASS[span.action]} cursor-help px-0.5`}>
                   {segment.content}
                 </mark>
               </TooltipTrigger>
-              <TooltipContent side="top" className="min-w-[175px]">
-                <div className="flex w-full flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 font-body text-sm font-semibold">
-                      <span className={cn('size-1.5 rounded-full', ACTION_DOT[span.action])} />
-                      {span.label}
-                    </span>
-                    <span className="rounded-[2px] bg-dim px-1.5 py-0.5 text-sm font-medium text-muted">
-                      {ACTION_LABEL[span.action]}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-border pt-1 text-sm text-muted">
-                    <span>
-                      Source <span className="font-body text-ink">{span.source}</span>
-                    </span>
-                    <span className="font-body tabular-nums text-ink">{confidencePct}%</span>
-                  </div>
-                </div>
+              <TooltipContent side="top" className="max-w-[260px]">
+                <p className="font-semibold">
+                  {span.label} · {ACTION_LABEL[span.action]}
+                </p>
+                <p className="text-[13px]">
+                  Found by the {span.source === 'model' ? 'AI model' : 'rules'} ·{' '}
+                  {Math.round(span.confidence * 100)}% sure
+                </p>
               </TooltipContent>
             </Tooltip>
           )
         })}
-      </div>
+      </p>
 
-      <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm bg-stamp/10 ring-1 ring-stamp/50" />
-          Masked
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm bg-dim ring-1 ring-muted/50" />
-          Ask (review)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-sm border border-dashed border-border bg-page" />
-          Kept decoy
-        </span>
-      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px] text-ink-2">
+        {used.has('masked') && (
+          <li>
+            <span className="mark-masked px-1">underlined</span> covered
+          </li>
+        )}
+        {used.has('ask') && (
+          <li>
+            <span className="mark-ask px-1">highlighted</span> covered to be safe, check it
+          </li>
+        )}
+        {used.has('kept') && (
+          <li>
+            <span className="mark-kept px-1">dotted</span> left alone, not personal data here
+          </li>
+        )}
+      </ul>
     </div>
   )
 }
