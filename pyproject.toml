@@ -32,3 +32,5 @@ select = ["E", "F", "I", "UP", "B"]
 "ml/fakes.py" = ["E501"]
 # Template strings are one line each so they stay readable as data.
 "ml/heldout_templates.py" = ["E501"]
+# The chart page is an HTML/CSS/SVG template: markup lines, not code.
+"ml/make_chart.py" = ["E501"]

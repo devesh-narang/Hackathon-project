@@ -1,7 +1,7 @@
 {
   "generated_by": "ml/eval.py",
   "samples_file": "shared/examples/samples.json",
-  "note": "null = system not run (no model yet); /api/compare runs regex and finetuned live",
+  "note": "null = system not run; /api/compare runs regex and finetuned live",
   "samples": {
     "kyc-hinglish": {
       "results": {
@@ -33,7 +33,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.78
+          "latency_ms": 0.4
         },
         "presidio": {
           "masked_text": "Sir [NAME_1] [AADHAAR_1] se KYC fail [NAME_2]. PAN [PAN_1] hai, refund rahul.s@okaxis pe bhej do. - [NAME_3]",
@@ -173,8 +173,49 @@
           ],
           "latency_ms": 230.34
         },
-        "base_qwen": null,
-        "finetuned": null
+        "base_qwen": {
+          "masked_text": "Sir mera aadhaar 2341 2341 2346 se KYC fail ho gaya. PAN ABCPE1234F hai, refund rahul.s@okaxis pe bhej do. - Rahul Sharma",
+          "spans": [],
+          "latency_ms": 5107.53
+        },
+        "finetuned": {
+          "masked_text": "Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - [NAME_1]",
+          "spans": [
+            {
+              "start": 17,
+              "end": 31,
+              "label": "AADHAAR",
+              "source": "model",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 57,
+              "end": 67,
+              "label": "PAN",
+              "source": "model",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 80,
+              "end": 94,
+              "label": "UPI",
+              "source": "model",
+              "confidence": 0.98,
+              "action": "masked"
+            },
+            {
+              "start": 109,
+              "end": 121,
+              "label": "NAME",
+              "source": "model",
+              "confidence": 0.85,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 4696.3
+        }
       }
     },
     "sms-log": {
@@ -207,7 +248,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.36
+          "latency_ms": 0.41
         },
         "presidio": {
           "masked_text": "[DOB_1] 10:42:07 INFO sms-gateway sent to=[PHONE_1] for A/c 50100234567891. Do not share.\"",
@@ -299,8 +340,41 @@
           ],
           "latency_ms": 291.77
         },
-        "base_qwen": null,
-        "finetuned": null
+        "base_qwen": {
+          "masked_text": "2026-12-11 10:42:07 INFO sms-gateway sent to=+91 98765 43210 body=\"OTP 482915 for A/c 50100234567891. Do not share.\"",
+          "spans": [],
+          "latency_ms": 7536.47
+        },
+        "finetuned": {
+          "masked_text": "2026-12-11 10:42:07 INFO sms-gateway sent to=[PHONE_1] body=\"OTP [OTP_1] for A/c [ACCOUNT_1]. Do not share.\"",
+          "spans": [
+            {
+              "start": 45,
+              "end": 60,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 71,
+              "end": 77,
+              "label": "OTP",
+              "source": "model",
+              "confidence": 0.95,
+              "action": "masked"
+            },
+            {
+              "start": 86,
+              "end": 100,
+              "label": "ACCOUNT",
+              "source": "model",
+              "confidence": 0.95,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 4331.07
+        }
       }
     },
     "devanagari-complaint": {
@@ -325,7 +399,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.2
+          "latency_ms": 0.41
         },
         "presidio": {
           "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [DOB_1] पर कॉल करें।",
@@ -401,8 +475,41 @@
           ],
           "latency_ms": 239.7
         },
-        "base_qwen": null,
-        "finetuned": null
+        "base_qwen": {
+          "masked_text": "मेरा नाम रमेश कुमार है। मेरा आधार नंबर 2341 2341 2346 है और मेरे खाते से बिना बताए पैसे कट गए। कृपया 98765 43210 पर कॉल करें।",
+          "spans": [],
+          "latency_ms": 5249.06
+        },
+        "finetuned": {
+          "masked_text": "मेरा नाम [NAME_1] है। मेरा आधार नंबर [AADHAAR_1] है और मेरे खाते से बिना बताए पैसे कट गए। कृपया [PHONE_1] पर कॉल करें।",
+          "spans": [
+            {
+              "start": 9,
+              "end": 19,
+              "label": "NAME",
+              "source": "model",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 39,
+              "end": 53,
+              "label": "AADHAAR",
+              "source": "model",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 101,
+              "end": 112,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.9,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 4154.32
+        }
       }
     },
     "order-vs-aadhaar": {
@@ -427,7 +534,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.2
+          "latency_ms": 0.38
         },
         "presidio": {
           "masked_text": "Hi, my order no [AADHAAR_1] has not arrived yet. For KYC my Aadhaar is [AADHAAR_2]. Please do not confuse the two numbers.",
@@ -511,8 +618,25 @@
           ],
           "latency_ms": 292.45
         },
-        "base_qwen": null,
-        "finetuned": null
+        "base_qwen": {
+          "masked_text": "Hi, my order no 483917250263 has not arrived yet. For KYC my Aadhaar is 2341 2341 2346. Please do not confuse the two numbers.",
+          "spans": [],
+          "latency_ms": 4093.16
+        },
+        "finetuned": {
+          "masked_text": "Hi, my order no 483917250263 has not arrived yet. For KYC my Aadhaar is [AADHAAR_1]. Please do not confuse the two numbers.",
+          "spans": [
+            {
+              "start": 72,
+              "end": 86,
+              "label": "AADHAAR",
+              "source": "model",
+              "confidence": 0.99,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 2619.95
+        }
       }
     },
     "loan-note": {
@@ -545,7 +669,7 @@
               "action": "masked"
             }
           ],
-          "latency_ms": 0.2
+          "latency_ms": 0.37
         },
         "presidio": {
           "masked_text": "[PAN_1] note [DOB_1]: spoke to [NAME_1], promised EMI of Rs 4,200 by 15 Dec via UPI sunita.v@okicici. Alt contact [DOB_2], mail [EMAIL_1]. Visit address: Flat 12B, [ADDRESS_1], [ADDRESS_2], [ADDRESS_3] 400069.",
@@ -741,8 +865,57 @@
           ],
           "latency_ms": 405.01
         },
-        "base_qwen": null,
-        "finetuned": null
+        "base_qwen": {
+          "masked_text": "Collection note 11/12: spoke to Sunita Verma, promised EMI of Rs 4,200 by 15 Dec via UPI sunita.v@okicici. Alt contact 98765-43210, mail sunita.v@example.com. Visit address: Flat 12B, Rose Apartments, Andheri East, Mumbai 400069.",
+          "spans": [],
+          "latency_ms": 7906.37
+        },
+        "finetuned": {
+          "masked_text": "Collection note 11/12: spoke to [NAME_1], promised EMI of Rs 4,200 by 15 Dec via UPI [UPI_1]. Alt contact [PHONE_1], mail [EMAIL_1]. Visit address: [ADDRESS_1].",
+          "spans": [
+            {
+              "start": 32,
+              "end": 44,
+              "label": "NAME",
+              "source": "model",
+              "confidence": 0.85,
+              "action": "masked"
+            },
+            {
+              "start": 89,
+              "end": 105,
+              "label": "UPI",
+              "source": "model",
+              "confidence": 0.98,
+              "action": "masked"
+            },
+            {
+              "start": 119,
+              "end": 130,
+              "label": "PHONE",
+              "source": "model",
+              "confidence": 0.9,
+              "action": "masked"
+            },
+            {
+              "start": 137,
+              "end": 157,
+              "label": "EMAIL",
+              "source": "model",
+              "confidence": 0.99,
+              "action": "masked"
+            },
+            {
+              "start": 174,
+              "end": 228,
+              "label": "ADDRESS",
+              "source": "model",
+              "confidence": 0.85,
+              "action": "masked"
+            }
+          ],
+          "latency_ms": 6070.98
+        }
       }
     }
   }

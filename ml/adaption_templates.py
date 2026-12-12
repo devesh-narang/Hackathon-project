@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import time
 from pathlib import Path
 
 from ml.adaption_client import RAW_DIR, ROOT, client, log_credits
@@ -69,6 +70,20 @@ Roman script. Most messages mention a person by {NAME} and many include {ADDRESS
 a quarter are app, server or JSON log lines. Keep including decoys {ORDER_ID}, {UTR} and {UAN}.
 """
 
+# The fourth job (12 Dec, for training v2) asks for the cases a model gets wrong most often.
+HARD_FOCUS = """
+This batch is about HARD cases. Mix these evenly:
+- Names written many ways: initials, surnames first, titles (Shri, Smt, Dr, Mr), nicknames, all
+  caps, Devanagari, two or three different people {NAME#1} {NAME#2} in one message.
+- Addresses written many ways: flat and house numbers, landmarks ("near ... temple"), village and
+  district, PIN code, Devanagari, split over a line break, inside JSON.
+- Tricky decoys right next to real data: {ORDER_ID}, {UTR} and {UAN} in the same sentence as
+  {AADHAAR}, {ACCOUNT} or {PHONE}, with labels like "ref no", "txn id", "ticket" or "account".
+- Long messages (4 to 8 sentences) and short ones (one line, no punctuation).
+- Hindi in Devanagari, Hinglish in Roman script, and mixed script in one message.
+Use the numbered form {NAME#1}, {NAME#2} when the same type appears more than once.
+"""
+
 JOBS = {
     # name: (rows, idempotency key, display name, dataset prompt)
     "pilot": (200, "dpdp-templates-pilot-v1", "dpdp-shield templates pilot", DATASET_PROMPT),
@@ -76,6 +91,10 @@ JOBS = {
     "hindi": (
         600, "dpdp-templates-hindi-v1", "dpdp-shield templates hindi",
         DATASET_PROMPT + HINDI_FOCUS,
+    ),
+    "hard": (
+        3000, "dpdp-templates-hard-v1", "dpdp-shield templates hard",
+        DATASET_PROMPT + HARD_FOCUS,
     ),
 }  # fmt: skip
 STATE_FILE = RAW_DIR / "invent_jobs.json"  # dataset ids of started jobs
@@ -101,7 +120,8 @@ def check_template(text: str) -> tuple[bool, str]:
     slot_like = [n for n in names if re.fullmatch(r"[A-Z][A-Z_#0-9]*", n.strip())]
     if not slot_like:
         return False, "no slots"
-    bad = sorted({n for n in slot_like if n not in ALLOWED_SLOTS})
+    # {NAME#2} is the filler's numbered form (ml/build_data.py): the type is the part before #.
+    bad = sorted({n for n in slot_like if re.sub(r"#\d+$", "", n.strip()) not in ALLOWED_SLOTS})
     if bad:
         return False, f"invalid slot {bad[0]}"
     unfilled = _DATES_TIMES.sub(" ", _BRACED.sub(" ", text))
@@ -169,10 +189,22 @@ def cmd_run(job: str, yes: bool) -> None:
 
 
 def _download(job: str) -> Path:
+    from adaption import APIConnectionError  # lazy, like the client itself
+
     dataset_id = _state()[job]["dataset_id"]
     c = client()
-    # Invent can take well over an hour, so wait up to 4 h (polling is free).
-    status = c.datasets.wait_for_completion(dataset_id, timeout=4 * 3600)
+    # Invent can take well over an hour, so wait up to 4 h (polling is free). A dropped
+    # connection while polling is retried: the job runs on Adaption's side regardless.
+    deadline = time.time() + 4 * 3600
+    while True:
+        try:
+            status = c.datasets.wait_for_completion(dataset_id, timeout=deadline - time.time())
+            break
+        except APIConnectionError:
+            if time.time() > deadline:
+                raise
+            print(f"{job}: connection dropped while waiting; retrying in 60 s")
+            time.sleep(60)
     print(f"{job}: status {status.status}")
     out = RAW_DIR / f"invent_{job}.jsonl"
     c.datasets.download(dataset_id, file_format="jsonl").write_to_file(out)

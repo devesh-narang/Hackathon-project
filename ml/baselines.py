@@ -2,7 +2,7 @@
 
 Every adapter takes a text and returns ``[{type, text, start, end, score}]`` with offsets in
 the original text and our label names (AGENTS.md section 5), or ``None`` when the system is
-not available yet (base_qwen and finetuned, until the model exists).
+not available (a model system whose endpoint URL is not set).
 
 | system         | what runs                                                         |
 |----------------|-------------------------------------------------------------------|
@@ -10,8 +10,12 @@ not available yet (base_qwen and finetuned, until the model exists).
 | presidio       | Presidio + spaCy en_core_web_lg, with the six India recognizers   |
 | indic_pii      | indic-pii 0.1.1, PIIDetector(use_ner=True, validate_aadhaar=True) |
 | privacy_filter | openai/privacy-filter token classifier on CPU                     |
-| base_qwen      | stub: returns None                                                |
-| finetuned      | stub: returns None                                                |
+| base_qwen      | base Qwen3.5-2B alone, via the endpoint in ``BASE_MODEL_URL``      |
+| finetuned      | our full system: rules + fine-tuned model (``MODEL_URL``)          |
+| finetuned_model_only | fine-tuned model alone (``MODEL_URL``), for before/after     |
+
+The model systems call a deployed endpoint (deploy/modal_app.py) and pass its output through
+the same exact-match guard and validators as the API (``shield.model``). Unset URL = stub.
 
 ``NA_LABELS`` lists, per system, the labels it has no recognizer for. Those are reported as
 N/A, not as misses (for example Presidio has no UPI or Indian bank-account recognizer).
@@ -22,11 +26,17 @@ Install them with ``pip install -r requirements-eval.txt``. No text is logged or
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 
 from shield import engine
 
 SYSTEMS = ("regex", "presidio", "indic_pii", "privacy_filter", "base_qwen", "finetuned")
+# Evaluated on request and stored under results.json "extra_systems", so /api/metrics keeps its
+# six systems: the fine-tuned model without the rules, the "after" of base_qwen's "before".
+EXTRA_SYSTEMS = ("finetuned_model_only",)
+BASE_MODEL_URL_ENV = "BASE_MODEL_URL"
+MODEL_TIMEOUT_S = 60.0  # eval only: generous, so a slow reply is measured, not dropped
 
 # Every label in the held-out set.
 EVAL_LABELS = (
@@ -41,7 +51,8 @@ NA_LABELS: dict[str, frozenset[str]] = {
     "indic_pii": frozenset({"CARD", "OTP", "CVV", "EXPIRY"}),
     "privacy_filter": frozenset({"AADHAAR", "PAN", "UPI", "CARD", "CVV", "EXPIRY"}),
     "base_qwen": frozenset({"CVV", "EXPIRY"}),  # not in the model's label list
-    "finetuned": frozenset({"CVV", "EXPIRY"}),
+    "finetuned": frozenset(),  # the rules cover CVV and EXPIRY
+    "finetuned_model_only": frozenset({"CVV", "EXPIRY"}),
 }
 
 # Their label -> ours. Labels not listed keep their own name: they still count when they
@@ -254,12 +265,62 @@ def make_privacy_filter() -> Detector:
     return detect
 
 
-# ---- not available yet ----
+# ---- the model (base and fine-tuned) ----
 
 
 def make_stub() -> Detector:
-    """base_qwen and finetuned: no model to run yet, so there is no output."""
+    """A model system with no endpoint configured: no output, reported as not run."""
     return lambda text: None
+
+
+def _model_only(url: str) -> Detector:
+    from shield import model
+
+    def detect(text: str) -> list[dict]:
+        # Raises ModelUnavailable on a failure, a timeout or output that is not a JSON list;
+        # evaluate() counts that row as an error with nothing detected.
+        spans = model.extract(text, url=url, timeout=MODEL_TIMEOUT_S)
+        return [_item(text, s.label, s.start, s.end, s.confidence) for s in spans]
+
+    return detect
+
+
+def make_base_qwen() -> Detector:
+    url = os.environ.get(BASE_MODEL_URL_ENV, "").strip()
+    return _model_only(url) if url else make_stub()
+
+
+def make_finetuned_model_only() -> Detector:
+    url = os.environ.get(model_url_env(), "").strip()
+    return _model_only(url) if url else make_stub()
+
+
+def model_url_env() -> str:
+    from shield import model
+
+    return model.MODEL_URL_ENV
+
+
+# Rows where the full system fell back to rules-only (model slow or unusable), for the report.
+FALLBACKS = {"finetuned": 0}
+
+
+def make_finetuned() -> Detector:
+    """The product as users get it: engine.redact in finetuned mode (rules + model, merged).
+    It uses MODEL_URL and the API's own 8 s timeout, so fallbacks are counted, not hidden."""
+    if not os.environ.get(model_url_env(), "").strip():
+        return make_stub()
+
+    def detect(text: str) -> list[dict]:
+        result = engine.redact(text, "finetuned", "log_file")
+        FALLBACKS["finetuned"] += result.fallback_used
+        return [
+            _item(text, s.label, s.start, s.end, s.confidence)
+            for s in result.spans
+            if s.action in ("masked", "ask")
+        ]
+
+    return detect
 
 
 FACTORIES: dict[str, Callable[[], Detector]] = {
@@ -267,8 +328,9 @@ FACTORIES: dict[str, Callable[[], Detector]] = {
     "presidio": make_presidio,
     "indic_pii": make_indic_pii,
     "privacy_filter": make_privacy_filter,
-    "base_qwen": make_stub,
-    "finetuned": make_stub,
+    "base_qwen": make_base_qwen,
+    "finetuned": make_finetuned,
+    "finetuned_model_only": make_finetuned_model_only,
 }
 
 

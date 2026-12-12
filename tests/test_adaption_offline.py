@@ -24,6 +24,7 @@ HELDOUT = adaption_train.HELDOUT
         "Rs 25,000 debited from {ACCOUNT} on 11/12",  # an amount and a date are fine
         '{"timestamp":"2023-10-27T10:15:30Z","user":"{NAME}","utr":"{UTR}"}',  # ISO timestamp
         "Txn on 27/10/2023 at 10:15:30 failed for {PHONE}",
+        "Shri {NAME#1} aur {NAME#2} ka aadhaar {AADHAAR}",  # numbered slots
     ],
 )
 def test_clean_templates_pass(text):

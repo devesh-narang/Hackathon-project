@@ -4,6 +4,8 @@ Only the regex system runs here: Presidio, indic-pii and the privacy filter need
 requirements-eval.txt and are not imported. All values are synthetic.
 """
 
+import json
+
 import pytest
 
 from ml import baselines
@@ -158,9 +160,52 @@ def test_decode_bioes():
     assert spans[0]["score"] == 0.98
 
 
-def test_stub_systems_return_none():
-    assert baselines.load("base_qwen")("text") is None
-    assert baselines.load("finetuned")("text") is None
+def test_stub_systems_return_none(monkeypatch):
+    monkeypatch.delenv("MODEL_URL", raising=False)
+    monkeypatch.delenv("BASE_MODEL_URL", raising=False)
+    for name in ("base_qwen", "finetuned", "finetuned_model_only"):
+        assert baselines.load(name)("text") is None
+
+
+def test_model_only_uses_the_guard(monkeypatch):
+    """The model's raw answer goes through shield.model's guard: a hallucinated value and an
+    Aadhaar that fails Verhoeff are dropped; offsets point into the original text."""
+    from shield import model
+
+    text = "naam Sita Sharma, aadhaar 2341 2341 2346, galat 2345 6789 0123"
+    raw = [
+        {"type": "NAME", "text": "Sita Sharma"},
+        {"type": "AADHAAR", "text": "2341 2341 2346"},
+        {"type": "AADHAAR", "text": "2345 6789 0123"},  # fails Verhoeff
+        {"type": "NAME", "text": "Not In Text"},
+    ]
+    monkeypatch.setenv("BASE_MODEL_URL", "http://model.test")
+    monkeypatch.setattr(model, "call_model", lambda *a, **k: raw)
+    found = baselines.load("base_qwen")(text)
+    assert [(f["type"], text[f["start"] : f["end"]]) for f in found] == [
+        ("NAME", "Sita Sharma"),
+        ("AADHAAR", "2341 2341 2346"),
+    ]
+
+
+def test_merge_keeps_other_systems(tmp_path, monkeypatch):
+    from ml import eval as ev
+
+    test = tmp_path / "t.jsonl"
+    test.write_text(
+        json.dumps({"text": "aadhaar 2341 2341 2346", "entities": [], "decoys": []}) + "\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "r.json"
+    out.write_text(
+        json.dumps({"systems": {"presidio": {"is_placeholder": False, "keep": True}}}),
+        encoding="utf-8",
+    )
+    ev.main(["--test", str(test), "--out", str(out), "--systems", "regex",
+             "--compare-out", "", "--merge"])  # fmt: skip
+    systems = json.loads(out.read_text(encoding="utf-8"))["systems"]
+    assert systems["presidio"] == {"is_placeholder": False, "keep": True}
+    assert systems["regex"]["status"] == "ok"
 
 
 def test_unknown_system():

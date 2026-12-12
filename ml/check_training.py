@@ -2,6 +2,7 @@
 
 python -m ml.check_training            # uses the id in ml/run_id.txt
 python -m ml.check_training --probe    # uses the probe run's id in ml/raw/run_id_probe.txt
+python -m ml.check_training --v2       # uses the second run's id in ml/run_id_v2.txt
 python -m ml.check_training <run_id>
 """
 
@@ -17,10 +18,12 @@ PROBE_RUN_ID_FILE = RAW_DIR / "run_id_probe.txt"
 
 def main() -> None:
     args = sys.argv[1:]
-    if args and args[0] != "--probe":
+    if args and args[0] not in ("--probe", "--v2"):
         run_id = args[0]
     else:
-        path = PROBE_RUN_ID_FILE if args else RUN_ID_FILE
+        path = {"--probe": PROBE_RUN_ID_FILE, "--v2": ROOT / "ml" / "run_id_v2.txt"}.get(
+            args[0] if args else "", RUN_ID_FILE
+        )
         if not path.exists():
             raise SystemExit(f"No run id in {path}: launch with `python -m ml.adaption_train`.")
         run_id = path.read_text(encoding="utf-8").strip()

@@ -281,26 +281,44 @@ def run(args: argparse.Namespace) -> int:
     rows = load_rows(Path(args.test))
     detectors: dict = {}
     systems: dict = {}
+    extra: dict = {}
+    previous: dict = {}
+    if args.merge and Path(args.out).exists():
+        # Re-run only some systems and keep everyone else's results as they are.
+        previous = json.loads(Path(args.out).read_text(encoding="utf-8"))
+        systems = dict(previous.get("systems", {}))
+        extra = dict(previous.get("extra_systems", {}))
     for name in args.systems:
         na = baselines.NA_LABELS.get(name, frozenset())
+        target = extra if name in baselines.EXTRA_SYSTEMS else systems
         try:
             started = time.perf_counter()
             detect = baselines.load(name)
             load_s = round(time.perf_counter() - started, 1)
         except baselines.SystemUnavailable as exc:
             print(f"{name}: not run ({exc})")
-            systems[name] = placeholder_system(f"not run: {exc}", na)
+            target[name] = placeholder_system(f"not run: {exc}", na)
             continue
-        if detect(rows[0]["text"]) is None:  # stubs; also warms the model up
+        try:
+            warm = detect(rows[0]["text"])  # stubs return None; also warms the model up
+        except Exception:  # noqa: BLE001 - a cold model endpoint may fail its first call
+            warm = []
+        if warm is None:
             print(f"{name}: not run (no model yet)")
-            systems[name] = placeholder_system("not run: no model available yet", na)
+            target[name] = placeholder_system("not run: no model available yet", na)
             continue
         print(f"{name}: running on {len(rows)} rows (load {load_s} s)")
+        baselines.FALLBACKS["finetuned"] = 0
         result = evaluate(rows, detect, na)
-        systems[name] = {
+        note = ""
+        if name in ("base_qwen", "finetuned", "finetuned_model_only"):
+            note = f"model served on Modal ({args.model_note}); latency includes the HTTP call"
+        if name == "finetuned":
+            note += f"; rows that fell back to rules-only: {baselines.FALLBACKS['finetuned']}"
+        target[name] = {
             "is_placeholder": False,
             "status": "ok",
-            "note": "",
+            "note": note,
             "na_labels": sorted(na),
             **result,
         }
@@ -313,7 +331,7 @@ def run(args: argparse.Namespace) -> int:
         )
 
     results = {
-        "is_placeholder": not any(not s["is_placeholder"] for s in systems.values()),
+        "is_placeholder": all(s.get("is_placeholder", True) for s in systems.values()),
         "generated_by": "ml/eval.py",
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "test_set": args.test,
@@ -325,11 +343,13 @@ def run(args: argparse.Namespace) -> int:
             "leak_rate_all_labels": "same, counting every planted value",
             "over_redaction": "decoys with any letter/digit masked",
             "fidelity": "characters outside planted values left unchanged",
-            "latency": "per text, CPU, after one warm-up call",
+            "latency": "per text after one warm-up call; CPU, except model systems (see note)",
             "na": "the system has no recognizer for this label: not counted as a miss",
         },
         "systems": systems,
     }
+    if extra:
+        results["extra_systems"] = extra
     out = Path(args.out)
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out}")
@@ -341,13 +361,16 @@ def run(args: argparse.Namespace) -> int:
             return 0
         samples = json.loads(samples_path.read_text(encoding="utf-8"))
         compare = {}
+        old = {}
+        if args.merge and Path(args.compare_out).exists():
+            old = json.loads(Path(args.compare_out).read_text(encoding="utf-8"))["samples"]
         for sample in samples:
             compare[sample["id"]] = {
                 "results": {
                     name: (
                         compare_entry(name, detectors[name], sample["text"])
                         if name in detectors
-                        else None
+                        else old.get(sample["id"], {}).get("results", {}).get(name)
                     )
                     for name in baselines.SYSTEMS
                 }  # fmt: skip
@@ -357,8 +380,7 @@ def run(args: argparse.Namespace) -> int:
                 {
                     "generated_by": "ml/eval.py",
                     "samples_file": str(samples_path.as_posix()),
-                    "note": "null = system not run (no model yet); /api/compare runs regex "
-                    "and finetuned live",
+                    "note": "null = system not run; /api/compare runs regex and finetuned live",
                     "samples": compare,
                 },
                 ensure_ascii=False,
@@ -382,6 +404,16 @@ def main(argv: list[str] | None = None) -> int:
         nargs="+",
         default=["data/samples.json", "shared/examples/samples.json"],
         help="first existing file is used",
+    )
+    parser.add_argument(
+        "--merge",
+        action="store_true",
+        help="keep the other systems' results already in --out and --compare-out",
+    )
+    parser.add_argument(
+        "--model-note",
+        default="L4 GPU",
+        help="where the model endpoint runs, recorded in the system's note",
     )
     return run(parser.parse_args(argv))
 

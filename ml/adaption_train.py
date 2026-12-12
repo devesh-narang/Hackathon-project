@@ -5,7 +5,9 @@
     python -m ml.adaption_train plan          # show the exact launch settings; spends nothing
     python -m ml.adaption_train launch --yes  # spend: start AutoScientist, -> ml/run_id.txt
 
-Add ``--probe`` to any command for the probe run: a small first training on the pilot's rows
+Add ``--v2`` to any command for the second, bigger run (``ml/train_v2.jsonl``).
+
+Add ``--probe`` for the probe run: a small first training on the pilot's rows
 (``ml/raw/train_probe.jsonl``, one iteration) that shows the real cost and time of a run, since the
 SDK cannot quote one. Probe files stay in ml/raw/ and are never committed.
 
@@ -73,6 +75,15 @@ PROBE = Target(
     run_id_out=RAW_DIR / "run_id_probe.txt",
     max_iterations=1,
     idempotency_key="dpdp-sft-probe-v1",
+)
+V2 = Target(  # second run (12 Dec): all templates incl. 3,000 hard cases, about 35k rows
+    train=ROOT / "ml" / "train_v2.jsonl",
+    dataset_name="dpdp-shield-train-v2",
+    state=RAW_DIR / "train_dataset_v2.json",
+    quality_out=ROOT / "ml" / "adaption_quality_v2.json",
+    run_id_out=ROOT / "ml" / "run_id_v2.txt",
+    max_iterations=3,
+    idempotency_key="dpdp-sft-v2",
 )
 
 
@@ -172,9 +183,10 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("command", choices=["upload", "evaluate", "plan", "launch"])
     p.add_argument("--probe", action="store_true", help="use the probe run's files and settings")
+    p.add_argument("--v2", action="store_true", help="use the second run's files and settings")
     p.add_argument("--yes", action="store_true", help="approve the launch")
     a = p.parse_args()
-    t = PROBE if a.probe else MAIN
+    t = PROBE if a.probe else V2 if a.v2 else MAIN
     if a.command == "upload":
         cmd_upload(t)
     elif a.command == "evaluate":

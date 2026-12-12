@@ -1,7 +1,7 @@
 {
   "is_placeholder": false,
   "generated_by": "ml/eval.py",
-  "generated_at": "2026-12-11T18:29:11Z",
+  "generated_at": "2026-12-12T05:37:33Z",
   "test_set": "data/test_heldout.jsonl",
   "rows": 300,
   "entities": 698,
@@ -11,7 +11,7 @@
     "leak_rate_all_labels": "same, counting every planted value",
     "over_redaction": "decoys with any letter/digit masked",
     "fidelity": "characters outside planted values left unchanged",
-    "latency": "per text, CPU, after one warm-up call",
+    "latency": "per text after one warm-up call; CPU, except model systems (see note)",
     "na": "the system has no recognizer for this label: not counted as a miss"
   },
   "systems": {
@@ -29,8 +29,8 @@
         "leak_rate_all_labels": 0.4255,
         "over_redaction": 0.0833,
         "fidelity": 0.9866,
-        "latency_p50_ms": 0.07,
-        "latency_p95_ms": 0.12,
+        "latency_p50_ms": 0.12,
+        "latency_p95_ms": 0.2,
         "entities_scored": 423,
         "decoys": 324,
         "errors": 0
@@ -710,108 +710,122 @@
       }
     },
     "base_qwen": {
-      "is_placeholder": true,
-      "status": "not_run",
-      "note": "not run: no model available yet",
+      "is_placeholder": false,
+      "status": "ok",
+      "note": "model served on Modal (L4 GPU, base Qwen/Qwen3.5-2B, chat prompt); latency includes the HTTP call",
       "na_labels": [
         "CVV",
         "EXPIRY"
       ],
       "overall": {
-        "leak_rate": null,
-        "over_redaction": null,
-        "fidelity": null,
-        "latency_p50_ms": null,
-        "latency_p95_ms": null,
-        "leak_rate_all_labels": null
+        "leak_rate": 1.0,
+        "leak_rate_all_labels": 1.0,
+        "over_redaction": 0.0,
+        "fidelity": 1.0,
+        "latency_p50_ms": 6107.57,
+        "latency_p95_ms": 8292.38,
+        "entities_scored": 674,
+        "decoys": 324,
+        "errors": 0
       },
       "per_label": {
         "AADHAAR": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 72,
           "na": false
         },
         "PAN": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 46,
           "na": false
         },
         "PHONE": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 114,
           "na": false
         },
         "EMAIL": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 41,
           "na": false
         },
         "UPI": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 37,
           "na": false
         },
         "ACCOUNT": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 42,
           "na": false
         },
         "CARD": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 20,
           "na": false
         },
         "OTP": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 27,
           "na": false
         },
         "NAME": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 190,
           "na": false
         },
         "ADDRESS": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 52,
           "na": false
         },
         "DOB": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 33,
           "na": false
         },
         "CVV": {
@@ -820,6 +834,7 @@
           "fidelity": null,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 9,
           "na": true
         },
         "EXPIRY": {
@@ -828,114 +843,331 @@
           "fidelity": null,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 15,
           "na": true
         }
       },
-      "per_slice": {}
+      "per_slice": {
+        "decoy_heavy": {
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "entities_scored": 50,
+          "decoys": 153
+        },
+        "devanagari_mixed": {
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "entities_scored": 134,
+          "decoys": 22
+        },
+        "handwritten": {
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "entities_scored": 91,
+          "decoys": 24
+        },
+        "hinglish": {
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "entities_scored": 281,
+          "decoys": 81
+        },
+        "logs_json": {
+          "leak_rate": 1.0,
+          "over_redaction": 0.0,
+          "entities_scored": 118,
+          "decoys": 44
+        }
+      }
     },
     "finetuned": {
-      "is_placeholder": true,
-      "status": "not_run",
-      "note": "not run: no model available yet",
+      "is_placeholder": false,
+      "status": "ok",
+      "note": "model served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt); latency includes the HTTP call; rows that fell back to rules-only: 0",
+      "na_labels": [],
+      "overall": {
+        "leak_rate": 0.0244,
+        "leak_rate_all_labels": 0.0244,
+        "over_redaction": 0.0988,
+        "fidelity": 0.9846,
+        "latency_p50_ms": 3625.16,
+        "latency_p95_ms": 5579.08,
+        "entities_scored": 698,
+        "decoys": 324,
+        "errors": 0
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0833,
+          "fidelity": 0.9866,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 72,
+          "na": false
+        },
+        "PAN": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 46,
+          "na": false
+        },
+        "PHONE": {
+          "leak_rate": 0.0263,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 114,
+          "na": false
+        },
+        "EMAIL": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 41,
+          "na": false
+        },
+        "UPI": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 37,
+          "na": false
+        },
+        "ACCOUNT": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0062,
+          "fidelity": 0.999,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 42,
+          "na": false
+        },
+        "CARD": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 20,
+          "na": false
+        },
+        "OTP": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0062,
+          "fidelity": 0.9995,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 27,
+          "na": false
+        },
+        "NAME": {
+          "leak_rate": 0.0632,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 190,
+          "na": false
+        },
+        "ADDRESS": {
+          "leak_rate": 0.0192,
+          "over_redaction": 0.0031,
+          "fidelity": 0.9994,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 52,
+          "na": false
+        },
+        "DOB": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 33,
+          "na": false
+        },
+        "CVV": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 9,
+          "na": false
+        },
+        "EXPIRY": {
+          "leak_rate": 0.0667,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 15,
+          "na": false
+        }
+      },
+      "per_slice": {
+        "decoy_heavy": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0523,
+          "entities_scored": 50,
+          "decoys": 153
+        },
+        "devanagari_mixed": {
+          "leak_rate": 0.0857,
+          "over_redaction": 0.3182,
+          "entities_scored": 140,
+          "decoys": 22
+        },
+        "handwritten": {
+          "leak_rate": 0.0215,
+          "over_redaction": 0.0417,
+          "entities_scored": 93,
+          "decoys": 24
+        },
+        "hinglish": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.1111,
+          "entities_scored": 291,
+          "decoys": 81
+        },
+        "logs_json": {
+          "leak_rate": 0.0242,
+          "over_redaction": 0.1591,
+          "entities_scored": 124,
+          "decoys": 44
+        }
+      },
+      "model_version": "v1"
+    }
+  },
+  "extra_systems": {
+    "finetuned_model_only": {
+      "is_placeholder": false,
+      "status": "ok",
+      "note": "model served on Modal (L4 GPU, Qwen3.5-2B + v1 LoRA (run f26a608d), chat prompt); latency includes the HTTP call",
       "na_labels": [
         "CVV",
         "EXPIRY"
       ],
       "overall": {
-        "leak_rate": null,
-        "over_redaction": null,
-        "fidelity": null,
-        "latency_p50_ms": null,
-        "latency_p95_ms": null,
-        "leak_rate_all_labels": null
+        "leak_rate": 0.0312,
+        "leak_rate_all_labels": 0.0645,
+        "over_redaction": 0.0154,
+        "fidelity": 0.998,
+        "latency_p50_ms": 3006.5,
+        "latency_p95_ms": 4234.23,
+        "entities_scored": 674,
+        "decoys": 324,
+        "errors": 1
       },
       "per_label": {
         "AADHAAR": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0417,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 72,
           "na": false
         },
         "PAN": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 46,
           "na": false
         },
         "PHONE": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0263,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 114,
           "na": false
         },
         "EMAIL": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 41,
           "na": false
         },
         "UPI": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 37,
           "na": false
         },
         "ACCOUNT": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0,
+          "over_redaction": 0.0062,
+          "fidelity": 0.999,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 42,
           "na": false
         },
         "CARD": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.1,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 20,
           "na": false
         },
         "OTP": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0,
+          "over_redaction": 0.0062,
+          "fidelity": 0.9995,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 27,
           "na": false
         },
         "NAME": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0632,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 190,
           "na": false
         },
         "ADDRESS": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0192,
+          "over_redaction": 0.0031,
+          "fidelity": 0.9994,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 52,
           "na": false
         },
         "DOB": {
-          "leak_rate": null,
-          "over_redaction": null,
-          "fidelity": null,
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 33,
           "na": false
         },
         "CVV": {
@@ -944,6 +1176,7 @@
           "fidelity": null,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 9,
           "na": true
         },
         "EXPIRY": {
@@ -952,10 +1185,384 @@
           "fidelity": null,
           "latency_p50_ms": null,
           "latency_p95_ms": null,
+          "n": 15,
           "na": true
         }
       },
-      "per_slice": {}
+      "per_slice": {
+        "decoy_heavy": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0327,
+          "entities_scored": 50,
+          "decoys": 153
+        },
+        "devanagari_mixed": {
+          "leak_rate": 0.0896,
+          "over_redaction": 0.0,
+          "entities_scored": 134,
+          "decoys": 22
+        },
+        "handwritten": {
+          "leak_rate": 0.011,
+          "over_redaction": 0.0,
+          "entities_scored": 91,
+          "decoys": 24
+        },
+        "hinglish": {
+          "leak_rate": 0.0107,
+          "over_redaction": 0.0,
+          "entities_scored": 281,
+          "decoys": 81
+        },
+        "logs_json": {
+          "leak_rate": 0.0424,
+          "over_redaction": 0.0,
+          "entities_scored": 118,
+          "decoys": 44
+        }
+      },
+      "model_version": "v1"
+    },
+    "finetuned_v2": {
+      "is_placeholder": false,
+      "status": "ok",
+      "note": "model served on Modal (L4 GPU, Qwen3.5-2B + v2 LoRA (run 4e0cb67d), chat prompt); latency includes the HTTP call; rows that fell back to rules-only: 4",
+      "na_labels": [],
+      "overall": {
+        "leak_rate": 0.043,
+        "leak_rate_all_labels": 0.043,
+        "over_redaction": 0.1358,
+        "fidelity": 0.9795,
+        "latency_p50_ms": 3583.88,
+        "latency_p95_ms": 5687.13,
+        "entities_scored": 698,
+        "decoys": 324,
+        "errors": 0
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0833,
+          "fidelity": 0.9866,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 72,
+          "na": false
+        },
+        "PAN": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 46,
+          "na": false
+        },
+        "PHONE": {
+          "leak_rate": 0.0263,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 114,
+          "na": false
+        },
+        "EMAIL": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 41,
+          "na": false
+        },
+        "UPI": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 37,
+          "na": false
+        },
+        "ACCOUNT": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0062,
+          "fidelity": 0.999,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 42,
+          "na": false
+        },
+        "CARD": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 20,
+          "na": false
+        },
+        "OTP": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0216,
+          "fidelity": 0.9983,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 27,
+          "na": false
+        },
+        "NAME": {
+          "leak_rate": 0.1158,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 190,
+          "na": false
+        },
+        "ADDRESS": {
+          "leak_rate": 0.0577,
+          "over_redaction": 0.0247,
+          "fidelity": 0.9955,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 52,
+          "na": false
+        },
+        "DOB": {
+          "leak_rate": 0.0303,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 33,
+          "na": false
+        },
+        "CVV": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 9,
+          "na": false
+        },
+        "EXPIRY": {
+          "leak_rate": 0.0667,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 15,
+          "na": false
+        }
+      },
+      "per_slice": {
+        "decoy_heavy": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.1111,
+          "entities_scored": 50,
+          "decoys": 153
+        },
+        "devanagari_mixed": {
+          "leak_rate": 0.1214,
+          "over_redaction": 0.3182,
+          "entities_scored": 140,
+          "decoys": 22
+        },
+        "handwritten": {
+          "leak_rate": 0.043,
+          "over_redaction": 0.0417,
+          "entities_scored": 93,
+          "decoys": 24
+        },
+        "hinglish": {
+          "leak_rate": 0.0206,
+          "over_redaction": 0.1481,
+          "entities_scored": 291,
+          "decoys": 81
+        },
+        "logs_json": {
+          "leak_rate": 0.0242,
+          "over_redaction": 0.1591,
+          "entities_scored": 124,
+          "decoys": 44
+        }
+      },
+      "model_version": "v2"
+    },
+    "finetuned_model_only_v2": {
+      "is_placeholder": false,
+      "status": "ok",
+      "note": "model served on Modal (L4 GPU, Qwen3.5-2B + v2 LoRA (run 4e0cb67d), chat prompt); latency includes the HTTP call",
+      "na_labels": [
+        "CVV",
+        "EXPIRY"
+      ],
+      "overall": {
+        "leak_rate": 0.0386,
+        "leak_rate_all_labels": 0.0716,
+        "over_redaction": 0.0556,
+        "fidelity": 0.9924,
+        "latency_p50_ms": 3586.52,
+        "latency_p95_ms": 5510.92,
+        "entities_scored": 674,
+        "decoys": 324,
+        "errors": 0
+      },
+      "per_label": {
+        "AADHAAR": {
+          "leak_rate": 0.0139,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 72,
+          "na": false
+        },
+        "PAN": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 46,
+          "na": false
+        },
+        "PHONE": {
+          "leak_rate": 0.0263,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 114,
+          "na": false
+        },
+        "EMAIL": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 41,
+          "na": false
+        },
+        "UPI": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 37,
+          "na": false
+        },
+        "ACCOUNT": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0093,
+          "fidelity": 0.9986,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 42,
+          "na": false
+        },
+        "CARD": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 20,
+          "na": false
+        },
+        "OTP": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0216,
+          "fidelity": 0.9983,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 27,
+          "na": false
+        },
+        "NAME": {
+          "leak_rate": 0.1053,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 190,
+          "na": false
+        },
+        "ADDRESS": {
+          "leak_rate": 0.0385,
+          "over_redaction": 0.0247,
+          "fidelity": 0.9955,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 52,
+          "na": false
+        },
+        "DOB": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.0,
+          "fidelity": 1.0,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 33,
+          "na": false
+        },
+        "CVV": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 9,
+          "na": true
+        },
+        "EXPIRY": {
+          "leak_rate": null,
+          "over_redaction": null,
+          "fidelity": null,
+          "latency_p50_ms": null,
+          "latency_p95_ms": null,
+          "n": 15,
+          "na": true
+        }
+      },
+      "per_slice": {
+        "decoy_heavy": {
+          "leak_rate": 0.0,
+          "over_redaction": 0.098,
+          "entities_scored": 50,
+          "decoys": 153
+        },
+        "devanagari_mixed": {
+          "leak_rate": 0.097,
+          "over_redaction": 0.0,
+          "entities_scored": 134,
+          "decoys": 22
+        },
+        "handwritten": {
+          "leak_rate": 0.033,
+          "over_redaction": 0.0,
+          "entities_scored": 91,
+          "decoys": 24
+        },
+        "hinglish": {
+          "leak_rate": 0.0249,
+          "over_redaction": 0.037,
+          "entities_scored": 281,
+          "decoys": 81
+        },
+        "logs_json": {
+          "leak_rate": 0.0254,
+          "over_redaction": 0.0,
+          "entities_scored": 118,
+          "decoys": 44
+        }
+      },
+      "model_version": "v2"
     }
   }
 }

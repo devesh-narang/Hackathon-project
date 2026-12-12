@@ -18,6 +18,7 @@ import argparse
 import difflib
 import json
 import re
+import sys
 from pathlib import Path
 
 from ml.adaption_templates import check_template
@@ -101,6 +102,8 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=TRAIN_OUT)
     p.add_argument("--copies", type=int, default=COPIES)
     a = p.parse_args()
+    # The report prints Devanagari templates; a Windows console defaults to cp1252 and would crash.
+    sys.stdout.reconfigure(encoding="utf-8")
 
     raw = load_templates(a.templates)
     clean = [t for t in dict.fromkeys(raw) if check_template(t)[0]]
