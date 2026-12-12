@@ -36,7 +36,12 @@ Thumbs.db
 
 # Raw Adaption downloads (never committed)
 ml/raw/
+# v2 training rows (20 MB): rebuild with `python -m ml.build_train --copies 8 --out ml/train_v2.jsonl`
+ml/train_v2.jsonl
 
 # Desktop app (PyInstaller spec and the local error log; dist/ and build/ are above)
 *.spec
 desktop/app.log*
+
+# Extra virtual environments (deploy tools, eval baselines)
+.venv-*/

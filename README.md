@@ -1,1 +1,169 @@
-DPDP-Shield: masks Indian personal data in logs, tickets and AI prompts.
+# DPDP-Shield
+
+**Finds Indian personal data in text and swaps it for placeholders before the text is logged,
+shared or sent to an AI tool, then puts the real values back when the answer comes home.**
+
+```
+Sir mera aadhaar 2341 2341 2346 se KYC fail ho gaya. PAN ABCPE1234F hai, refund rahul.s@okaxis pe bhej do. - Rahul Sharma
+                                   ↓
+Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1] pe bhej do. - [NAME_1]
+```
+
+Built for **Rack It Up 2026** (Developer Tools & Infra track). All IDs in this repo are
+synthetic; the Aadhaar numbers pass the Verhoeff checksum but belong to nobody.
+
+## What it catches
+
+| Caught by | Types |
+|---|---|
+| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID, phone, email, bank account, OTP, CVV, card expiry, IFSC (kept by default) |
+| Fine-tuned model (Qwen3.5-2B + LoRA) | Names, addresses, dates of birth, and numbers the rules cannot decide alone |
+| Deliberately **not** hidden | Order IDs, UTRs, PF UANs, ticket numbers: they look like Aadhaar or account numbers, but hiding them breaks support work |
+
+It reads English, Hinglish and Devanagari (including Devanagari digits).
+
+## How it works
+
+```
+text ──► rules + checksums ──┐
+                              ├─► merge ──► placeholders ([TYPE_N]) ──► vault (memory, 30 min) ──► restore
+text ──► fine-tuned model ───┘     (rules win on structured IDs; the model decides names,
+         (lists what it found,      addresses, DOB and numbers with no context word)
+          never rewrites text)
+```
+
+- **The model cannot change your text.** It only returns a short JSON list such as
+  `[{"type":"NAME","text":"Rahul Sharma"}]`. Code keeps an item only if that exact text occurs
+  in the input and, for IDs, passes the same validator as the rules (Verhoeff, Luhn, PAN pattern).
+- **Never slower than 8 s, never an error.** If the model is asleep, slow or returns junk, the rules
+  answer alone and the response says `fallback_used: true`.
+- **Reversible.** The same value always gets the same placeholder within a vault, so an AI reply
+  that mentions `[NAME_1]` can be restored. Vaults live only in memory and expire after 30 minutes.
+- Three presets: `ai_prompt` (`[AADHAAR_1]`, reversible), `support_screen` (`XXXX XXXX 2346`, last 4
+  digits of cards and accounts) and `log_file` (`[AADHAAR:19d8]`, a keyed hash so log lines can be
+  correlated but not read back).
+
+## Three ways to use it
+
+1. **Web playground**: paste text, pick rules-only or the AI model, see what was hidden (`web/`).
+2. **Desktop tray app** for Windows: select text anywhere, press `Ctrl+Alt+M` to mask it and
+   `Ctrl+Alt+R` to restore; a clipboard guard warns when you copy personal data. Runs fully
+   offline (`desktop/`, see its README).
+3. **OpenAI-compatible gateway**: point any OpenAI client at `/v1/chat/completions`; prompts are
+   masked before they leave, and the reply is restored on the way back. The gateway currently
+   masks with the rules only (IDs, phones, emails, UPI, accounts), not names and addresses.
+
+## Results
+
+Frozen test set: 300 synthetic texts (English, Hinglish, Devanagari) with 698 planted values and 324 decoys. Every number comes from `ml/eval.py` → [`data/results.json`](data/results.json); the chart page is built from the same file (`python -m ml.make_chart` → `ml/charts/results.html`).
+
+| System | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
+|---|---|---|---|---|
+| **DPDP-Shield (rules + fine-tuned model)** | 2.4% | 9.9% | 98.5% | 3.6 s |
+| DPDP-Shield, rules only | 42.5% | 8.3% | 98.7% | <1 ms |
+| OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
+| Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
+| indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
+
+**Before and after fine-tuning** (the model alone, no rules, same prompt):
+
+| | Qwen3.5-2B, not trained | Qwen3.5-2B + LoRA (AutoScientist) |
+|---|---|---|
+| Personal data left visible | 100.0% | 6.5% |
+| Names left visible | 100.0% | 6.3% |
+| Addresses left visible | 100.0% | 1.9% |
+| Decoys wrongly hidden | 0.0% | 1.5% |
+| Median time per text (L4 GPU, incl. HTTP) | 6.1 s | 3.0 s |
+
+The untrained model never answers in the required list format, so the exact-match guard drops everything it says: it hides nothing, which is also why it hides no decoys.
+
+**A second, bigger training (v2), not shipped.** v2 was trained the same way on 35,176 rows from
+4,428 templates, 2,793 of them deliberately hard (several names per message, decoys next to real
+IDs, long messages). On the frozen test set it did worse than v1, so **v1 stays live**:
+
+| Version | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
+|---|---|---|---|---|
+| v1, rules + model (**live**) | 2.4% | 9.9% | 98.5% | 3.6 s |
+| v2, rules + model | 4.3% | 13.6% | 98.0% | 3.6 s |
+| v1, model alone | 6.5% | 1.5% | 99.8% | 3.0 s |
+| v2, model alone | 7.2% | 5.6% | 99.2% | 3.6 s |
+
+With the model alone, v2 left fewer Aadhaar numbers (4.2% → 1.4%) and cards
+(10.0% → 0.0%) visible, but more names (6.3% → 10.5%) and addresses
+(1.9% → 3.9%), and it hid more decoys. A likely reason, not proven: the hard
+templates are longer and denser than everyday messages, and about 4% of them leave part of an
+address outside the address blank ("{ADDRESS} near old temple…"), which teaches the model to stop
+an address early.
+
+How to read it: *left visible* counts every planted value still readable, including types a tool has no detector for. The other tools are measured on our synthetic Indian test set, which is our use case, not theirs. Each was set up for India where it can be (Presidio with spaCy and its six India recognizers, indic-pii with NER and Aadhaar validation); the exact setup is in `ml/baselines.py`.
+
+## Run it locally
+
+Python 3.11 and Node 20+.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\pip install -e .
+.venv\Scripts\python -m uvicorn api.main:app --port 8000      # API on http://localhost:8000
+```
+
+```powershell
+cd web
+npm install
+npm run dev                                                    # playground on http://localhost:5173
+```
+
+Without `MODEL_URL` the API runs rules only (`fallback_used: true` in AI mode). To use the
+fine-tuned model, set `MODEL_URL` to the Modal endpoint (see `deploy/README.md`).
+
+Checks: `pytest -q` and `ruff check .` (backend), `npm run build` (web).
+
+## API
+
+The contract is in [`shared/contract.md`](shared/contract.md). In short:
+
+| Endpoint | Does |
+|---|---|
+| `POST /api/redact` | `{text, mode: "regex"\|"finetuned", preset}` → masked text, spans, `vault_id` |
+| `POST /api/restore` | `{text, vault_id}` → text with the real values back |
+| `POST /api/compare` | the same text through every system in the results table |
+| `GET /api/metrics` | `data/results.json`, the numbers above |
+| `GET /api/health` | status; also wakes the model endpoint, which sleeps when idle |
+| `POST /v1/chat/completions` | OpenAI-compatible gateway |
+
+## Repository
+
+| Folder | What is in it |
+|---|---|
+| `shield/` | The engine, a plain Python package with no web dependencies: validators, rules, model client with the exact-match guard, presets, vault |
+| `api/` | FastAPI app: playground API and the gateway |
+| `ml/` | Synthetic data generators, Adaption scripts (templates, upload, AutoScientist), baselines, evaluation, chart |
+| `data/` | Frozen 300-row test set (`test_heldout.jsonl`, never trained on), results |
+| `deploy/` | Modal model endpoint (GPU) and deploy notes; `Dockerfile` + `render.yaml` for the API |
+| `web/` | React + Vite + Tailwind playground |
+| `desktop/` | Windows tray app |
+| `tests/` | pytest for the engine, API, gateway, data and evaluation |
+
+## How the model was trained
+
+1. **Templates, not real data.** Adaption's Invent wrote 1,635 message templates with blanks
+   (`{NAME}`, `{AADHAAR}`, `{ORDER_ID}` …) in English, Hinglish and Devanagari.
+2. **Filled with checksum-valid fakes** by `ml/build_data.py` / `ml/fakes.py`: 12,979 rows. Templates
+   too close to the frozen test set were removed first.
+3. **Fine-tuned with Adaption AutoScientist**: Qwen3.5-2B, LoRA, 3 iterations
+   (`ml/adaption_train.py`). This is v1, the live model; v2 is compared under Results. Qwen3.5-0.8B is not offered there; 2B is the smallest Qwen3.5.
+4. **Served on Modal** on an L4 GPU (`deploy/modal_app.py`), the LoRA merged at start-up.
+5. **Measured** only by `ml/eval.py` on the frozen test set (`data/results.json`).
+
+## Demo
+
+<!-- Tanishq: live links and how to try it -->
+
+## Screenshots
+
+<!-- Tanishq -->
+
+## License
+
+Apache 2.0. See [LICENSE](LICENSE).

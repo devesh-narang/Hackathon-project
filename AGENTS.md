@@ -15,7 +15,7 @@
 - **Engine:** fixed-format IDs are caught by regex plus checksum validators (Verhoeff for Aadhaar, Luhn for cards). Names, addresses and unclear numbers are handled by a small fine-tuned model (Qwen3.5-2B + a LoRA adapter trained with Adaption AutoScientist; 0.8B is not offered there).
 - **Ways to use it:**
   1. A live **web playground** (the hackathon live link).
-  2. A **desktop tray app** with a hotkey (`Ctrl+Shift+M`) and a clipboard guard.
+  2. A **desktop tray app** with hotkeys (`Ctrl+Alt+M` to mask, `Ctrl+Alt+R` to restore) and a clipboard guard.
   3. An **OpenAI-compatible gateway** (`/v1/chat/completions`).
 - **Hackathon:** Rack It Up 2026, Developer Tools & Infra track. Fri 11 Dec 6 PM to Sun 13 Dec 6 PM IST. The live link must keep working until **20 Dec**.
 
