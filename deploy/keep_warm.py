@@ -1,56 +1,76 @@
-"""Two schedules on Modal: keep the model warm while judging, and keep Render from sleeping.
+"""Two schedules on Modal: keep the model warm only when asked, and keep Render from sleeping.
 
-Model: one container awake during a fixed window (judging), asleep-when-idle otherwise.
+Model: asleep when idle by default (it costs nothing then). The first AI request after a quiet
+spell answers rules-only while the model wakes, about 25 s, and the page re-runs it by itself.
 
-A tiny scheduled job on Modal itself (no laptop or GitHub Action needed). Every 15 minutes it
-sets the model's ``min_containers`` to 1 inside the window and to 0 outside it, so:
+For a live demo or a judging slot you can keep one copy warm for a few hours, and it switches
+itself off again (so a forgotten "on" can't keep billing; one warm L4 is about $0.80/hour):
 
-* outside the window the model costs nothing when idle (it sleeps after 5 idle minutes and the
-  first AI request falls back to rules while it wakes, about 25 s);
-* inside the window there is always one warm container, so every AI request is fast.
+    modal run deploy/keep_warm.py::warm --hours 2     # warm now, off again in 2 hours
+    modal run deploy/keep_warm.py::warm --hours 0     # off now
 
-The job is separate from deploy/modal_app.py on purpose: redeploying the model does not touch
-it, and any reset the redeploy makes to ``min_containers`` is put back within 15 minutes.
-
-Deploy (or redeploy after changing the window):
+How the switch works: ``warm`` writes the end time to a Modal Dict and sets ``min_containers``
+right away; the scheduled ``apply_window`` below re-reads that time every 15 minutes and puts
+``min_containers`` back to 0 once it has passed (it also undoes any reset a model redeploy
+makes). Deploy once, and again after editing this file:
 
     modal deploy deploy/keep_warm.py
 
-Change the window with WARM_FROM / WARM_UNTIL (ISO times, UTC) at deploy time. Default:
-Sun 13 Dec 2026 17:00 IST to Wed 16 Dec 2026 24:00 IST. Cost inside the window is one L4
-running all the time (see PROBLEMS.md for the estimate). To stop early:
-``modal app stop dpdp-shield-keep-warm`` and then redeploy the model (min_containers=0).
+Until 12 Dec this file kept the model warm for a fixed 79-hour window (about $60-65 of GPU
+time). That was replaced by the on-demand switch to keep the project inside its budget.
 """
 
 from __future__ import annotations
 
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import modal
 
 MODEL_APP = os.environ.get("MODAL_APP_NAME", "dpdp-shield-model")
-WARM_FROM = os.environ.get("WARM_FROM", "2026-12-13T11:30:00+00:00")  # 13 Dec 17:00 IST
-WARM_UNTIL = os.environ.get("WARM_UNTIL", "2026-12-16T18:30:00+00:00")  # 17 Dec 00:00 IST
+STATE_DICT = "dpdp-shield-warm-state"  # holds one key, "warm_until" (ISO time, UTC)
+MAX_WARM_HOURS = 12  # a typo like --hours 80 must not keep a GPU on for days
 
-image = modal.Image.debian_slim(python_version="3.11").env(
-    {"MODEL_APP": MODEL_APP, "WARM_FROM": WARM_FROM, "WARM_UNTIL": WARM_UNTIL}
-)
+image = modal.Image.debian_slim(python_version="3.11").env({"MODEL_APP": MODEL_APP})
 app = modal.App("dpdp-shield-keep-warm", image=image)
 
 
-def in_window(now: datetime, start: str, end: str) -> bool:
-    return datetime.fromisoformat(start) <= now < datetime.fromisoformat(end)
+def is_warm(now: datetime, warm_until: str | None) -> bool:
+    """True while an on-demand warm period is running."""
+    return bool(warm_until) and now < datetime.fromisoformat(warm_until)
+
+
+def _set_min_containers(n: int) -> None:
+    extractor = modal.Cls.from_name(MODEL_APP, "Extractor")()
+    extractor.update_autoscaler(min_containers=n)
 
 
 @app.function(schedule=modal.Cron("*/15 * * * *"), timeout=60)
 def apply_window() -> int:
     now = datetime.now(UTC)
-    warm = in_window(now, os.environ["WARM_FROM"], os.environ["WARM_UNTIL"])
-    extractor = modal.Cls.from_name(os.environ["MODEL_APP"], "Extractor")()
-    extractor.update_autoscaler(min_containers=1 if warm else 0)
+    state = modal.Dict.from_name(STATE_DICT, create_if_missing=True)
+    warm = is_warm(now, state.get("warm_until"))
+    _set_min_containers(1 if warm else 0)
     print(f"{now.isoformat(timespec='minutes')}: min_containers={int(warm)}")  # no user data
     return int(warm)
+
+
+@app.local_entrypoint()
+def warm(hours: float = 2.0) -> None:
+    """Keep one model copy warm for ``hours`` (0 = switch off now), then let it sleep again."""
+    if not 0 <= hours <= MAX_WARM_HOURS:
+        raise SystemExit(f"--hours must be between 0 and {MAX_WARM_HOURS}")
+    state = modal.Dict.from_name(STATE_DICT, create_if_missing=True)
+    if hours == 0:
+        state["warm_until"] = None
+        _set_min_containers(0)
+        print("Model warm-up switched off; it sleeps 5 minutes after its last request.")
+        return
+    until = datetime.now(UTC) + timedelta(hours=hours)
+    state["warm_until"] = until.isoformat(timespec="minutes")
+    _set_min_containers(1)
+    ist = until + timedelta(hours=5, minutes=30)
+    print(f"One model copy stays warm until {ist:%d %b %H:%M} IST (about ${0.8 * hours:.2f}).")
 
 
 # --- Keep the Render service awake (replaces an UptimeRobot monitor) ---------------------------

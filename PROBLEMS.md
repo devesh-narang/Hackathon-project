@@ -122,17 +122,26 @@ The model scales to zero after 5 idle minutes. The next AI request answers rules
 "rules-only fallback" badge) while it wakes, about 25 s. Seen live on 12 Dec: the KYC example
 first came back with the name "Rahul Sharma" visible, then correctly as `[NAME_1]` a minute later.
 
-**Done:** `deploy/keep_warm.py` is deployed on Modal (app `dpdp-shield-keep-warm`). Every 15 min
-it sets the model to keep **1 warm copy from Sun 13 Dec 17:00 IST to Wed 16 Dec 24:00 IST**, and
-0 outside that window. It runs on Modal itself, so it doesn't need a laptop on.
+**Done (13 Dec, replaces the 12 Dec fixed window):** the model now stays asleep when idle and
+is kept warm only on request, for a few hours at most, after which it switches itself off:
+`modal run deploy/keep_warm.py::warm --hours 2` (and `--hours 0` to stop). The deployed job
+`dpdp-shield-keep-warm` re-checks the end time every 15 minutes, so a forgotten "on" can't keep
+billing. The fixed window (one L4 for ~79 hours from Sun 13 Dec 17:00 IST, roughly $60-65)
+was dropped before it started, to keep the project within budget.
 
-**Cost estimate:** one L4 for ~79 hours. At Modal's L4 rate (about $0.80/hour; check your plan's
-price) that's roughly **$60–65** of credit, plus the CPU/memory of the container. Cheaper options:
-- **Shorter window**: only during judging hours, e.g. 9 AM–11 PM IST each day, about 40% less.
-  Change `WARM_FROM`/`WARM_UNTIL` (or add an hours check) and `modal deploy deploy/keep_warm.py`.
-- **Stop early**: `modal app stop dpdp-shield-keep-warm`, then redeploy the model.
-- **Faster cold start instead of keep-warm**: Modal memory snapshots can cut start-up to a few
-  seconds; not tried yet (it is a beta feature for GPUs).
+**Found and fixed on 13 Dec: a status check that kept the GPU on.** The navbar asked
+`/api/health` every 5 seconds, and each call wakes the model, so any open tab kept one L4
+running (Modal's billing report: about $1/hour from 12 Dec 15:30 IST, $17.19 for the month by
+13 Dec 01:30 IST). The navbar now polls `/api/live`, which touches neither the model nor any
+data; `/api/health` is called once per page load (to wake the model early) and, only while a
+rules-only answer waits for the model, every 4 s for at most 3 minutes.
+
+**Cost guard (manual, Modal dashboard):** Settings → Usage & Billing → spend limit $0. Modal
+then stops any workload that would be charged beyond the $30 monthly free credit, and the API
+falls back to rules-only instead of billing.
+
+**Not done:** Modal memory snapshots could cut the 25 s cold start to a few seconds (a beta
+feature for GPUs); not tried.
 
 **Done on the page:** when an AI request comes back rules-only because the model is asleep, the
 page says "The AI model was asleep and is waking up (usually about 25 s)", keeps showing the

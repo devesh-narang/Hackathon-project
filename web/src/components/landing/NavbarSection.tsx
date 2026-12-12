@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 
-import { getHealth } from '@/api'
+import { getLive } from '@/api'
 import { GITHUB_URL } from '@/components/landing/SectionShell'
 
 const NAV_LINKS = [
@@ -14,18 +14,20 @@ export function NavbarSection() {
   const [engineReady, setEngineReady] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  // Polls /api/live, never /api/health: every /api/health call wakes the GPU model, so a
+  // timer on it kept the model (and its bill) running for as long as any tab was open.
   useEffect(() => {
     let active = true
     let retryTimer: number | undefined
 
     async function checkHealth() {
       try {
-        await getHealth()
+        await getLive()
         if (active) setEngineReady(true)
       } catch {
         if (active) setEngineReady(false)
       } finally {
-        if (active) retryTimer = window.setTimeout(checkHealth, 10000)
+        if (active) retryTimer = window.setTimeout(checkHealth, 30000)
       }
     }
 

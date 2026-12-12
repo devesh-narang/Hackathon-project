@@ -134,9 +134,16 @@ async function fetchJsonWithTimeout<T>(
 /**
  * Checks whether the backend engine is awake and ready.
  * Throws if the server is still waking up or unreachable.
+ * Every call also wakes the GPU model (billed while awake), so never poll this on a timer;
+ * use getLive() for a repeating "is the server up" check.
  */
 export async function getHealth(): Promise<HealthResponse> {
   return fetchJsonWithTimeout<HealthResponse>('/api/health', { method: 'GET' }, 5000)
+}
+
+/** Is the API server up? Touches neither the model nor any data, so it is safe to poll. */
+export async function getLive(): Promise<{ status: string }> {
+  return fetchJsonWithTimeout<{ status: string }>('/api/live', { method: 'GET' }, 5000)
 }
 
 export function getMockHealth(): HealthResponse {

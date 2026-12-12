@@ -116,17 +116,34 @@ Settings in `deploy/modal_app.py`:
   every hour). Use it only during a judging window; redeploy with `0` afterwards.
 - The endpoint scales to zero 5 minutes after its last request. A cold start takes about 25 s
   (weights come from the `dpdp-shield-hf-cache` volume; the first start after a deploy fills it
-  and takes about 100 s). Opening the web page wakes it: the page polls `/api/health`, which
-  starts the model in the background. Until it is up, requests answer from the rules with
-  `fallback_used: true`. Before a demo, open the page about 30 s early.
+  and takes about 100 s). Opening the web page wakes it: the page calls `/api/health`, which
+  starts the model in the background (once per page load; the navbar's repeating status check
+  uses `/api/live`). Until it is up, requests answer from the rules with `fallback_used: true`.
+  Before a demo, open the page about 30 s early, or warm it with the command below.
 
-### Keep the model warm during judging (`deploy/keep_warm.py`)
+### Keep the model warm only when you ask (`deploy/keep_warm.py`)
 
-A scheduled job on Modal (app `dpdp-shield-keep-warm`, deployed 12 Dec) sets the model's
-`min_containers` every 15 minutes: **1 from Sun 13 Dec 17:00 IST to Wed 16 Dec 24:00 IST**, 0
-otherwise. Nothing runs on a laptop. Change the window with `WARM_FROM` / `WARM_UNTIL` (ISO, UTC)
-and `modal deploy deploy/keep_warm.py`; stop it with `modal app stop dpdp-shield-keep-warm`.
-Cost estimate and cheaper options: `PROBLEMS.md` item 6.
+By default the model sleeps when idle and costs nothing. For a live demo or a judging slot,
+keep one copy warm for a few hours; it switches itself off afterwards (one warm L4 is about
+$0.80/hour, so a forgotten "on" can't keep billing):
+
+```
+modal run deploy/keep_warm.py::warm --hours 2    # warm now, off again in 2 hours (max 12)
+modal run deploy/keep_warm.py::warm --hours 0    # off now
+```
+
+A scheduled job in the same Modal app (`dpdp-shield-keep-warm`) re-checks the end time every
+15 minutes and sets `min_containers` back to 0 once it has passed. Nothing runs on a laptop.
+Until 12 Dec this job kept the model warm for a fixed 79-hour judging window (about $60-65);
+it was replaced to keep the project within budget. Cost notes: `PROBLEMS.md` item 6.
+
+**Cost guard:** in Modal's dashboard (Settings → Usage & Billing) set the monthly **spend limit**
+to $0. Modal then stops any workload that would be charged beyond the free monthly credit, and
+the API falls back to rules-only instead of billing you.
+
+**Never poll `/api/health` on a timer.** Each call wakes the model, so a page or monitor that
+calls it every few seconds keeps a GPU running for as long as it is open (on 12 Dec a 5-second
+status check in the navbar did exactly that, about $1/hour). Use `/api/live` for repeating checks.
 
 ## 3. Keep-alive for Render
 

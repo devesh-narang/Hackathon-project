@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { getHealth } from '../../api'
+import { getLive } from '../../api'
 
 const links = [
   ['How it works', '#how-it-works'],
@@ -12,18 +12,20 @@ export function Navbar() {
   const [ready, setReady] = useState(false)
   const [open, setOpen] = useState(false)
 
+  // Polls /api/live, never /api/health: every /api/health call wakes the GPU model, so a
+  // timer on it kept the model (and its bill) running for as long as any tab was open.
   useEffect(() => {
     let active = true
     let timer
 
     async function poll() {
       try {
-        await getHealth()
+        await getLive()
         if (active) setReady(true)
       } catch {
         if (active) setReady(false)
       } finally {
-        if (active) timer = window.setTimeout(poll, 5000)
+        if (active) timer = window.setTimeout(poll, 30000)
       }
     }
 
