@@ -7,6 +7,8 @@ import { Navbar } from './components/landing/Navbar.jsx'
 import { Playground } from './components/landing/Playground.jsx'
 import { Results } from './components/landing/Results.jsx'
 import { UseCases } from './components/landing/UseCases.jsx'
+import { TooltipProvider } from './components/ui/tooltip'
+import { Toaster } from './components/ui/sonner'
 
 export default function App() {
   useEffect(() => {
@@ -30,17 +32,20 @@ export default function App() {
   }, [])
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-page text-ink">
-      <Navbar />
-      <main id="main">
-        <div className="reveal-section"><Hero /></div>
-        <div className="reveal-section"><Metrics /></div>
-        <div className="reveal-section"><FeatureStrip /></div>
-        <div className="reveal-section"><Playground /></div>
-        <div className="reveal-section"><Results /></div>
-        <div className="reveal-section"><UseCases /></div>
-      </main>
-      <div className="reveal-section"><Footer /></div>
-    </div>
+    <TooltipProvider>
+      <div className="min-h-screen overflow-x-clip bg-page text-ink">
+        <Navbar />
+        <main id="main">
+          <div className="reveal-section"><Hero /></div>
+          <div className="reveal-section"><Metrics /></div>
+          <div className="reveal-section"><FeatureStrip /></div>
+          <div className="reveal-section"><Playground /></div>
+          <div className="reveal-section"><Results /></div>
+          <div className="reveal-section"><UseCases /></div>
+        </main>
+        <div className="reveal-section"><Footer /></div>
+      </div>
+      <Toaster />
+    </TooltipProvider>
   )
 }
