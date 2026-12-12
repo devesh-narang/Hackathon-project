@@ -136,7 +136,12 @@ _AADHAAR_WORDS = re.compile(
     r"(?<![a-z])(?:aadhaar|aadhar|adhar|uid(?:ai)?|kyc)(?![a-z])|आधार", re.IGNORECASE
 )
 _DECOY_WORDS = re.compile(
-    r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf)(?![a-z])", re.IGNORECASE
+    r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf|tickets?)(?![a-z])",
+    re.IGNORECASE,
+)
+_PHONE_WORDS = re.compile(
+    r"(?<![a-z])(?:phone|mobile|mob|ph|call|contact|whatsapp)(?![a-z])|फ़ोन|फोन|मोबाइल",
+    re.IGNORECASE,
 )
 _CARD_WORDS = re.compile(
     r"(?<![a-z])(?:cards?|credit|debit|visa|mastercard|rupay|amex|cvv|cvc)(?![a-z])", re.IGNORECASE
@@ -238,7 +243,17 @@ def _number_candidates(text: str, scan: str, runs: list[DigitRun]) -> list[_Cand
                     if _bounded(scan, start, end):
                         conf = CONF_CHECKSUM_CONTEXT if plus else CONF_PHONE
                         priority = _PRIORITY["PHONE+" if plus else "PHONE"]
-                        out.append(_Candidate(Span(start, end, "PHONE", conf, "masked"), priority))
+                        action = "masked"
+                        # A bare 12-digit "91..." number is as often a UTR or reference number
+                        # as a phone; a nearer decoy word than phone word decides it is not one.
+                        if (
+                            not plus
+                            and shape in {(12,), (2, 10)}
+                            and _nearest_distance(_DECOY_WORDS, text, start, end)
+                            < _nearest_distance(_PHONE_WORDS, text, start, end)
+                        ):
+                            action, conf = "kept", CONF_DECOY
+                        out.append(_Candidate(Span(start, end, "PHONE", conf, action), priority))
     return out
 
 
@@ -283,7 +298,11 @@ def _keyword_candidates(scan: str, runs: list[DigitRun]) -> list[_Candidate]:
             # OTP. A group before it can only be the "2" of "CVV2", which joins the run.
             if g == len(run.group_ends) - 1 and run.shape(g, g)[0] in lengths:
                 start, end = run.span(g, g)
-                out.append(_Candidate(Span(start, end, label, conf, "masked"), _PRIORITY[label]))
+                # Whole tokens only: in "OTP for OWFTJ0630D" the digits belong to a PAN.
+                if _bounded(scan, start, end):
+                    out.append(
+                        _Candidate(Span(start, end, label, conf, "masked"), _PRIORITY[label])
+                    )
 
     single_group(_OTP_KEYWORD, 20, range(4, 7), "OTP", CONF_PATTERN)
     single_group(_CVV_KEYWORD, 12, range(3, 5), "CVV", CONF_PATTERN)
@@ -303,6 +322,9 @@ def _keyword_candidates(scan: str, runs: list[DigitRun]) -> list[_Candidate]:
         k = _first_digit_after(scan, m.end(), 18)
         if k is None or k not in group_at:
             continue
+        # "account is linked to UAN 1048..." : a decoy word in between owns the number.
+        if _DECOY_WORDS.search(scan, m.end(), k):
+            continue
         run, i = group_at[k]
         # One long group is the account number. If it is split ("1234 5678 9012"), join
         # groups while the total stays within 18 digits.
@@ -314,8 +336,11 @@ def _keyword_candidates(scan: str, runs: list[DigitRun]) -> list[_Candidate]:
             ):
                 j += 1
         a, b = run.digit_range(i, j)
-        if 9 <= b - a <= 18:
-            start, end = run.span(i, j)
+        start, end = run.span(i, j)
+        # "+91 98765 43210" after the word "account" is a phone, and digits glued to letters
+        # belong to some other token.
+        plus = start > 0 and scan[start - 1] == "+"
+        if 9 <= b - a <= 18 and not plus and _bounded(scan, start, end):
             out.append(
                 _Candidate(
                     Span(start, end, "ACCOUNT", CONF_PATTERN, "masked"), _PRIORITY["ACCOUNT"]

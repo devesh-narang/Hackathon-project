@@ -1,9 +1,9 @@
 """DPDP-Shield API.
 
 /api/redact and /api/restore run the real engine (shield.engine), and /v1/* is the
-OpenAI-compatible gateway (api/gateway.py). The other endpoints are still stubs that
-serve the hard-coded example responses in shared/examples/, so the frontend can build
-against the final paths and shapes.
+OpenAI-compatible gateway (api/gateway.py). /api/metrics serves data/results.json (written by
+ml/eval.py) and /api/compare serves data/compare_precomputed.json plus live regex and
+finetuned runs; each falls back to its shared/examples/ file if the data file is missing.
 Request bodies are validated per shared/contract.md; errors are {error:{code, message}}.
 
 Privacy: this module never logs request bodies, and error messages never echo the input.
@@ -11,6 +11,7 @@ Privacy: this module never logs request bodies, and error messages never echo th
 
 import json
 import os
+import time
 from pathlib import Path
 from typing import Literal
 
@@ -21,11 +22,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from shield import engine
+from shield import engine, model
 
 from .gateway import router as gateway_router
 
-EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "shared" / "examples"
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES_DIR = ROOT / "shared" / "examples"
+RESULTS_FILE = ROOT / "data" / "results.json"  # written by ml/eval.py
+COMPARE_FILE = ROOT / "data" / "compare_precomputed.json"  # slow baselines, run offline
+COMPARE_SYSTEMS = ("regex", "presidio", "indic_pii", "privacy_filter", "base_qwen", "finetuned")
+LIVE_SYSTEMS = ("regex", "finetuned")  # cheap enough to run on every request
 DEFAULT_ORIGINS = ["http://localhost:5173"]
 
 
@@ -58,6 +64,20 @@ EXAMPLES = {
     )
 }
 SAMPLE_IDS = {s["id"] for s in EXAMPLES["samples"]}
+SAMPLE_TEXT = {s["id"]: s["text"] for s in EXAMPLES["samples"]}
+
+
+def _load_data(path: Path, fallback: str):
+    """A data file if it exists, else the example file, so the API never errors at startup."""
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return EXAMPLES[fallback]
+
+
+METRICS = _load_data(RESULTS_FILE, "metrics")
+PRECOMPUTED = (
+    json.loads(COMPARE_FILE.read_text(encoding="utf-8"))["samples"] if COMPARE_FILE.exists() else {}
+)
 
 app = FastAPI(title="DPDP-Shield", version="0.1.0")
 app.add_middleware(
@@ -122,9 +142,19 @@ async def _http_error(_: Request, exc: StarletteHTTPException):
 # ---- endpoints ----
 
 
+@app.get("/api/live")
+def live():
+    """Liveness for Render's health check: no side effects. /api/health is NOT used for this,
+    because every call to it wakes the GPU model, and periodic probes would keep it running."""
+    return {"status": "ok"}
+
+
 @app.get("/api/health")
 def health():
-    return EXAMPLES["health"]
+    # The page polls this as it loads, so it is also the moment to wake the model endpoint
+    # (it scales to zero when idle). warm_up() never blocks.
+    state = model.warm_up()
+    return {**EXAMPLES["health"], "model_loaded": state == "ready", "model_status": state}
 
 
 @app.get("/api/samples")
@@ -134,8 +164,8 @@ def samples():
 
 @app.post("/api/redact")
 def redact(body: RedactRequest):
-    # mode="finetuned" has no model behind it yet: the engine runs the rules and sets
-    # fallback_used=true, exactly what it will do later when the model times out.
+    # mode="finetuned" also asks the model (MODEL_URL). If it is unset, waking up, slower than
+    # 8 s or unusable, the rules answer alone and fallback_used is true.
     return engine.redact(body.text, body.mode, body.preset).to_dict()
 
 
@@ -152,12 +182,25 @@ def restore(body: RestoreRequest):
 def compare(body: CompareRequest):
     if body.sample_id is not None and body.sample_id not in SAMPLE_IDS:
         raise HTTPException(status_code=404, detail="unknown sample_id")
-    return EXAMPLES["compare"]
+    # A sample uses the precomputed results of the slow baselines. Free text gets only the
+    # live systems; the others are null, meaning "not run for this input".
+    text = SAMPLE_TEXT[body.sample_id] if body.sample_id is not None else body.text
+    stored = PRECOMPUTED.get(body.sample_id, {}).get("results", {}) if body.sample_id else {}
+    results = {name: stored.get(name) for name in COMPARE_SYSTEMS}
+    for mode in LIVE_SYSTEMS:
+        start = time.perf_counter()
+        r = engine.redact(text, mode, "ai_prompt").to_dict()
+        results[mode] = {
+            "masked_text": r["masked_text"],
+            "spans": r["spans"],
+            "latency_ms": round((time.perf_counter() - start) * 1000, 2),
+        }
+    return {"sample_id": body.sample_id, "results": results}
 
 
 @app.get("/api/metrics")
 def metrics():
-    return EXAMPLES["metrics"]
+    return METRICS
 
 
 # POST /v1/chat/completions and GET /v1/models: the OpenAI-compatible gateway.

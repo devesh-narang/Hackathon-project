@@ -65,7 +65,9 @@ def merge(rule_spans: list[Span], model_spans: list[Span]) -> list[Span]:
     - Rules win on structured IDs: a rule span keeps its label and action. A decoy the rules
       ``kept`` stays kept even if the model lists it.
     - An ``ask`` rule span that a model span overlaps becomes ``masked`` (source ``model``,
-      since the model settled it). One the model does not list stays ``ask``.
+      since the model settled it). One the model does not list stays ``ask``, which is masked
+      to be safe. (Tried 12 Dec: keeping unlisted ``ask`` numbers cut decoys wrongly hidden
+      from 9.9% to 1.9% on the test set, but let 3 of 72 Aadhaar numbers through.)
     - Model NAME / ADDRESS / DOB spans are added. One that fully contains rule spans (an
       address with a phone in it) replaces them, so the whole address is hidden.
     - Model structured spans the rules missed are added if they overlap nothing (they have
@@ -115,10 +117,15 @@ def redact(
     spans = rules.find_spans(text)
     fallback_used = False
     if mode == "finetuned" and text:
-        try:
-            spans = merge(spans, (model_extract or model.extract)(text))
-        except model.ModelUnavailable:
+        if model_extract is None and model.status() == "waking":
+            # A cold start is under way (model.warm_up): answer from the rules now instead of
+            # making the user wait 8 s for a timeout.
             fallback_used = True
+        else:
+            try:
+                spans = merge(spans, (model_extract or model.extract)(text))
+            except model.ModelUnavailable:
+                fallback_used = True
     # Only ai_prompt is reversible, so only it gets a vault (the others store nothing).
     vault = (STORE if store is None else store).create() if preset == "ai_prompt" else None
     masked_text = policy.apply(text, spans, preset, vault)

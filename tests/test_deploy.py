@@ -55,5 +55,6 @@ def test_dockerfile_installs_only_runtime_requirements():
 
 def test_render_yaml_health_check():
     render = (ROOT / "render.yaml").read_text(encoding="utf-8")
-    assert "healthCheckPath: /api/health" in render
+    # /api/health wakes the GPU model on every call, so Render must probe /api/live instead.
+    assert "healthCheckPath: /api/live" in render
     assert "plan: free" in render

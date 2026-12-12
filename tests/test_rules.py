@@ -293,3 +293,37 @@ def test_pathological_inputs_do_not_hang(text):
     started = time.perf_counter()
     rules.find_spans(text)
     assert time.perf_counter() - started < 2
+
+
+# --- fixes found on the training data (12 Dec) ---
+
+
+def test_otp_keyword_does_not_split_a_pan():
+    spans = rules.find_spans("a new address because the OTP for OWFTJ0630D verification is pending")
+    assert [(s.label, s.action) for s in spans] == [("PAN", "masked")]
+
+
+def test_account_keyword_does_not_take_a_plus_phone():
+    text = "I opened another account. My phone is +91 73060 38435, email later"
+    [span] = rules.find_spans(text)
+    assert span.label == "PHONE" and text[span.start : span.end] == "+91 73060 38435"
+
+
+def test_91_number_next_to_utr_is_not_a_phone():
+    [span] = rules.find_spans("mera mobile +916231170480 aur UTR 919650111071 hai")[1:]
+    assert span.label == "PHONE" and span.action == "kept"
+
+
+def test_91_number_next_to_phone_word_is_still_a_phone():
+    [span] = rules.find_spans("call me on 919650111071 please")
+    assert span.label == "PHONE" and span.action == "masked"
+
+
+def test_uan_after_account_word_is_a_decoy():
+    spans = rules.find_spans("My pension account is linked to UAN 104819286556.")
+    assert all(s.label != "ACCOUNT" and s.action != "masked" for s in spans)
+
+
+def test_ticket_number_is_a_decoy():
+    [span] = rules.find_spans("KYC issue raised, ticket 553453861009 is open")
+    assert span.action == "kept"

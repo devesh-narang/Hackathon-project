@@ -24,6 +24,8 @@ import json
 import logging
 import os
 import re
+import threading
+import time
 import unicodedata
 import urllib.error
 import urllib.request
@@ -227,8 +229,87 @@ def extract(
     raw = call_model(text, url, timeout, post)
     if _parse(raw) is None:
         raise ModelUnavailable("model output is not a JSON list")
+    _WARM.mark_ok()
     items = parse_items(raw)
     spans = guard(text, items)
     # Counts only: never the text or the values.
     _log.debug("model listed %d items, %d spans kept after the guard", len(items), len(spans))
     return spans
+
+
+# ---- warm-up ----
+#
+# The endpoint scales to zero when idle, and a cold start takes about 45 s (measured 12 Dec on
+# an L4), far past the 8 s budget, so the first requests after a quiet spell fall back to the
+# rules. The web page polls /api/health as it loads; the API then calls ``warm_up()``, which
+# wakes the endpoint in the background so the model is usually ready by the time text is sent.
+
+WARM_UP_TIMEOUT_S = 120.0  # a cold start plus loading the weights
+READY_FOR_S = 240.0  # the endpoint stays up 300 s after its last request; stay a bit under
+
+
+def _get_health(url: str, timeout: float) -> None:
+    base = url.rstrip("/")
+    base = base[: -len("/extract")] if base.endswith("/extract") else base
+    with urllib.request.urlopen(base + "/health", timeout=timeout) as response:  # noqa: S310
+        response.read()
+
+
+class _WarmState:
+    """When the endpoint last answered, and whether a wake-up call is in flight."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._last_ok: float | None = None
+        self._waking = False
+
+    def mark_ok(self) -> None:
+        with self._lock:
+            self._last_ok = self._clock()
+
+    def status(self) -> str:
+        """``off`` (no MODEL_URL), ``ready``, ``waking`` or ``asleep``."""
+        if not os.environ.get(MODEL_URL_ENV, "").strip():
+            return "off"
+        with self._lock:
+            if self._last_ok is not None and self._clock() - self._last_ok < READY_FOR_S:
+                return "ready"
+            return "waking" if self._waking else "asleep"
+
+    def warm_up(self, get: Callable[[str, float], None] | None = None) -> str:
+        """Start waking the endpoint unless it is ready or already waking. Never blocks."""
+        state = self.status()
+        if state != "asleep":
+            return state
+        with self._lock:
+            if self._waking:
+                return "waking"
+            self._waking = True
+        url = os.environ.get(MODEL_URL_ENV, "").strip()
+
+        def run() -> None:
+            try:
+                (get or _get_health)(url, WARM_UP_TIMEOUT_S)
+                self.mark_ok()
+            except Exception as exc:  # noqa: BLE001 - a failed wake-up only means "still asleep"
+                _log.info("model warm-up failed: %s", type(exc).__name__)
+            finally:
+                with self._lock:
+                    self._waking = False
+
+        threading.Thread(target=run, name="shield-model-warmup", daemon=True).start()
+        return "waking"
+
+
+_WARM = _WarmState()
+
+
+def status() -> str:
+    """The model endpoint's state as far as this process knows: off, ready, waking or asleep."""
+    return _WARM.status()
+
+
+def warm_up() -> str:
+    """Wake the model endpoint in the background (see above). Returns the state after the call."""
+    return _WARM.warm_up()

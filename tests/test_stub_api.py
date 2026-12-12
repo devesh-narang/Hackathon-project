@@ -29,6 +29,21 @@ def test_health():
     assert isinstance(body["engine_version"], str)
 
 
+def test_live_has_no_side_effects(monkeypatch):
+    from shield import model
+
+    monkeypatch.setattr(model, "warm_up", lambda: (_ for _ in ()).throw(AssertionError("woke")))
+    r = client.get("/api/live")
+    assert r.status_code == 200 and r.json() == {"status": "ok"}
+
+
+def test_health_reports_model_off_without_model_url(monkeypatch):
+    monkeypatch.delenv("MODEL_URL", raising=False)
+    body = client.get("/api/health").json()
+    assert body["model_loaded"] is False
+    assert body["model_status"] == "off"
+
+
 def test_samples():
     r = client.get("/api/samples")
     assert r.status_code == 200
@@ -43,21 +58,23 @@ def test_samples():
     assert {"hinglish", "devanagari", "decoy", "sms", "loan"} <= tags
 
 
-def test_metrics_is_marked_placeholder():
+def test_metrics_serves_eval_results():
     r = client.get("/api/metrics")
     assert r.status_code == 200
     body = r.json()
-    assert body["is_placeholder"] is True
+    assert isinstance(body["is_placeholder"], bool)
     assert set(body["systems"]) == SYSTEMS
+    keys = {"leak_rate", "over_redaction", "fidelity", "latency_p50_ms", "latency_p95_ms"}
     for system in body["systems"].values():
-        assert set(system["overall"]) == {
-            "leak_rate",
-            "over_redaction",
-            "fidelity",
-            "latency_p50_ms",
-            "latency_p95_ms",
-        }
-        assert all(v is None for v in system["overall"].values())  # no invented numbers
+        assert keys <= set(system["overall"])
+        if system.get("status") == "not_run":  # no invented numbers for systems not run
+            assert all(system["overall"][k] is None for k in keys)
+
+
+def test_metrics_falls_back_to_example(monkeypatch, tmp_path):
+    import api.main as main
+
+    assert main._load_data(tmp_path / "missing.json", "metrics")["is_placeholder"] is True
 
 
 def test_models():
@@ -87,16 +104,31 @@ def test_redact_example_matches_contract():
 # ---- POST stubs ----
 
 
-@pytest.mark.parametrize("payload", [{"text": "hello"}, {"sample_id": "kyc-hinglish"}])
-def test_compare(payload):
+@pytest.mark.parametrize(
+    "payload, text",
+    [({"text": "hello"}, "hello"), ({"sample_id": "kyc-hinglish"}, example("samples")[0]["text"])],
+)
+def test_compare(payload, text):
     r = client.post("/api/compare", json=payload)
     assert r.status_code == 200
     results = r.json()["results"]
     assert set(results) == SYSTEMS
-    text = example("samples")[0]["text"]
-    for res in results.values():
+    for name, res in results.items():
+        if res is None:  # null = system not run for this input
+            assert name not in {"regex", "finetuned"}
+            continue
         assert set(res) == {"masked_text", "spans", "latency_ms"}
-        check_spans(res["spans"], len(text))
+        if name in {"regex", "finetuned"}:
+            check_spans(res["spans"], len(text))
+        else:  # stored baseline output may use the tool's own labels (indic-pii's ORG)
+            assert all(0 <= s["start"] < s["end"] <= len(text) for s in res["spans"])
+
+
+def test_compare_free_text_runs_live_systems_only():
+    results = client.post("/api/compare", json={"text": "aadhaar 2341 2341 2346"}).json()["results"]
+    assert "[AADHAAR_1]" in results["regex"]["masked_text"]
+    assert results["finetuned"] is not None
+    assert all(results[s] is None for s in ("presidio", "indic_pii", "privacy_filter", "base_qwen"))
 
 
 def test_chat_completions():

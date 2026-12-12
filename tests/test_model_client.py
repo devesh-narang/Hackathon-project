@@ -230,10 +230,22 @@ def test_ask_settled_by_model():
 
 
 def test_ask_stays_ask_when_model_does_not_list_it():
+    # Fail safe: a missed Aadhaar is worse than a hidden order number.
     text = f"number {AADHAAR} note"
     r = redact(text, model_from([]))
     [span] = r.spans
     assert span.action == "ask" and span.source == "rule"
+    assert AADHAAR not in r.masked_text  # ask is masked (fail safe)
+
+
+def test_ask_stays_masked_when_the_model_is_unavailable():
+    def down(text):
+        raise ModelUnavailable("down")
+
+    text = f"number {AADHAAR} note"
+    r = engine.redact(text, "finetuned", "ai_prompt", store=VaultStore(), model_extract=down)
+    [span] = r.spans
+    assert r.fallback_used and span.action == "ask" and span.source == "rule"
     assert AADHAAR not in r.masked_text  # ask is masked (fail safe)
 
 
@@ -365,3 +377,72 @@ def test_real_http_server_down(monkeypatch):
     monkeypatch.setenv("MODEL_URL", "http://127.0.0.1:9")  # nothing listens on the discard port
     r = engine.redact("Sita", "finetuned", store=VaultStore())
     assert r.fallback_used is True
+
+
+# ---- warm-up state (the endpoint scales to zero; /api/health wakes it) ----
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def test_warm_state_off_without_model_url(monkeypatch):
+    monkeypatch.delenv("MODEL_URL", raising=False)
+    state = model._WarmState()
+    assert state.status() == "off"
+    assert state.warm_up(get=lambda url, t: None) == "off"
+
+
+def test_warm_up_wakes_once_then_ready(monkeypatch):
+    monkeypatch.setenv("MODEL_URL", "http://model.test")
+    clock, release, calls = _Clock(), threading.Event(), []
+
+    def slow_get(url, timeout):
+        calls.append(url)
+        release.wait(5)
+
+    state = model._WarmState(clock)
+    assert state.status() == "asleep"
+    assert state.warm_up(get=slow_get) == "waking"
+    assert state.warm_up(get=slow_get) == "waking"  # no second call while one is in flight
+    release.set()
+    for _ in range(100):
+        if state.status() == "ready":
+            break
+        time.sleep(0.01)
+    assert state.status() == "ready"
+    assert calls == ["http://model.test"]
+    clock.now += model.READY_FOR_S + 1  # the endpoint has scaled down again by now
+    assert state.status() == "asleep"
+
+
+def test_failed_warm_up_goes_back_to_asleep(monkeypatch):
+    monkeypatch.setenv("MODEL_URL", "http://model.test")
+    state = model._WarmState()
+
+    def broken(url, timeout):
+        raise OSError("down")
+
+    state.warm_up(get=broken)
+    for _ in range(100):
+        if state.status() != "waking":
+            break
+        time.sleep(0.01)
+    assert state.status() == "asleep"
+
+
+def test_engine_skips_the_model_while_it_wakes(monkeypatch):
+
+    monkeypatch.setattr(model, "status", lambda: "waking")
+
+    def must_not_call(text, *a, **k):
+        raise AssertionError("the model must not be called while it is waking")
+
+    monkeypatch.setattr(model, "extract", must_not_call)
+    r = engine.redact("Mera aadhaar 2341 2341 2346 hai", "finetuned", "ai_prompt")
+    assert r.fallback_used is True
+    assert "[AADHAAR_1]" in r.masked_text
