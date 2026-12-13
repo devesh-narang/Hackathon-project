@@ -25,9 +25,9 @@ const MODEL_POLL_MS = 4000
 const MODEL_WAIT_MAX_MS = 180_000
 // While a judge is using the page, ask the server every 90 s to keep the GPU model up (it
 // sleeps 5 min after the last request). Stop when the tab is hidden or nobody has touched the
-// page for 10 min, so a forgotten open tab cannot keep the GPU billing.
+// page for 2 min, so a forgotten open tab cannot keep the GPU billing.
 const KEEP_AWAKE_EVERY_MS = 90_000
-const KEEP_AWAKE_IDLE_MS = 10 * 60_000
+const KEEP_AWAKE_IDLE_MS = 2 * 60_000
 
 // A covered value in the text that leaves: [AADHAAR_1] is a locker number (type + number,
 // restorable). The other forms belong to the API's other presets and are drawn the same way.
