@@ -73,6 +73,10 @@ All values in the examples are synthetic. The Aadhaar numbers are Verhoeff-valid
   `ready`. `model_loaded` is `true` only when `ready`.
 - While `waking`, `mode:"finetuned"` answers immediately from the rules with `fallback_used:true`
   (no 8 s wait). A UI can show "model warming up" from `model_status` and retry once it is `ready`.
+- `GET /api/health?keep=1` is the keep-alive for a page that is open and in use (the web page sends
+  it every 90 s while the tab is visible and was touched in the last 10 min). It also re-pings a
+  model that is already `ready` so its 5-minute idle clock restarts; when the page closes the pings
+  stop and the GPU sleeps about 5 minutes later.
 - Point uptime monitors and Render's health check at **`/api/live`**, never `/api/health`: periodic
   probes of `/api/health` would keep the GPU running (and billing) all the time.
 

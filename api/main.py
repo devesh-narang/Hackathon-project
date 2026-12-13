@@ -156,10 +156,12 @@ def live():
 
 
 @app.get("/api/health")
-def health():
-    # The page polls this as it loads, so it is also the moment to wake the model endpoint
-    # (it scales to zero when idle). warm_up() never blocks.
-    state = model.warm_up()
+def health(keep: bool = False):
+    # Someone reaching for the demo calls this, so it is also the moment to wake the model
+    # endpoint (it scales to zero when idle). warm_up() never blocks. keep=1 is the keep-alive
+    # a page sends every ~90 s while it is open and in use: it also re-pings an endpoint that is
+    # already up, so the GPU stays on while someone is there and sleeps soon after they leave.
+    state = model.warm_up(refresh_after=model.KEEP_ALIVE_AFTER_S) if keep else model.warm_up()
     return {**EXAMPLES["health"], "model_loaded": state == "ready", "model_status": state}
 
 

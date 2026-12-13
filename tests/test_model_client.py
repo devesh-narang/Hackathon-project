@@ -435,6 +435,42 @@ def test_failed_warm_up_goes_back_to_asleep(monkeypatch):
     assert state.status() == "asleep"
 
 
+def _wait_until_not_waking(state) -> None:
+    for _ in range(100):
+        if not state._waking:
+            return
+        time.sleep(0.01)
+
+
+def test_keep_alive_pings_a_ready_endpoint_only_when_stale(monkeypatch):
+    monkeypatch.setenv("MODEL_URL", "http://model.test")
+    clock, calls = _Clock(), []
+    state = model._WarmState(clock)
+    state.mark_ok()
+
+    def get(url, timeout):
+        calls.append(url)
+
+    # Fresh answer: nothing to do, and a plain warm_up never pings a ready endpoint.
+    assert state.warm_up(get=get, refresh_after=80) == "ready"
+    assert state.warm_up(get=get) == "ready"
+    clock.now += 100  # still "ready" (under 240 s) but older than the keep-alive age
+    assert state.warm_up(get=get) == "ready"
+    assert calls == []
+    assert state.warm_up(get=get, refresh_after=80) == "ready"
+    _wait_until_not_waking(state)
+    assert calls == ["http://model.test"]
+    # The ping restarted the clock, so the next keep-alive right after it does nothing.
+    assert state.warm_up(get=get, refresh_after=80) == "ready"
+    assert calls == ["http://model.test"]
+
+
+def test_keep_alive_does_not_wake_a_model_that_is_off(monkeypatch):
+    monkeypatch.delenv("MODEL_URL", raising=False)
+    state = model._WarmState()
+    assert state.warm_up(get=lambda url, t: None, refresh_after=80) == "off"
+
+
 def test_engine_skips_the_model_while_it_wakes(monkeypatch):
 
     monkeypatch.setattr(model, "status", lambda: "waking")

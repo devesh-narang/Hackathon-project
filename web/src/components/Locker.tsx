@@ -23,6 +23,11 @@ const MAX_CHARS = 4000
 // While the AI model wakes up (about 25 s), ask /api/health this often, for at most this long.
 const MODEL_POLL_MS = 4000
 const MODEL_WAIT_MAX_MS = 180_000
+// While a judge is using the page, ask the server every 90 s to keep the GPU model up (it
+// sleeps 5 min after the last request). Stop when the tab is hidden or nobody has touched the
+// page for 10 min, so a forgotten open tab cannot keep the GPU billing.
+const KEEP_AWAKE_EVERY_MS = 90_000
+const KEEP_AWAKE_IDLE_MS = 10 * 60_000
 
 // A covered value in the text that leaves: [AADHAAR_1] is a locker number (type + number,
 // restorable). The other forms belong to the API's other presets and are drawn the same way.
@@ -151,6 +156,8 @@ export function Locker() {
   const [waitFailed, setWaitFailed] = useState(false)
   const [copied, setCopied] = useState(false)
   const wakeRef = useRef<Promise<void> | null>(null)
+  const [engaged, setEngaged] = useState(false)
+  const lastActive = useRef(0)
   const copyTimer = useRef<number | null>(null)
   const runs = useRef(0)
 
@@ -160,6 +167,27 @@ export function Locker() {
     },
     [],
   )
+
+  // Keep the model up only while the page is open, visible and in use (see the constants above).
+  useEffect(() => {
+    if (!engaged) return
+    const touch = () => {
+      lastActive.current = Date.now()
+    }
+    touch()
+    const events = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'] as const
+    events.forEach((name) => window.addEventListener(name, touch, { passive: true }))
+    const timer = window.setInterval(() => {
+      const visible = document.visibilityState === 'visible'
+      if (visible && Date.now() - lastActive.current < KEEP_AWAKE_IDLE_MS) {
+        getHealth(true).catch(() => undefined)
+      }
+    }, KEEP_AWAKE_EVERY_MS)
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, touch))
+      window.clearInterval(timer)
+    }
+  }, [engaged])
 
   // Wait for the AI model to wake, then re-run the request that fell back to the rules.
   useEffect(() => {
@@ -208,15 +236,24 @@ export function Locker() {
   }, [pendingRerun])
 
   // The GPU model sleeps when nobody uses it, and every /api/health call wakes it (and bills
-  // for it). So the page asks once someone reaches for the demo, never on page load.
+  // for it). The page asks once when it opens, so the model is ready (about 25 s) by the time
+  // a judge presses Cover it. The keep-alive above then holds it up while the tab is in use,
+  // and it sleeps about 5 minutes after the tab closes.
   function wakeEarly() {
     if (wakeRef.current) return
+    setEngaged(true)
     wakeRef.current = getHealth()
       .then((health) => setModelStatus(health.model_status ?? null))
       .catch(() => {
         wakeRef.current = null
       })
   }
+
+  useEffect(() => {
+    wakeEarly()
+    // Once, when the page opens: wakeEarly() only asks the first time it is called.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // A new text (typed, picked or cleared) drops the old copy, so the two sides never disagree.
   function changeText(next: string) {
@@ -243,6 +280,7 @@ export function Locker() {
       return
     }
     setBusy(true)
+    setEngaged(true)
     setError(null)
     setPendingRerun(null)
     setWaitFailed(false)

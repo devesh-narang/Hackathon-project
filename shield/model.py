@@ -294,6 +294,10 @@ def extract(
 
 WARM_UP_TIMEOUT_S = 300.0  # the slowest cold start (first after a deploy) plus margin
 READY_FOR_S = 240.0  # the endpoint stays up 300 s after its last request; stay a bit under
+# A page that is open and in use asks again every ~90 s with keep=1 (see api /api/health). If the
+# last answer is older than this, the endpoint is pinged again so its 300 s idle clock restarts;
+# when the page is closed the pings stop and the GPU switches itself off within ~5 minutes.
+KEEP_ALIVE_AFTER_S = 80.0
 
 
 def _get_health(url: str, timeout: float) -> None:
@@ -325,14 +329,25 @@ class _WarmState:
                 return "ready"
             return "waking" if self._waking else "asleep"
 
-    def warm_up(self, get: Callable[[str, float], None] | None = None) -> str:
-        """Start waking the endpoint unless it is ready or already waking. Never blocks."""
+    def warm_up(
+        self,
+        get: Callable[[str, float], None] | None = None,
+        refresh_after: float | None = None,
+    ) -> str:
+        """Start waking the endpoint unless it is ready or already waking. Never blocks.
+
+        With ``refresh_after`` (seconds), an endpoint that is ready but has not answered for that
+        long is pinged again in the background, which restarts its idle clock (keep-alive)."""
         state = self.status()
-        if state != "asleep":
+        if state in ("off", "waking"):
             return state
         with self._lock:
+            if state == "ready":
+                age = self._clock() - self._last_ok if self._last_ok is not None else 0.0
+                if refresh_after is None or age < refresh_after:
+                    return state
             if self._waking:
-                return "waking"
+                return state
             self._waking = True
         url = os.environ.get(MODEL_URL_ENV, "").strip()
 
@@ -347,7 +362,7 @@ class _WarmState:
                     self._waking = False
 
         threading.Thread(target=run, name="shield-model-warmup", daemon=True).start()
-        return "waking"
+        return state if state == "ready" else "waking"
 
 
 _WARM = _WarmState()
@@ -358,6 +373,7 @@ def status() -> str:
     return _WARM.status()
 
 
-def warm_up() -> str:
-    """Wake the model endpoint in the background (see above). Returns the state after the call."""
-    return _WARM.warm_up()
+def warm_up(refresh_after: float | None = None) -> str:
+    """Wake the model endpoint in the background (see above). Returns the state after the call.
+    ``refresh_after`` turns it into a keep-alive: see ``_WarmState.warm_up``."""
+    return _WARM.warm_up(refresh_after=refresh_after)

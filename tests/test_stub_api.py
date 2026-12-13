@@ -37,6 +37,18 @@ def test_live_has_no_side_effects(monkeypatch):
     assert r.status_code == 200 and r.json() == {"status": "ok"}
 
 
+def test_health_keep_asks_for_a_keep_alive_ping(monkeypatch):
+    from shield import model
+
+    seen = []
+    monkeypatch.setattr(
+        model, "warm_up", lambda refresh_after=None: seen.append(refresh_after) or "ready"
+    )
+    client.get("/api/health")
+    client.get("/api/health?keep=1")
+    assert seen == [None, model.KEEP_ALIVE_AFTER_S]
+
+
 def test_health_reports_model_off_without_model_url(monkeypatch):
     monkeypatch.delenv("MODEL_URL", raising=False)
     body = client.get("/api/health").json()

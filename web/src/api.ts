@@ -137,8 +137,11 @@ async function fetchJsonWithTimeout<T>(
  * Every call also wakes the GPU model (billed while awake), so never poll this on a timer;
  * use getLive() for a repeating "is the server up" check.
  */
-export async function getHealth(): Promise<HealthResponse> {
-  return fetchJsonWithTimeout<HealthResponse>('/api/health', { method: 'GET' }, 5000)
+export async function getHealth(keep = false): Promise<HealthResponse> {
+  // keep=true is the keep-alive of a page that is open and in use (see useKeepModelAwake).
+  return fetchJsonWithTimeout<HealthResponse>(keep ? '/api/health?keep=1' : '/api/health', {
+    method: 'GET',
+  }, 5000)
 }
 
 /** Is the API server up? Touches neither the model nor any data, so it is safe to poll. */
