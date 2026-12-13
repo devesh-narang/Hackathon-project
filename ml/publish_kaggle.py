@@ -37,7 +37,7 @@ if str(ROOT) not in sys.path:
 from ml.publish_hf import CARDS, check_benchmark, check_train  # noqa: E402
 
 HF_LINKS = {
-    "dpdp-shield-pii-train": "https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train",
+    "dpdp-shield-pii-train": "https://huggingface.co/datasets/swaggerlatino/obscura-india-pii-train",
     "hinglish-pii-benchmark": "https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark",
 }
 KEYWORDS = ["india", "nlp", "text", "hindi"]  # Kaggle has no "privacy" tag
@@ -47,7 +47,7 @@ def datasets(owner: str) -> list[dict]:
     return [
         {
             "slug": "dpdp-shield-pii-train",
-            "title": "DPDP-Shield Hinglish PII training set",
+            "title": "obscura-india Hinglish PII training set",
             "subtitle": "12,979 synthetic Hinglish/Devanagari texts with Indian PII labels",
             "card": CARDS / "dataset_card.md",
             "src": ROOT / "ml" / "train.jsonl",
@@ -56,7 +56,7 @@ def datasets(owner: str) -> list[dict]:
         },
         {
             "slug": "hinglish-pii-benchmark",
-            "title": "Hinglish PII benchmark",
+            "title": "obscura-india Hinglish PII benchmark",
             "subtitle": "300 synthetic texts to test Indian PII masking, with decoys",
             "card": CARDS / "benchmark_card.md",
             "src": ROOT / "data" / "test_heldout.jsonl",

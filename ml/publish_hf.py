@@ -7,9 +7,9 @@ Three repos, each with its card from ml/publish/:
 
 | repo                                   | type    | files                                      |
 |----------------------------------------|---------|--------------------------------------------|
-| <owner>/dpdp-shield-pii-train          | dataset | ml/train.jsonl -> data/train.jsonl          |
+| <owner>/obscura-india-pii-train          | dataset | ml/train.jsonl -> data/train.jsonl          |
 | <owner>/hinglish-pii-benchmark         | dataset | data/test_heldout.jsonl -> data/test.jsonl  |
-| <owner>/dpdp-shield-qwen3.5-2b-lora-v1 | model   | the v1 adapter from ml/raw/ (run f26a608d)  |
+| <owner>/obscura-india-qwen3.5-2b-lora-v1 | model   | the v1 adapter from ml/raw/ (run f26a608d)  |
 
 Before anything is uploaded, every row is re-checked: the training completions must parse and
 every listed value must occur in its prompt; Aadhaar, card and PAN values must pass their
@@ -97,10 +97,10 @@ def check_benchmark(path: Path) -> int:
 
 
 def plan(owner: str) -> list[dict]:
-    model_repo = f"{owner}/dpdp-shield-qwen3.5-2b-lora-v1"
+    model_repo = f"{owner}/obscura-india-qwen3.5-2b-lora-v1"
     return [
         {
-            "repo_id": f"{owner}/dpdp-shield-pii-train",
+            "repo_id": f"{owner}/obscura-india-pii-train",
             "repo_type": "dataset",
             "card": CARDS / "dataset_card.md",
             "files": [(ROOT / "ml" / "train.jsonl", "data/train.jsonl")],
@@ -122,7 +122,7 @@ def plan(owner: str) -> list[dict]:
 
 def card_text(path: Path, owner: str) -> str:
     text = path.read_text(encoding="utf-8")
-    return text.replace("<this repo>", f"{owner}/dpdp-shield-qwen3.5-2b-lora-v1")
+    return text.replace("<this repo>", f"{owner}/obscura-india-qwen3.5-2b-lora-v1")
 
 
 def main(argv: list[str] | None = None) -> int:

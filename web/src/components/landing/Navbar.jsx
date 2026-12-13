@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { getLive } from '../../api'
-
-const links = [
-  ['Try it', '#try'],
-  ['Results', '#results'],
-  ['Use it', '#use'],
-  ['How it decides', '#how'],
-]
+import { REPO_URL } from './links'
 
 export function Navbar() {
   const [online, setOnline] = useState(null)
@@ -36,37 +30,33 @@ export function Navbar() {
     }
   }, [])
 
+  const state = online ? 'online' : online === false ? 'offline' : 'checking'
+  const label = { online: 'Server online', offline: 'Server waking up', checking: 'Checking server' }[state]
+
   return (
-    <nav aria-label="Main" className="frame flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5">
-      <div className="flex items-baseline gap-4">
-        <a href="/" className="font-display text-[28px] font-extrabold leading-none text-on-pen no-underline">
-          Obscura
+    <nav aria-label="Main" className="frame flex items-center justify-between gap-6 py-5">
+      <div className="flex min-w-0 items-center gap-5">
+        <a href="/" className="wordmark whitespace-nowrap text-[22px] text-on-field sm:text-[26px]">
+          obscura-india
         </a>
-        <span role="status" aria-live="polite" className="inline-flex items-center gap-2 text-[14px] text-on-pen-2">
-          <span
-            aria-hidden="true"
-            className={`size-2 rounded-full ${online ? 'bg-[#7ee2a8]' : online === false ? 'bg-[#ffb4a8]' : 'bg-on-pen-2'}`}
-          />
-          {/* On a phone only the dot shows, so the nav stays on one row; the words stay readable to
-              screen readers. */}
-          <span className="sr-only sm:not-sr-only">
-            {online ? 'server online' : online === false ? 'server waking up' : 'checking server'}
-          </span>
+        <span role="status" aria-live="polite" className="hidden items-center gap-2 text-[15px] text-on-field-2 sm:inline-flex">
+          <span aria-hidden="true" className={`status-dot is-${state}`} />
+          {label}
         </span>
       </div>
-      <ul className="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-1 p-0 text-[15px] font-medium">
-        {links.map(([label, href], i) => (
-          <li key={href} className={i === 0 ? '' : 'hidden sm:block'}>
-            <a href={href} className="text-on-pen underline-offset-4 hover:underline">
-              {label}
-            </a>
-          </li>
-        ))}
+      <ul className="m-0 flex list-none items-center gap-6 p-0 text-[16px] font-medium">
+        <li>
+          <a href="#results" className="nav-link">
+            Results
+          </a>
+        </li>
         <li className="hidden sm:block">
-          <a
-            href="https://github.com/devesh-narang/Hackathon-project"
-            className="text-on-pen underline-offset-4 hover:underline"
-          >
+          <a href="/docs" className="nav-link">
+            API docs
+          </a>
+        </li>
+        <li>
+          <a href={REPO_URL} className="nav-link">
             GitHub
           </a>
         </li>

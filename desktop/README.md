@@ -1,4 +1,4 @@
-# DPDP-Shield desktop (tray app)
+# obscura-india desktop (tray app)
 
 A small Windows tray app that masks Indian personal data in whatever text you select, in any
 app, before you paste it into an AI tool or a ticket, and puts the real values back afterwards.
@@ -80,7 +80,7 @@ uses the rules engine only.
 powershell -ExecutionPolicy Bypass -File desktop\build.ps1
 ```
 
-Produces `dist\DPDP-Shield\DPDP-Shield.exe` (PyInstaller one-folder build). It is **unsigned**
+Produces `dist\obscura-india\obscura-india.exe` (PyInstaller one-folder build). It is **unsigned**
 and has **no installer**, so Windows SmartScreen may warn on first run.
 
 ## Manual test checklist

@@ -11,7 +11,7 @@ tags:
 - devanagari
 - synthetic
 - privacy
-pretty_name: DPDP-Shield Hinglish PII training set
+pretty_name: obscura-india Hinglish PII training set
 size_categories:
 - 10K<n<100K
 task_categories:
@@ -19,7 +19,7 @@ task_categories:
 - text-generation
 ---
 
-# DPDP-Shield: Hinglish / Devanagari PII training set
+# obscura-india: Hinglish / Devanagari PII training set
 
 12,979 synthetic rows for teaching a small language model to **list the Indian personal data
 in a text**: Aadhaar, PAN, UPI IDs, phones, emails, bank accounts, cards, OTPs, names,
@@ -27,8 +27,8 @@ addresses and dates of birth, in English, Hinglish and Devanagari. It also conta
 (order IDs, UTRs, PF UANs, invoice numbers) that look like IDs but are not personal data and
 must **not** be listed.
 
-It was used to fine-tune the DPDP-Shield v1 adapter (Qwen3.5-2B + LoRA). Project code:
-https://github.com/devesh-narang/Hackathon-project (live demo: https://obscura-india.onrender.com)
+It was used to fine-tune the obscura-india v1 adapter (Qwen3.5-2B + LoRA). Project code:
+https://github.com/devesh-narang/obscura-india (live demo: https://obscura-india.onrender.com)
 
 ## Everything here is synthetic
 

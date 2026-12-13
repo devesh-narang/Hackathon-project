@@ -1,4 +1,4 @@
-"""DPDP-Shield tray app: mask/restore hotkeys and a clipboard guard.
+"""obscura-india tray app: mask/restore hotkeys and a clipboard guard.
 
 Run:        python -m desktop.app
 Self-test:  python -m desktop.app --selftest   (builds everything, no tray loop, no hooks)
@@ -35,7 +35,7 @@ from shield import policy
 from . import core
 
 LOG_PATH = Path(__file__).resolve().parent / "app.log"
-APP_NAME = "DPDP-Shield"
+APP_NAME = "obscura-india"
 PAUSE_SECONDS = 10 * 60
 COPY_WAIT = 0.15  # time for the target app to put the selection on the clipboard
 PASTE_WAIT = 0.30  # time for the target app to read the clipboard before we put it back
@@ -381,7 +381,7 @@ def build_icon(app: ShieldApp, quit_action: Callable[[], None]):
     import pystray
 
     return pystray.Icon(
-        "dpdp_shield", make_icon_image(), APP_NAME, menu=build_menu(app, quit_action)
+        "obscura_india", make_icon_image(), APP_NAME, menu=build_menu(app, quit_action)
     )
 
 

@@ -139,7 +139,7 @@ def test_chat_completions():
     assert data["object"] == "chat.completion"
     message = data["choices"][0]["message"]
     assert message["role"] == "assistant" and isinstance(message["content"], str)
-    assert r.headers["x-dpdp-shield"].isdigit()
+    assert r.headers["x-obscura-india"].isdigit()
 
 
 # ---- errors: {error:{code, message}} ----

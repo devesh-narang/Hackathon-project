@@ -167,7 +167,7 @@ class Extractor:
 
         from shield.model import parse_items
 
-        api = FastAPI(title="DPDP-Shield model (vLLM)")
+        api = FastAPI(title="obscura-india model (vLLM)")
 
         @api.get("/health")
         def health():

@@ -1,4 +1,4 @@
-# AGENTS.md: DPDP-Shield
+# AGENTS.md: obscura-india
 
 > **Every AI coding agent working in this repository reads this file first.** That includes Claude Code, Antigravity, Codex, Copilot, OxCode and any other agent.
 > Keep it at the **repo root**. `CLAUDE.md` contains a single line, `@AGENTS.md`, so Claude Code loads it too.
@@ -9,7 +9,7 @@
 
 ## 1. What we are building
 
-**DPDP-Shield** finds Indian personal data in text and replaces it with placeholders, *before* that text is logged, shared or sent to an AI tool. It can put the real values back later.
+**obscura-india** finds Indian personal data in text and replaces it with placeholders, *before* that text is logged, shared or sent to an AI tool. It can put the real values back later.
 
 - **Detects:** Aadhaar, PAN, UPI ID, phone, email, bank account, card number, OTP, names and addresses, in English, Hinglish and Devanagari.
 - **Engine:** fixed-format IDs are caught by regex plus checksum validators (Verhoeff for Aadhaar, Luhn for cards). Names, addresses and unclear numbers are handled by a small fine-tuned model (Qwen3.5-2B + a LoRA adapter trained with Adaption AutoScientist; 0.8B is not offered there).
@@ -34,7 +34,7 @@
 ## 3. Repository layout
 
 ```
-dpdp-shield/
+obscura-india/
 ├── AGENTS.md            ← this file
 ├── CLAUDE.md            ← contains only: @AGENTS.md
 ├── README.md

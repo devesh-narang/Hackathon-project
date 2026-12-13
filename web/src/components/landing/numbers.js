@@ -17,10 +17,7 @@ const FALLBACK = {
     indic_pii: { leak: 0.3868, over: 0.4815, fid: 0.7862, p50: 5.19 },
     base_qwen: { leak: 1.0, over: 0.0, fid: 1.0, p50: 6107.57 },
   },
-  modelOnly: { leak: 0.0645, over: 0.0154 },
   perLabel: { NAME: 0.0684, ADDRESS: 0.0385 },
-  // The weakest slice of the test set: texts mixing Devanagari and Latin script.
-  devanagari: { leak: 0.0857, over: 0.3182, entities: 140, decoys: 22 },
 }
 
 function pick(overall) {
@@ -39,31 +36,18 @@ function fromMetrics(m) {
     const live = pick(m.systems?.[key]?.overall)
     if (live && live.leak !== null && live.leak !== undefined) systems[key] = live
   }
-  const modelOnly = pick(m.extra_systems?.finetuned_model_only?.overall) ?? FALLBACK.modelOnly
   const labels = m.systems?.finetuned?.per_label ?? {}
   const rate = (label) => {
     const v = labels[label]
     const n = typeof v === 'number' ? v : v?.leak_rate
     return typeof n === 'number' ? n : FALLBACK.perLabel[label]
   }
-  const slice = m.systems?.finetuned?.per_slice?.devanagari_mixed
-  const devanagari =
-    slice && typeof slice.leak_rate === 'number'
-      ? {
-          leak: slice.leak_rate,
-          over: slice.over_redaction,
-          entities: slice.entities_scored,
-          decoys: slice.decoys,
-        }
-      : FALLBACK.devanagari
   return {
     rows: m.rows ?? FALLBACK.rows,
     entities: m.entities ?? FALLBACK.entities,
     decoys: m.decoys ?? FALLBACK.decoys,
     systems,
-    modelOnly,
     perLabel: { NAME: rate('NAME'), ADDRESS: rate('ADDRESS') },
-    devanagari,
   }
 }
 

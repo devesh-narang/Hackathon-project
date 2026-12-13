@@ -1,4 +1,4 @@
-"""DPDP-Shield API.
+"""obscura-india API.
 
 /api/redact and /api/restore run the real engine (shield.engine), and /v1/* is the
 OpenAI-compatible gateway (api/gateway.py). /api/metrics serves data/results.json (written by
@@ -85,7 +85,7 @@ PRECOMPUTED = (
     json.loads(COMPARE_FILE.read_text(encoding="utf-8"))["samples"] if COMPARE_FILE.exists() else {}
 )
 
-app = FastAPI(title="DPDP-Shield", version="0.1.0")
+app = FastAPI(title="obscura-india", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -93,7 +93,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
     # Lets the browser read the gateway's masked-item count.
-    expose_headers=["x-dpdp-shield"],
+    expose_headers=["x-obscura-india"],
 )
 
 
@@ -171,7 +171,7 @@ def samples():
 class ModelRateLimiter:
     """At most ``limit`` model calls per ``window_s`` seconds per client, in memory only.
 
-    Every "DPDP-Shield AI" request costs GPU time on Modal, and the API is public. Past the
+    Every "Rules + AI model" request costs GPU time on Modal, and the API is public. Past the
     limit a client still gets an answer: the rules-only result with ``fallback_used`` true,
     exactly as when the model is unavailable, so the page never shows an error. Client keys
     are never logged or written anywhere.

@@ -1,6 +1,6 @@
 """Tests for the OpenAI-compatible gateway (api/gateway.py).
 
-Demo mode, the x-dpdp-shield count, a mocked upstream, a dead upstream (clean 502) and,
+Demo mode, the x-obscura-india count, a mocked upstream, a dead upstream (clean 502) and,
 most importantly, that no personal data reaches the upstream. All values are synthetic.
 """
 
@@ -78,13 +78,13 @@ def test_demo_round_trip_restores_values():
 
 def test_demo_header_counts_masked_items():
     r = chat()
-    assert r.headers["x-dpdp-shield"] == "3"
+    assert r.headers["x-obscura-india"] == "3"
 
 
 def test_demo_no_pii():
     r = chat("Kal ki meeting ka agenda bhejo")
     assert r.status_code == 200
-    assert r.headers["x-dpdp-shield"] == "0"
+    assert r.headers["x-obscura-india"] == "0"
     assert "No personal data" in r.json()["choices"][0]["message"]["content"]
 
 
@@ -102,7 +102,7 @@ def test_demo_mode_forced_on_even_with_upstream(monkeypatch):
 def test_models_in_demo_mode():
     r = client.get("/v1/models")
     assert r.status_code == 200
-    assert r.json()["data"][0]["id"] == "dpdp-shield-demo"
+    assert r.json()["data"][0]["id"] == "obscura-india-demo"
 
 
 # --- upstream mode ---
@@ -131,7 +131,7 @@ def test_upstream_reply_is_restored(upstream):
     assert (
         content == f"Done: verified {AADHAAR} and refunded to rahul.s@okaxis. [NAME_7] untouched."
     )
-    assert r.headers["x-dpdp-shield"] == "3"
+    assert r.headers["x-obscura-india"] == "3"
 
 
 def test_one_vault_across_messages(upstream):
@@ -181,7 +181,7 @@ def test_upstream_http_error_is_502_without_echo(monkeypatch):
     r = chat()
     assert r.status_code == 502
     assert r.json()["error"]["code"] == "upstream_error"
-    assert r.headers["x-dpdp-shield"] == "3"
+    assert r.headers["x-obscura-india"] == "3"
 
 
 # --- request validation ---

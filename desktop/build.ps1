@@ -1,4 +1,4 @@
-# Builds the DPDP-Shield tray app as a PyInstaller one-folder app: dist\DPDP-Shield\DPDP-Shield.exe
+# Builds the obscura-india tray app as a PyInstaller one-folder app: dist\obscura-india\obscura-india.exe
 # Unsigned, no installer. Run from anywhere:
 #   powershell -ExecutionPolicy Bypass -File desktop\build.ps1
 $ErrorActionPreference = "Stop"
@@ -18,7 +18,7 @@ if (-not (Test-Path $python)) {
 if ($LASTEXITCODE -ne 0) { Write-Error "pip install failed" }
 
 # A tiny launcher, because PyInstaller needs a script, not "-m desktop.app".
-$launcher = Join-Path $root "build\launch_dpdp_shield.py"
+$launcher = Join-Path $root "build\launch_obscura_india.py"
 New-Item -ItemType Directory -Force (Split-Path $launcher) | Out-Null
 Set-Content -Encoding utf8 $launcher @'
 import sys
@@ -31,7 +31,7 @@ sys.exit(main())
 # --noconsole: tray app, no terminal window. The hidden imports are loaded lazily by
 # pystray, keyboard and the toast libraries, so PyInstaller cannot see them by itself.
 & $python -m PyInstaller --noconfirm --clean --onedir --noconsole `
-    --name DPDP-Shield `
+    --name obscura-india `
     --paths $root `
     --hidden-import pystray._win32 `
     --hidden-import keyboard._winkeyboard `
@@ -42,4 +42,4 @@ sys.exit(main())
     $launcher
 if ($LASTEXITCODE -ne 0) { Write-Error "PyInstaller failed" }
 
-Write-Host "Built dist\DPDP-Shield\DPDP-Shield.exe"
+Write-Host "Built dist\obscura-india\obscura-india.exe"

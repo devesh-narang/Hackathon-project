@@ -18,12 +18,12 @@ task_categories:
 - token-classification
 ---
 
-# Hinglish PII benchmark (DPDP-Shield test set)
+# Hinglish PII benchmark (obscura-india test set)
 
 300 short texts for measuring how well a tool hides **Indian personal data** in English,
 Hinglish and Devanagari, without hiding look-alike numbers that are not personal data.
-Every value is synthetic. It is the frozen test set of the DPDP-Shield project
-(https://github.com/devesh-narang/Hackathon-project) (live demo: https://obscura-india.onrender.com): it was fixed before any model was
+Every value is synthetic. It is the frozen test set of the obscura-india project
+(https://github.com/devesh-narang/obscura-india) (live demo: https://obscura-india.onrender.com): it was fixed before any model was
 trained and **was never used for training**. Its wording deliberately covers other domains
 (insurance, gas, schools, courier, IRCTC, ITR, PF, hotels, cabs) and other log formats (nginx,
 syslog, SQL, YAML, XML, HTTP dumps) than the training templates, and training templates that
@@ -57,7 +57,7 @@ JSON Lines:
 Offsets count Python string characters. `entities` must be hidden; `decoys` (order IDs, UTRs,
 PF UANs, invoice numbers, pincodes) must be left visible.
 
-## Metrics used by DPDP-Shield
+## Metrics used by obscura-india
 
 - **Left visible (leak rate):** share of planted values with any letter or digit not covered
   by a detected span (any label).
@@ -70,11 +70,11 @@ The scorer is `ml/eval.py` in the project repo.
 
 | System | Left visible | Decoys hidden | Text intact |
 |---|---|---|---|
-| DPDP-Shield rules + v1 model (L4 GPU) | 2.9% | 6.5% | 99.0% |
+| obscura-india rules + v1 model (L4 GPU) | 2.9% | 6.5% | 99.0% |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% |
 | Presidio + India recognizers | 33.8% | 54.9% | 80.2% |
 | indic-pii 0.1.1 | 38.7% | 48.1% | 78.6% |
-| DPDP-Shield rules only | 42.5% | 4.9% | 99.2% |
+| obscura-india rules only | 42.5% | 4.9% | 99.2% |
 
 "Left visible" here counts every planted value, including labels a system has no recognizer
 for (rules alone cannot find names or addresses, Presidio has no UPI recognizer, and so on).
@@ -86,4 +86,4 @@ are random combinations and can, by chance, match a real person's value: do not 
 them. Devanagari names are taken from the CC0
 [ai4bharat/naamapadam](https://huggingface.co/datasets/ai4bharat/naamapadam) and include
 names of public figures, used as vocabulary only. Names in this set never appear in the
-DPDP-Shield training set (names are split into train and test pools by hash).
+obscura-india training set (names are split into train and test pools by hash).

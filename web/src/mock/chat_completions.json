@@ -2,7 +2,7 @@
   "id": "chatcmpl-demo-0001",
   "object": "chat.completion",
   "created": 1796997000,
-  "model": "dpdp-shield-demo",
+  "model": "obscura-india-demo",
   "choices": [
     {
       "index": 0,

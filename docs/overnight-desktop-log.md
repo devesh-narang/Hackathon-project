@@ -43,7 +43,7 @@ Short decision notes are in [`overnight-progress.md`](overnight-progress.md).
 | 2 | `ca40ac3` | `desktop/app.py`: tray icon (shield drawn with Pillow), mask/restore hotkeys, clipboard guard, menu, `--selftest`. Adds `desktop/requirements.txt` and `.gitignore` entries | +11 |
 | 3 | `64b815d` | `desktop/README.md` (with the manual test checklist) and `desktop/build.ps1` (PyInstaller, one folder) | 0 |
 | 4 | `4908a4f` | `shield/model.py`: HTTP client for `MODEL_URL` `/extract`, defensive parsing, exact-match guard, validators. `engine.redact(mode="finetuned")` merges model and rule spans and falls back | +41 |
-| 5 | `b08f169` | `api/gateway.py`: `POST /v1/chat/completions` and `GET /v1/models`, with demo mode, the `x-dpdp-shield` header and clean 502s | +18 |
+| 5 | `b08f169` | `api/gateway.py`: `POST /v1/chat/completions` and `GET /v1/models`, with demo mode, the `x-obscura-india` header and clean 502s | +18 |
 | 6 | `ce1b609` | `Dockerfile` (multi-stage), `.dockerignore`, `render.yaml`, CORS from `ALLOWED_ORIGINS`, `deploy/modal_app.py`, `deploy/README.md` (Render, Modal, UptimeRobot) | +7 |
 | 7 | `16d8f02` | `ml/baselines.py`, `ml/eval.py`, `requirements-eval.txt`, first `data/results.json`, `data/compare_precomputed.json` | +18 |
 | 8 | this commit | This log and the final progress file | 0 |
@@ -144,7 +144,7 @@ short:
 ## Build and run notes
 
 - **Tray app build:** `powershell -ExecutionPolicy Bypass -File desktop\build.ps1` built
-  `dist\DPDP-Shield\` in about 25 s (67 MB, unsigned, no installer). The built exe's
+  `dist\obscura-india\` in about 25 s (67 MB, unsigned, no installer). The built exe's
   `--selftest` printed `OK`. `dist/` and `build/` are gitignored.
 - **Eval venv:** it lives in the session scratchpad and may be cleared. To recreate it, follow
   the comments in `requirements-eval.txt` (`.venv-eval`). `.dockerignore` already excludes it, but

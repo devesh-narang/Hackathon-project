@@ -1,52 +1,61 @@
 /*
-DESIGN NOTES (anti-slop pass, 13 Dec)
+DESIGN NOTES (second anti-slop pass, 13 Dec: the user found the photocopy version cluttered and
+did not like its colours or fonts, so all three change completely)
 
-SUBJECT   Indian developers and support / fintech teams who paste customer text into logs and AI
-          tools. The page must make them paste a ticket into the tool and see that only a copy,
-          with the numbers covered, leaves; the original stays with them.
-WORLD     the self-attested Aadhaar photocopy; the digits covered with a slip of paper before
-          copying; "for KYC only" written across the copy in blue ballpoint, with a signature;
-          UIDAI's masked Aadhaar (XXXX XXXX 2346); the photocopy-shop counter and its pile of ID
-          copies; the blue ballpoint pen; a yellow highlighter on a printout; PAN cards; UPI QR
-          standees; OTP SMS ("do not share"); order numbers, PNRs and UTRs that look like IDs;
-          Hinglish support tickets; log files.
-IDEA      the self-attested photocopy: you never hand over the original, only a copy with the
-          numbers covered and the purpose written across it. Text in, copy out: each value is
-          covered by a slip carrying its placeholder, the purpose (preset) is written across the
-          copy in pen, and the original stays on your side so the values can go back later.
-          (Rejected: black "classified" bars, the rut for any privacy tool; the railway chart and
-          courier slip, which only tell the decoy story.)
-TYPE      Eczar 800/600 for titles (Rosetta, an Indian foundry) and Hind 400/500/600 for text
-          (Indian Type Foundry). Both cover Devanagari, so Hindi samples set in the same faces.
-COLOUR    pen blue (dominant field for title areas, primary actions, the written purpose note);
-          toner blue-black (text and the covering slips); white paper for reading; one sharp
-          accent, highlighter yellow, used only for "needs a second look". Red only for errors.
-SIGNATURE in the masthead, one real ticket as two sheets: the original, and the copy that
-          leaves. Switching the purpose (AI prompt / support screen / log file) re-covers the copy
-          with that preset's real output and rewrites the note across it.
+SUBJECT   Indian developers and support / fintech teams who paste customer text into AI tools and
+          logs, and the judges trying the demo. The page must get them to cover one real-looking
+          ticket, then show in two charts that obscura-india misses less than the tools they would
+          otherwise use and covers fewer numbers by mistake.
+WORLD     the bank locker room: rows of numbered steel doors, engraved number plates, brass keys on
+          numbered tags, the two-key rule (bank key + customer key), the locker register; at home,
+          the steel almirah with its inner locker where the Aadhaar, PAN and property papers live;
+          KYC forms; masked card numbers on ATM slips; the red cloth bahi-khata ledger; verdigris on old
+          brass keys; "do not share" OTP SMS.
+IDEA      a bank locker. The real values stay inside; the text that leaves carries only locker
+          numbers ([AADHAAR_1]); the vault key opens them again in the AI's reply. (Rejected: the
+          photocopy, which the user disliked; exam dummy numbers, which can feel school-like.)
+TYPE      Anek (Ek Type, an Indian foundry), one family at two widths: Latin at 118% width and
+          weight 800 for titles, like an engraved plate; normal width 400-600 for text, like the
+          printed register. Anek Devanagari sets Hindi in the same voice.
+COLOUR    oxblood, the field (masthead, footer): the red cloth of the bahi-khata ledger and the maroon
+          of a Kanjeevaram border. White for reading. Neutrals tinted toward the oxblood. One accent,
+          verdigris teal (the green that grows on old brass keys and the peacock-green border of that
+          same silk), used only for obscura-india itself: its locker plates, its main button and its
+          bars in the charts. Other tools' bars are a muted grey (emphasis: highlight one, grey the
+          rest). Red-brown never means danger here; errors use a separate, brighter red.
+SIGNATURE "Cover it": each value in the ticket turns over into a teal locker plate in place, one
+          after another; "Put the values back" opens the plates again in the AI's reply.
 */
 
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
 @theme inline {
-  --font-display: "Eczar", serif;
-  --font-body: "Hind", sans-serif;
+  --font-display: "Anek Latin", "Anek Devanagari", sans-serif;
+  --font-body: "Anek Latin", "Anek Devanagari", sans-serif;
 }
 
 :root {
   color-scheme: light;
+  --field: #581c2d; /* oxblood: masthead and footer */
+  --field-hover: #6a2438;
+  --field-line: #7c364a; /* the locker-door ornament on the field */
+  --on-field: #ffffff; /* 13:1 on the field */
+  --on-field-2: #ecd3da; /* secondary text on the field, 9:1 */
   --paper: #ffffff;
-  --ink: #141a2e; /* toner blue-black */
-  --ink-2: #46506b; /* secondary text, 8:1 on white */
-  --rule: #d3d8e5;
-  --desk: #eef1f7; /* code blocks and quiet fills, tinted toward the pen */
-  --pen: #1f3d99; /* ballpoint blue */
-  --pen-deep: #172f78;
-  --on-pen: #ffffff;
-  --on-pen-2: #c9d4f2; /* secondary text on the pen field, 6:1 */
-  --toner: #121625; /* the covering slip */
-  --marker: #ffe14a; /* highlighter: "needs a second look" */
+  --ink: #1b1417; /* text: near-black tinted toward the field, 18:1 */
+  --ink-2: #5a4a50; /* secondary text on white, 8:1 */
+  --rule: #e4dbde; /* dividers */
+  --control-edge: #8a7a80; /* edges of inputs, 4:1 */
+  --tint: #f5f1f2; /* quiet fills: code blocks, hover */
+  --accent: #0f9a88; /* verdigris teal, obscura-india only: plates, main button, its bars (3.5:1 on white) */
+  --accent-hover: #17ad9a;
+  --accent-light: #d6f3ee; /* plate face */
+  --accent-deep: #0a6a5f; /* plate index digits, 5.5:1 on the plate face */
+  --on-accent: #1b1417; /* button text on the accent, 5.2:1 */
+  --steel: #bdb3b7; /* the other tools' bars: the de-emphasis grey */
+  --online: #7fe3c1; /* status dots on the field */
+  --offline: #f4b6a4;
   --alert: #b3261e;
 }
 
@@ -60,7 +69,7 @@ SIGNATURE in the masthead, one real ticket as two sheets: the original, and the 
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Hind", sans-serif;
+    font-family: "Anek Latin", "Anek Devanagari", sans-serif;
     font-size: 17px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
@@ -69,28 +78,48 @@ SIGNATURE in the masthead, one real ticket as two sheets: the original, and the 
   h1,
   h2,
   h3 {
-    font-family: "Eczar", serif;
+    font-family: "Anek Latin", "Anek Devanagari", sans-serif;
+    font-stretch: 118%;
     font-weight: 800;
-    line-height: 1.12;
-    text-wrap: balance;
+    line-height: 1.05;
     letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h3 {
+    font-stretch: 108%;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  p {
+    margin: 0;
   }
 
   a {
     color: inherit;
   }
 
-  button {
+  button,
+  select,
+  textarea {
     font: inherit;
   }
 
+  code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.88em;
+  }
+
   :focus-visible {
-    outline: 3px solid var(--pen);
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--marker);
+    background: var(--accent-light);
     color: var(--ink);
   }
 }
@@ -100,8 +129,8 @@ SIGNATURE in the masthead, one real ticket as two sheets: the original, and the 
   left: 12px;
   top: -48px;
   z-index: 50;
-  background: var(--pen);
-  color: var(--on-pen);
+  background: var(--paper);
+  color: var(--ink);
   padding: 8px 14px;
   font-weight: 600;
 }
@@ -119,214 +148,507 @@ SIGNATURE in the masthead, one real ticket as two sheets: the original, and the 
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- the photocopy vocabulary ------------------------------------------------------------- */
+.wordmark {
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+}
 
-/* A sheet of paper. On the pen-blue field it needs no border; on white it gets a hairline. */
-.sheet {
-  position: relative;
+/* ---- the locker field --------------------------------------------------------------------- */
+
+.band {
+  background: var(--field);
+  color: var(--on-field);
+}
+
+/* The one ornament: a row of locker doors that closes off each oxblood field. */
+.locker-wall {
+  height: 34px;
+  background-color: var(--field-line);
+  --door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='34'%3E%3Crect x='3' y='3' width='40' height='28' rx='2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='35' cy='17' r='2.2' fill='%23000'/%3E%3C/svg%3E");
+  /* The doors are a mask, so the line colour is a token and not baked into the image. */
+  -webkit-mask: var(--door) repeat-x center top;
+  mask: var(--door) repeat-x center top;
+}
+
+.nav-link {
+  color: var(--on-field);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+.status-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--steel);
+}
+.status-dot.is-online {
+  background: var(--online);
+}
+.status-dot.is-offline {
+  background: var(--offline);
+}
+
+/* ---- the demo panel ----------------------------------------------------------------------- */
+
+.panel {
   background: var(--paper);
   color: var(--ink);
-  border: 1px solid var(--rule);
-}
-.on-pen .sheet {
-  border-color: transparent;
-  box-shadow: 0 1px 0 var(--pen-deep);
+  border-radius: 6px;
 }
 
-.sheet-label {
+.panel-bar {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--rule);
-  font-size: 14px;
+}
+
+.panes {
+  display: grid;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pane + .pane {
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 1024px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .original {
+    min-height: 200px;
+  }
+  .pane + .pane {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px 0;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink-2);
 }
 
-/* The slip of paper covering a value: the placeholder is written on it. */
-.slip {
+.pane-body {
+  flex: 1;
+  padding: 6px 18px 18px;
+}
+
+.pane-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 60px;
+  padding: 6px 18px;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.original {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  border: 0;
+  padding: 6px 18px 18px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.original::placeholder {
+  color: var(--ink-2);
+}
+.original:focus {
+  outline: none;
+}
+.original:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.copy-text {
+  font-size: 17px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  transition: opacity 160ms ease;
+}
+
+/* A locker plate: the placeholder that travels instead of the value. */
+.plate {
   display: inline-block;
-  padding: 0 0.4em;
-  margin: 0 0.08em;
-  border-radius: 1px;
-  background: var(--toner);
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.92em;
+  padding: 0 0.42em;
+  margin: 0 0.06em;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-light);
+  color: var(--ink);
+  font-size: 0.9em;
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   line-height: 1.55;
   white-space: nowrap;
-  vertical-align: baseline;
 }
-.slip-index {
-  font-weight: 400;
-  color: #b9c0d4;
+.plate-index {
+  font-weight: 500;
+  color: var(--accent-deep);
 }
 
-/* The purpose written across a copy in ballpoint, with a scrawled underline. */
-.purpose-note {
-  display: inline-block;
-  transform: rotate(-3deg);
-  transform-origin: left bottom;
-  color: var(--pen);
+/* The signature: plates turn over one after another when a copy arrives. */
+.plate-in {
+  animation: plate-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+@keyframes plate-in {
+  from {
+    opacity: 0;
+    transform: perspective(320px) rotateX(80deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.note {
+  margin-top: 14px;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.wait-track {
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 3px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.wait-fill {
+  width: 4%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--field);
+  animation: wait-fill 28s cubic-bezier(0.25, 0.6, 0.35, 1) forwards;
+}
+@keyframes wait-fill {
+  to {
+    width: 94%;
+  }
+}
+
+/* Something extra, folded away until wanted: putting the values back; the numbers table. */
+.fold {
+  border-top: 1px solid var(--rule);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 18px;
   font-weight: 600;
-  font-size: 19px;
-  line-height: 1.2;
-  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 160ms ease;
 }
-.purpose-note svg {
-  display: block;
-  margin-top: 2px;
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+.fold[open] > summary::before {
+  transform: rotate(45deg);
+}
+.fold > summary:hover {
+  background: var(--tint);
+}
+.panel > .fold:last-child:not([open]) > summary {
+  border-radius: 0 0 6px 6px;
+}
+.fold-body {
+  display: grid;
+  gap: 14px;
+  padding: 6px 18px 22px;
 }
 
-/* Original-text marks after a copy is made. */
-.mark-masked {
-  background: transparent;
-  color: inherit;
-  box-shadow: inset 0 -0.42em 0 rgba(31, 61, 153, 0.16);
-  border-bottom: 2px solid var(--pen);
-}
-.mark-ask {
-  background: var(--marker);
+.reply-box {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--control-edge);
+  border-radius: 4px;
+  padding: 10px 14px;
+  background: var(--paper);
   color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
 }
-.mark-kept {
-  background: transparent;
-  color: inherit;
-  border-bottom: 2px dotted var(--ink-2);
+.reply-box:focus {
+  outline: none;
+}
+.reply-box:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.restored {
+  border-left: 3px solid var(--field);
+  padding: 4px 0 4px 14px;
+  font-size: 17px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* ---- controls ----------------------------------------------------------------------------- */
 
-.btn-pen {
+.btn-accent,
+.btn-field {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 46px;
-  padding: 0 22px;
+  padding: 0 24px;
   border: 0;
-  border-radius: 2px;
-  background: var(--pen);
-  color: var(--on-pen);
-  font-weight: 600;
+  border-radius: 4px;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 160ms ease, transform 160ms ease;
 }
-.btn-pen:hover {
-  background: var(--pen-deep);
+.btn-accent {
+  background: var(--accent);
+  color: var(--on-accent);
 }
-.btn-pen:active {
+.btn-accent:hover {
+  background: var(--accent-hover);
+}
+.btn-field {
+  background: var(--field);
+  color: var(--on-field);
+}
+.btn-field:hover {
+  background: var(--field-hover);
+}
+.btn-accent:active,
+.btn-field:active {
   transform: translateY(1px);
 }
-.btn-pen:disabled {
+.btn-accent:disabled,
+.btn-field:disabled {
   opacity: 0.6;
   cursor: progress;
 }
-.on-pen .btn-pen {
-  background: var(--paper);
-  color: var(--pen);
-}
-.on-pen .btn-pen:hover {
-  background: var(--on-pen-2);
-}
 
-.btn-plain {
+.btn-quiet {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-.btn-plain:hover {
-  border-color: var(--pen);
-}
-.btn-plain:active {
-  background: var(--desk);
-}
-.btn-plain[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #fff;
-}
-
-/* A row of mutually exclusive choices (a radio group drawn as joined buttons). */
-.seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--paper);
-}
-.seg button {
-  min-height: 44px;
-  padding: 0 14px;
+  padding: 0 4px;
   border: 0;
-  border-right: 1px solid var(--rule);
   background: transparent;
-  color: var(--ink-2);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-.seg button:last-child {
-  border-right: 0;
-}
-.seg button:hover {
   color: var(--ink);
-  background: var(--desk);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
 }
-.seg button[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
-}
-.on-pen .seg {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: transparent;
-}
-.on-pen .seg button {
-  color: var(--on-pen-2);
-  border-right-color: rgba(255, 255, 255, 0.45);
-}
-.on-pen .seg button:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-}
-.on-pen .seg button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--pen);
+.btn-quiet:hover {
+  text-decoration-thickness: 2px;
 }
 
-.link-pen {
-  color: var(--pen);
+.select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 40px 0 12px;
+  border: 1px solid var(--control-edge);
+  border-radius: 4px;
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b1417' stroke-width='1.8'/%3E%3C/svg%3E")
+    right 14px center no-repeat;
+  color: var(--ink);
+  font-size: 16px;
+  appearance: none;
+  cursor: pointer;
+}
+.select:hover {
+  border-color: var(--ink);
+}
+
+.link {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-.link-pen:hover {
+.link:hover {
   text-decoration-thickness: 2px;
 }
 
 pre.code {
   margin: 0;
   overflow-x: auto;
-  padding: 14px 16px;
-  background: var(--desk);
-  border: 1px solid var(--rule);
-  border-radius: 2px;
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: var(--tint);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.65;
   color: var(--ink);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 0 6px;
+  border: 1px solid var(--control-edge);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---- the two charts: one bar per tool, obscura-india in teal, the others in grey ------------- */
+
+.bars {
+  display: grid;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  padding-left: 8px;
+  border-radius: 4px;
+}
+.bar-row:not(.bar-axis):hover {
+  background: var(--tint);
+}
+.bar-name {
+  padding: 8px 0;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.bar-name.is-us {
+  color: var(--ink);
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .bar-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar-name {
+    padding-bottom: 0;
+  }
+}
+/* The plot column: its left edge is the shared zero line. */
+.bar-plot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-left: 1px solid var(--control-edge);
+}
+/* At most 24 px thick, square at the zero line, 4 px rounded at the data end. The track is the
+   plot width minus room for the value label, so even a 100% bar keeps its label in view. */
+.bar-fill {
+  display: block;
+  flex: none;
+  height: 20px;
+  min-width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--steel);
+}
+.bar-fill.is-us {
+  background: var(--accent);
+}
+.bar-value {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bar-tip {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% - 6px);
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+.bar-row:hover .bar-tip {
+  opacity: 1;
+}
+.bar-scale {
+  position: relative;
+  display: block;
+  width: calc(100% - 4.5rem);
+  height: 22px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.bar-scale > span {
+  position: absolute;
+  top: 2px;
+}
+.bar-scale > span:nth-child(2) {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bar-scale > span:last-child {
+  right: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -338,6 +660,7 @@ pre.code {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

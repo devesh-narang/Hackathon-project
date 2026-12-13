@@ -7,8 +7,8 @@ the README's Demo section.
 ## Before you record (10 minutes)
 
 1. **Wake the model by using it** (cheapest): open https://obscura-india.onrender.com, wait for
-   "server online", and wait until the first copy in "Paste your own text" updates to the AI
-   model's answer (the name gets covered, about 25 seconds). It then stays awake while you click
+   "Server online", press *Cover it* once. Wait until "Waking the AI model" disappears and the name
+   is covered (about 25 seconds). It then stays awake while you click
    around and for 5 minutes after the last request, so record in one go. A 15-minute session
    costs about $0.25 of the Modal free credit.
 2. Only if you need long pauses between takes, hold it awake for a fixed time (about $0.80 an
@@ -29,15 +29,15 @@ the README's Demo section.
 
 | Time | On screen | Voice-over |
 |---|---|---|
-| 0:00–0:15 | The Hinglish KYC ticket in an empty chat box, cursor about to press Enter | "In India nobody hands over their original Aadhaar: we give a photocopy and write the purpose across it. Text has no such habit. Support teams paste tickets like this, with Aadhaar, PAN and UPI ID, straight into AI tools and logs." |
-| 0:15–0:35 | The masthead; switch the purpose AI prompt → Support screen → Log file | "Obscura makes the copy for text. Each value is covered with a placeholder, and the purpose decides the style: numbered placeholders for an AI prompt, the UIDAI-style last four digits for a support screen, a short hash for a log file." |
-| 0:35–1:10 | "Paste your own text": pick *Devanagari complaint*, *Rules + AI model*, *Make the copy*; hover a covered value | "It reads English, Hinglish and Devanagari. Rules and checksums catch the IDs; a small model, Qwen3.5-2B fine-tuned with Adaption's AutoScientist, finds the names and addresses. It only lists what it found, and code checks every item against the text, so the text itself is never rewritten." |
-| 1:10–1:25 | Switch to *Rules only*, make the copy again: the name stays visible | "Without the model, names get through. That's why the model is there." |
-| 1:25–1:45 | "When the answer comes back": *Put the real values back* | "Send the copy to any AI. When the answer comes back, the placeholders are swapped back for the real values. They never left: they wait in memory for 30 minutes, then they're gone." |
-| 1:45–2:10 | Compare: run *Order ID that looks like an Aadhaar* through all six | "Here's the hard case: a 12-digit order number next to an Aadhaar. We leave the order number alone. Presidio and indic-pii cover both as Aadhaar numbers; OpenAI's privacy filter calls the order number an account and the Aadhaar a phone number." |
-| 2:10–2:30 | Results table; point at the first row | "On 300 texts the model never saw, Obscura leaves 2.9% of personal data visible. The next best tool leaves 12.0%, and covers 88.3% of the look-alike numbers by mistake. Fine-tuning took the same model from 100% to 6.5% on its own." |
+| 0:00–0:15 | The Hinglish KYC ticket in an empty chat box, cursor about to press Enter | "Support teams paste tickets like this, with Aadhaar, PAN and UPI ID, straight into AI tools and logs. At a bank your papers stay in the locker and you carry only the locker number. Text has no such habit." |
+| 0:15–0:40 | The first screen; press *Cover it*: the values turn into teal locker plates | "obscura-india swaps each Aadhaar, PAN, UPI ID, phone number, name and address for a locker number like AADHAAR_1. The rest of the text stays exactly as it was." |
+| 0:40–1:10 | Pick *Devanagari complaint*, press *Cover it* | "It reads English, Hinglish and Devanagari. Rules and checksums catch the IDs; a small model, Qwen3.5-2B fine-tuned with Adaption's AutoScientist, finds the names and addresses. It only lists what it found, and code checks every item against the text, so the text itself is never rewritten." |
+| 1:10–1:25 | Press *Cover it* on the Hinglish ticket right after the page loads: the name is covered a few seconds later, when the model is ready | "The rules answer instantly; the model adds the names and addresses." |
+| 1:25–1:45 | Open *Put the real values back*, press *Put the values back* | "Send the copy to any AI. When the answer comes back, each locker number is swapped back for the real value. The real values never went to the AI: they wait in memory for 30 minutes, then they're gone." |
+| 1:45–2:05 | Pick *Order ID that looks like an Aadhaar*, press *Cover it* | "Here's the hard case: a 12-digit order number next to an Aadhaar. The Aadhaar gets a locker number; the order number is left alone." |
+| 2:05–2:30 | Scroll to the two charts; point at the teal bars | "On 300 texts the model never saw, obscura-india leaves 2.9% of personal data visible. OpenAI's privacy filter leaves 12.0%, and covers 88.3% of look-alike numbers like that order ID by mistake. Without the fine-tuning, the same model left every value visible." |
 | 2:30–2:50 | "Put it where the text already goes", then a 10 s desktop clip: select the ticket in Notepad, `Ctrl+Alt+M`, the copy appears; select a reply, `Ctrl+Alt+R` | "Use it from code, in front of any OpenAI client by changing one URL, or anywhere on a Windows laptop with one hotkey, offline." |
-| 2:50–3:00 | "What it still gets wrong", then the masthead headline with the link | "Names are still the hardest, and we say so on the page. Obscura: never hand over the original." |
+| 2:50–3:00 | The footer's "What it still gets wrong", then back to the headline | "Names are still the hardest, and we say so on the page. obscura-india: send the AI a locker number, not the Aadhaar." |
 
 Every number in the voice-over is on the live page and in `data/results.json`. If the page shows
 different numbers on the day, read the page.

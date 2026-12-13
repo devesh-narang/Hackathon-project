@@ -1,4 +1,4 @@
-# Deploying DPDP-Shield
+# Deploying obscura-india
 
 Live: **https://obscura-india.onrender.com**: the playground at `/`, the API at
 `/api/...` and `/v1/...`, and the API docs at `/docs`.
@@ -23,16 +23,16 @@ Service** → the repo → language **Docker**, Free instance, Singapore), not f
 **Settings**, the language is Docker and the **Health Check Path** is `/api/live`. Every push to
 `main` redeploys it.
 
-The first service, `hackathon-project` (https://hackathon-project-r093.onrender.com), runs the
+An older service from before the rename (its address still has the old project name) runs the
 same code and also redeploys on every push. Render cannot rename an `onrender.com` address, which
-is why the second one exists. Nothing keeps the first one awake any more, so after 15 idle
-minutes its next visit waits about a minute.
+is why this one exists. Nothing keeps the older one awake, so after 15 idle minutes its next visit
+waits about a minute. Suspend or delete it in the Render dashboard once it is not needed.
 
 To create a new one instead:
 
 1. Push `main` to GitHub.
 2. Render dashboard → **New → Blueprint** → pick the repo. Render reads `render.yaml` and creates
-   `dpdp-shield-api` (Docker, free plan, health check `/api/live`).
+   `obscura-india` (Docker, free plan, health check `/api/live`).
 3. Fill in the environment variables it asks for (all are optional; never commit values):
 
    | Variable | Value |
@@ -54,8 +54,8 @@ To create a new one instead:
 Build locally (if Docker is installed):
 
 ```powershell
-docker build -t dpdp-shield-api .
-docker run --rm -p 8000:8000 dpdp-shield-api
+docker build -t obscura-india .
+docker run --rm -p 8000:8000 obscura-india
 ```
 
 The image holds only `shield/`, `api/`, `shared/`, the data files the API serves

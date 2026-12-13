@@ -1,4 +1,4 @@
-# DPDP-Shield
+# obscura-india
 
 **Finds Indian personal data in text and swaps it for placeholders before the text is logged,
 shared or sent to an AI tool, then puts the real values back when the answer comes home.**
@@ -10,9 +10,9 @@ Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1
 ```
 
 **Try it:** https://obscura-india.onrender.com (playground and API on one URL) ·
-[model](https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1) ·
+[model](https://huggingface.co/swaggerlatino/obscura-india-qwen3.5-2b-lora-v1) ·
 [Hinglish PII benchmark](https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark) ·
-[training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train)
+[training set](https://huggingface.co/datasets/swaggerlatino/obscura-india-pii-train)
 
 > The free hosting sleeps when idle: the first visit can take up to a minute, and the first
 > "Rules + AI model" request after a quiet spell answers from the rules while the model wakes.
@@ -68,8 +68,8 @@ Frozen test set: 300 synthetic texts (English, Hinglish, Devanagari) with 698 pl
 
 | System | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| **DPDP-Shield (rules + fine-tuned model)** | 2.9% | 6.5% | 99.0% | 3.0 s |
-| DPDP-Shield, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
+| **obscura-india (rules + fine-tuned model)** | 2.9% | 6.5% | 99.0% | 3.0 s |
+| obscura-india, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
@@ -181,9 +181,9 @@ The contract is in [`shared/contract.md`](shared/contract.md). In short:
 
 Published on Hugging Face (cards in [`ml/publish/`](ml/publish/), uploaded by
 [`ml/publish_hf.py`](ml/publish_hf.py)):
-[training set](https://huggingface.co/datasets/swaggerlatino/dpdp-shield-pii-train) ·
+[training set](https://huggingface.co/datasets/swaggerlatino/obscura-india-pii-train) ·
 [Hinglish PII benchmark](https://huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark) (the frozen test set) ·
-[v1 LoRA adapter](https://huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1).
+[v1 LoRA adapter](https://huggingface.co/swaggerlatino/obscura-india-qwen3.5-2b-lora-v1).
 The two datasets are also on Kaggle ([`ml/publish_kaggle.py`](ml/publish_kaggle.py)):
 [training set](https://www.kaggle.com/datasets/deveshnarang/dpdp-shield-pii-train) ·
 [Hinglish PII benchmark](https://www.kaggle.com/datasets/deveshnarang/hinglish-pii-benchmark).
@@ -194,25 +194,28 @@ Adaption's judge comparing the trained model with the base model, not our accura
 
 ## Demo
 
-The live site is called **Obscura**; it runs this engine.
+The live site runs this engine.
 
-- **Site and API:** https://obscura-india.onrender.com (a second copy runs at
-  https://hackathon-project-r093.onrender.com)
+- **Site and API:** https://obscura-india.onrender.com
 - **API reference:** https://obscura-india.onrender.com/docs
 <!-- Demo video: add the unlisted YouTube link here after recording (docs/video-script.md). -->
 
 What to try, top to bottom:
 
-1. **The masthead** shows one Hinglish KYC ticket as two sheets: the original, and the copy that
-   leaves. Switch the purpose (AI prompt, Support screen, Log file) to see the three masking styles.
-2. **Paste your own text.** The same ticket is copied once when the page opens. Choose
-   *Rules + AI model* and press *Make the copy*. If the model was asleep, the first copy comes
-   from the rules alone and updates by itself when the model is ready (about 25 seconds).
-3. **When the answer comes back.** Press *Put the real values back*: the example AI reply gets
-   the real values back from the in-memory vault (kept for 30 minutes).
-4. **It can tell an Aadhaar from an order number.** Run the order-ID example through all six
-   tools: ours leaves the order number alone; Presidio and indic-pii cover it as an Aadhaar.
-5. **Results** are read live from `/api/metrics`, which serves `data/results.json`.
+1. **The demo** opens with a Hinglish KYC ticket and the copy the engine makes of it. Keep
+   press *Cover it*: each value turns into a locker number such as
+   `[AADHAAR_1]`. If the model was asleep, the first copy comes from the rules alone and updates
+   by itself when the model is ready (about 25 seconds).
+2. **Pick *Order ID that looks like an Aadhaar*.** The Aadhaar is covered; the order number is
+   left alone.
+3. **Put the real values back.** The example AI reply gets the real values
+   back from the in-memory vault (kept for 30 minutes).
+4. **Two charts** compare obscura-india with OpenAI's privacy filter, Microsoft Presidio and
+   indic-pii. They are read live from
+   `/api/metrics`, which serves `data/results.json`.
+
+The API also has two other masking styles (`preset: "support_screen"` shows only the last four
+digits; `preset: "log_file"` writes a short keyed hash); see `/docs`.
 
 The gateway, with any OpenAI client (the public demo has no upstream model, so it answers with a
 canned reply that quotes the placeholders; they come back restored):
@@ -222,7 +225,7 @@ from openai import OpenAI
 
 client = OpenAI(base_url="https://obscura-india.onrender.com/v1", api_key="unused")
 reply = client.chat.completions.create(
-    model="dpdp-shield-demo",
+    model="obscura-india-demo",
     messages=[{"role": "user", "content": "Mera PAN ABCPE1234F hai, status batao"}],
 )
 print(reply.choices[0].message.content)  # the real PAN is back in the reply
@@ -233,24 +236,20 @@ The Windows tray app runs offline with the rules: `.venv\Scripts\python -m deskt
 
 ## Screenshots
 
-Taken on 13 Dec from a local build of `web/` against the API without the model, so the
-playground shot uses *Rules only* (which is why the name is still visible there).
+Taken on 13 Dec from a local build of `web/` (headless Chrome). The demo shows the stored copy
+the engine makes of the opening ticket.
 
-**The masthead: the original, and the copy that leaves**
+**The first screen: the ticket, and what the AI gets**
 
-![The masthead: the original ticket and its copy with Aadhaar, PAN, UPI ID and name covered](docs/screenshots/desktop-masthead.png)
-
-**The playground and the restore step**
-
-![The playground with the KYC ticket copied by the rules, and the restore box below](docs/screenshots/desktop-playground.png)
+![obscura-india's first screen: the headline, and the demo with Aadhaar, PAN, UPI ID and name turned into locker numbers](docs/screenshots/desktop-masthead.png)
 
 **Results, read from `data/results.json`**
 
-![Results table: left visible, look-alikes covered by mistake, text intact and time per text for five tools](docs/screenshots/desktop-results.png)
+![Two bar charts: personal data left visible and look-alike numbers covered by mistake, for obscura-india, OpenAI privacy filter, Microsoft Presidio and indic-pii](docs/screenshots/desktop-results.png)
 
-**On a phone, the support-screen copy**
+**On a phone**
 
-<img src="docs/screenshots/mobile-masthead.png" alt="The masthead on a phone with the support-screen copy: XXXX XXXX 2346" width="320">
+<img src="docs/screenshots/mobile-masthead.png" alt="obscura-india's first screen on a phone" width="320">
 
 ## License
 

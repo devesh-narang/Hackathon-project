@@ -48,7 +48,7 @@ def test_archived_version_is_compared_with_the_live_one():
     assert "v1, rules + model" in html and "5.0%" in html and "9.0%" in html
     # The per-label table gains the other version's columns and names the live one.
     assert "<th>v1: rules + model</th>" in html
-    assert "<th>DPDP-Shield (rules + fine-tuned model) (v2)</th>" in html
+    assert "<th>obscura-india (rules + fine-tuned model) (v2)</th>" in html
 
 
 def test_axis_zooms_to_a_round_end_that_fits():

@@ -4,24 +4,24 @@ Template: https://rackitup.karmaenterprises.tech/RackItUp-2026-PPT-Template.pptx
 slide, big text, real screenshots from `docs/screenshots/`.
 
 Every number below comes from `data/results.json` (written by `ml/eval.py`, 12 Dec) or from the
-README, which reads the same file. Do not round differently on the slides. Lines marked
-**check** are claims we have not verified ourselves; check the source or drop them.
+README, which reads the same file. Do not round differently on the slides. Claims from
+outside sources carry the date they were checked and a link.
 
-Naming: the site is **Obscura**, the engine and repo are **DPDP-Shield**. Pick one name for the
-title slide and use "Obscura (engine: DPDP-Shield)" once, so judges can match the GitHub repo.
+Naming: the project, the site and the repo are all **obscura-india**.
 
 ---
 
 ## 1. Title
 
-**On the slide:** Obscura: never hand over the original.
+**On the slide:** obscura-india: send the AI a locker number, not the Aadhaar.
 Covers Indian personal data in text before it reaches a log file or an AI tool, and puts it
 back afterwards. Devesh Narang · Tanishq · Rack It Up 2026, Developer Tools & Infra.
 
-**Visual:** `docs/screenshots/desktop-masthead.png` (the two sheets).
+**Visual:** a fresh screenshot of the live site's first screen (headline and demo).
 
-**Say:** In India nobody hands over their original Aadhaar. We give a photocopy and write the
-purpose across it: "for KYC only". Text has no such habit. Obscura gives it one.
+**Say:** At a bank, your papers stay in the locker and you carry only the locker number. Text
+has no such habit: support teams paste the whole Aadhaar into AI tools. obscura-india gives text
+that habit.
 
 ## 2. The problem
 
@@ -32,21 +32,31 @@ prompts. And Indian support tickets look like this:
 **Say:** Hinglish, Devanagari, IDs next to order numbers. That is the kind of text that gets
 pasted into AI tools.
 
-- **check** before using: the DPDP Act, 2023 allows penalties of up to ₹250 crore for failing
-  to take reasonable security safeguards (Schedule to the Act). Cite the section if you use it.
-- **check** before using: the two incident examples in `docs/TANISHQ_TASKS.md` (SBI 2019 server,
-  SBI Card 2025). We have not verified them. Never say "DPDP compliant".
+- Checked on 13 Dec: the DPDP Act, 2023 allows a penalty of **up to ₹250 crore** for failing to
+  take reasonable security safeguards against a personal data breach (section 8(5); the amount
+  is in the Schedule to the Act). Say "up to": the Data Protection Board sets the actual amount.
+- Checked on 13 Dec, all three were reported in the press; say "reported", name no individuals,
+  and never say "DPDP compliant":
+  - Jan 2019: an SBI SMS server (SBI Quick) was left without a password, exposing phone numbers,
+    balances and recent transactions of millions of customers. SBI later denied a breach.
+    TechCrunch, 30 Jan 2019: https://techcrunch.com/2019/01/30/state-bank-india-data-leak/
+  - Aug 2025: staff at a Gurugram call centre allegedly leaked SBI Card customer data; Delhi Police
+    arrested 18 people over about ₹2.6 crore of fraud. The Tribune:
+    https://www.tribuneindia.com/news/haryana/data-leak-from-gurugram-call-centre-leads-to-rs-2-60-cr-credit-card-fraud-18-nabbed
+  - Oct 2026: SBI told the stock exchanges that 3,897 customer records (names, mobile numbers,
+    dates of birth, addresses) had turned up on the dark web. Moneylife:
+    https://www.moneylife.in/article/sbi-data-leak-3897-customer-records-found-in-preliminary-analysis-iff-says-customers-not-informed/81988.html
 
 ## 3. The idea
 
-**On the slide:** A copy with the numbers covered and the purpose written across it.
-AI prompt: `[AADHAAR_1]` (restorable) · Support screen: `XXXX XXXX 2346` (UIDAI style) ·
-Log file: `[AADHAAR:19d8]` (no vault, a keyed hash).
+**On the slide:** The real value stays in the locker; the text carries a locker number:
+`[AADHAAR_1]`, `[PAN_1]`, `[NAME_1]`. The AI's reply is opened again with your key.
+(The API also offers `XXXX XXXX 2346` for support screens and `[AADHAAR:19d8]` for logs.)
 
-**Visual:** the masthead's purpose switch, or three crops of the copy sheet.
+**Visual:** the demo after *Cover it*, with the teal locker plates.
 
-**Say:** The same value always gets the same placeholder, so the AI's answer can be filled back
-in. The original never leaves.
+**Say:** The same value always gets the same locker number, so the AI's answer can be filled
+back in. The real values never go to the AI.
 
 ## 4. Why existing tools fall short
 
@@ -54,7 +64,7 @@ in. The original never leaves.
 
 | | Names left visible | Look-alike numbers covered by mistake |
 |---|---|---|
-| Obscura | 6.8% | 6.5% |
+| obscura-india | 6.8% | 6.5% |
 | OpenAI privacy filter | 15.8% | 88.3% |
 | Microsoft Presidio | 39.0% | 54.9% |
 | indic-pii | 37.9% | 48.1% |
@@ -66,9 +76,8 @@ synthetic Indian test set, our use case, not theirs.
 
 ## 5. Demo
 
-**Visual:** `docs/screenshots/desktop-playground.png`, or a fresh screenshot of the compare
-section on the live site with the "Order ID that looks like an Aadhaar" example (take it with
-the model warm, see `docs/video-script.md`).
+**Visual:** a fresh screenshot of the demo with the "Order ID that looks like an Aadhaar"
+sample covered (take it with the model warm, see `docs/video-script.md`).
 
 **Say:** The order number stays; the Aadhaar is covered. Presidio and indic-pii cover both;
 OpenAI's privacy filter calls the order number an account and the Aadhaar a phone number.
@@ -96,12 +105,12 @@ The model alone, same prompt: **100% → 6.5%** of personal data left visible af
 
 ## 8. Results
 
-**On the slide:** `docs/screenshots/desktop-results.png`, or this table:
+**On the slide:** a screenshot of the two charts on the live site, or this table:
 
 | Tool | Left visible ↓ | Look-alikes covered ↓ | Text intact ↑ | Time per text |
 |---|---|---|---|---|
-| **Obscura (rules + model)** | **2.9%** | **6.5%** | **99.0%** | 3.0 s |
-| Obscura, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
+| **obscura-india (rules + model)** | **2.9%** | **6.5%** | **99.0%** | 3.0 s |
+| obscura-india, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
@@ -128,8 +137,8 @@ names and addresses.
 hosting sleeps (about 25 s to wake).
 Next: more Indian languages, numbers written in words, the model inside the gateway, a pip
 package.
-Links: https://obscura-india.onrender.com · github.com/devesh-narang/Hackathon-project ·
-huggingface.co/swaggerlatino/dpdp-shield-qwen3.5-2b-lora-v1 ·
+Links: https://obscura-india.onrender.com · github.com/devesh-narang/obscura-india ·
+huggingface.co/swaggerlatino/obscura-india-qwen3.5-2b-lora-v1 ·
 huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark
 
 ---

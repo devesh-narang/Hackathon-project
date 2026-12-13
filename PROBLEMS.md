@@ -1,4 +1,4 @@
-# DPDP-Shield: known problems and what to do about them
+# obscura-india: known problems and what to do about them
 
 Written 12 Dec 2026 after a full pass over the live site, API, model, GitHub, Hugging Face and
 Kaggle. **Fixed** items are done in this change set; **Open** items need a person or a decision.
@@ -204,7 +204,7 @@ numbers. Dead components from the first version were removed.
   hinglish, aadhaar, lora, …). The README now starts with the live link and the Hugging Face links.
 - **Hugging Face (`swaggerlatino`)**: training set, benchmark and v1 adapter are public; the
   cards now link to the live demo and are re-uploaded with the new numbers. The account name is
-  unrelated to the project; an organisation (for example `dpdp-shield`) would look better, and
+  unrelated to the project; an organisation (for example `obscura-india`) would look better, and
   repos can be moved there later with Settings → Rename/transfer.
 - **Kaggle (`deveshnarang`)**: both datasets are public. Confirm it's the account you want.
 

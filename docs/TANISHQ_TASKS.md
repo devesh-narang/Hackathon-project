@@ -35,7 +35,7 @@ Read `shared/contract.md` (Devesh writes it in the first hour). Until the real A
 - `GET /api/samples` → the sample inputs for the "Try an example" buttons
 - `POST /api/redact {text, mode, preset}` → `masked_text`, `spans[]`, `vault_id`, `latency_ms`, `fallback_used`
 - `POST /api/restore {text, vault_id}` → `restored_text`
-- `POST /api/compare {sample_id}` → results from 6 systems (regex, Presidio, indic-pii, OpenAI Privacy Filter, base Qwen, DPDP-Shield)
+- `POST /api/compare {sample_id}` → results from 6 systems (regex, Presidio, indic-pii, OpenAI Privacy Filter, base Qwen, obscura-india)
 - `GET /api/metrics` → the results table for the chart
 
 In dev, set `VITE_API_URL=http://localhost:8000` (or the live Render URL) in `web/.env.local`, which is never committed.
@@ -45,11 +45,11 @@ In dev, set `VITE_API_URL=http://localhost:8000` (or the live Render URL) in `we
 ## 2. Web playground: what to build (in this order)
 
 ### Must have (Friday night): a single page that works end to end
-1. **Header:** "DPDP-Shield: keep Aadhaar, PAN and UPI out of your logs and AI prompts" plus a one-line description.
+1. **Header:** "obscura-india: keep Aadhaar, PAN and UPI out of your logs and AI prompts" plus a one-line description.
 2. **Input box:** a large textarea with a 4,000-character limit and a counter. Show an inline error if it's empty or too long.
 3. **Sample buttons** from `/api/samples`: "KYC ticket (Hinglish)", "Bank SMS log", "Devanagari complaint", "Tricky: order ID vs Aadhaar", "Loan collection note".
 4. **Controls:**
-   - Mode toggle: `Rules only` / `DPDP-Shield (AI)`.
+   - Mode toggle: `Rules only` / `obscura-india (AI)`.
    - Preset dropdown:
      - `AI prompt`: shows `[AADHAAR_1]`
      - `Support screen`: shows `XXXX XXXX 0123`
@@ -61,7 +61,7 @@ In dev, set `VITE_API_URL=http://localhost:8000` (or the live Render URL) in `we
 6. **Copy masked text** button.
 
 ### Should have (Saturday)
-7. **"Compare with other tools"** tab: pick a sample and show 6 small cards (Regex, Presidio, indic-pii, OpenAI Privacy Filter, Base Qwen, **DPDP-Shield**), each with its masked output. Mark misses in red ("leaked: रमेश") and wrong masks in amber ("masked order ID"). **This is the key demo moment.**
+7. **"Compare with other tools"** tab: pick a sample and show 6 small cards (Regex, Presidio, indic-pii, OpenAI Privacy Filter, Base Qwen, **obscura-india**), each with its masked output. Mark misses in red ("leaked: रमेश") and wrong masks in amber ("masked order ID"). **This is the key demo moment.**
 8. **"Results" section:** a Recharts bar chart of leak rate and over-redaction for each system, from `/api/metrics`, plus the table. Use only real numbers from the API, never typed-in ones.
 9. **"Use it with any AI" (gateway) section:**
    - A 3-line code snippet showing the `base_url` swap.
@@ -131,7 +131,7 @@ Download it from https://rackitup.karmaenterprises.tech/RackItUp-2026-PPT-Templa
 
 | # | Slide | Content |
 |---|---|---|
-| 1 | Title | DPDP-Shield · "Grammarly checks your grammar. DPDP-Shield checks your Aadhaar." · team names · track |
+| 1 | Title | obscura-india · "Grammarly checks your grammar. obscura-india checks your Aadhaar." · team names · track |
 | 2 | Problem | Personal data leaks from **copies**: logs, support desks, vendor files, AI prompts. Two dated examples: the SBI Quick SMS log server (2019) and call-centre insiders leaking SBI Card data (2025). ₹250 crore DPDP penalty |
 | 3 | Who has it | Indian fintech, lending and support teams; developers; any employee using ChatGPT at work |
 | 4 | Why existing tools fall short | Presidio and indic-pii catch neat Aadhaar/PAN formats, but miss Hinglish/Devanagari names and **can't tell an Aadhaar from a 12-digit order ID**. Cloud DLP sends your data to the cloud |
@@ -149,12 +149,12 @@ Download it from https://rackitup.karmaenterprises.tech/RackItUp-2026-PPT-Templa
 | Time | Shot | Voice-over (who speaks) |
 |---|---|---|
 | 0:00–0:20 | A Hinglish KYC ticket being pasted into ChatGPT | "Every day, support agents paste tickets like this into AI tools: Aadhaar, PAN, UPI, all of it." (Tanishq) |
-| 0:20–0:40 | Playground home page | "DPDP-Shield finds Indian personal data, even in Hinglish and Devanagari, and swaps it for placeholders before it leaves." (Tanishq) |
+| 0:20–0:40 | Playground home page | "obscura-india finds Indian personal data, even in Hinglish and Devanagari, and swaps it for placeholders before it leaves." (Tanishq) |
 | 0:40–1:30 | Paste → highlights → the tricky sample (order ID kept, Aadhaar masked) → preset switch | Explain what's happening on screen (Tanishq) |
 | 1:30–2:00 | The Compare tab: other tools miss रमेश or mask the order ID | "Here's the same text through Presidio, indic-pii and OpenAI's Privacy Filter." (Tanishq) |
 | 2:00–2:25 | Gateway: one-line swap, masked request, restored reply; desktop clip in Claude desktop | "Use it with any AI, or anywhere on your laptop with one hotkey." (Tanishq) |
 | 2:25–2:50 | Architecture and results chart | Rules + checksum + a 0.8B model fine-tuned with Adaption; the numbers (Devesh) |
-| 2:50–3:00 | Title card with links | "DPDP-Shield: use AI without leaking India's IDs." (Tanishq) |
+| 2:50–3:00 | Title card with links | "obscura-india: use AI without leaking India's IDs." (Tanishq) |
 
 **Record with OBS** (free). Do the voice-over separately if needed. Cut in CapCut or DaVinci Resolve (free). Upload as **unlisted YouTube**. Keep a backup copy on Drive.
 
@@ -167,7 +167,7 @@ Download it from https://rackitup.karmaenterprises.tech/RackItUp-2026-PPT-Templa
 > **Live demo (75 s):** the tricky sample → compare tab → gateway → desktop clip.
 > **How (30 s):** rules and checksums for speed and certainty; a small model fine-tuned with Adaption for context; the model only lists what it found and code checks every item, so your text is never rewritten; a reversible vault.
 > **Proof (20 s):** the results chart, plus one honest limitation.
-> **Close (15 s):** "DPDP-Shield. Grammarly checks your grammar; we check your Aadhaar. It's open source, the benchmark is public, and it runs on your machine."
+> **Close (15 s):** "obscura-india. Grammarly checks your grammar; we check your Aadhaar. It's open source, the benchmark is public, and it runs on your machine."
 
 **Rehearse with a timer at least 3 times.** Prepare answers for these questions:
 - Why not regex?

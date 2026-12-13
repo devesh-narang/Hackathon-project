@@ -46,7 +46,7 @@ Errors: `{error:{code, message}}` with HTTP 4xx/5xx. The API **never** returns a
 ## 2. Friday 6 PM → Saturday 12:30 AM
 
 ### 6:00–6:45 PM: repo and setup
-- [ ] **After 6 PM**, create the public GitHub repo `dpdp-shield`. Commit `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `.gitignore` (include `.env`, `*.tgz`, `models/`, `.venv`, `node_modules`), `.env.example` and the folder skeleton.
+- [ ] **After 6 PM**, create the public GitHub repo `obscura-india`. Commit `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `.gitignore` (include `.env`, `*.tgz`, `models/`, `.venv`, `node_modules`), `.env.example` and the folder skeleton.
 - [ ] **First commit through OxCode.** Run `git log --format=full` to see what OxCode adds to the commit (author, trailer, anything else). Write it down in `docs/oxcode.md`. If nothing visible marks the commit, ask the organisers in WhatsApp what panelists check. (OxCode pays ₹3,000; Adaption's prize is worth much more. If OxCode slows you down, both of you agree before dropping it.)
 - [ ] Write `shared/contract.md` (section 1) and a **stub FastAPI** that returns hard-coded JSON matching it. Push it so Tanishq can start.
 - [ ] Create the GitHub Issues and the Projects board (To do / Doing / Done).
@@ -157,7 +157,7 @@ Errors: `{error:{code, message}}` with HTTP 4xx/5xx. The API **never** returns a
   2. Force `stream=false`.
   3. Forward to `UPSTREAM_BASE_URL` with `UPSTREAM_API_KEY` from env vars (any OpenAI-compatible provider).
   4. Restore the placeholders in `choices[].message.content`.
-  5. Return the response, adding an `x-dpdp-shield` header with the count of masked items.
+  5. Return the response, adding an `x-obscura-india` header with the count of masked items.
 - [ ] Add `GATEWAY_DEMO_MODE=true`: no upstream call, and a canned reply that echoes the placeholders. This way the demo never depends on someone else's API key or rate limit.
 - [ ] Integrate with Tanishq's UI and test every page **on the deployed URL**.
 
@@ -200,4 +200,4 @@ OCR/images · streaming in the gateway · user accounts and login · a database 
 - Log every estimate and actual cost in `ml/credit_log.md`. It goes in the README as proof of careful use.
 
 ## 7. If you're shortlisted (16 Dec 10 AM → 17 Dec 10 PM)
-Second fine-tune with the reserve credits (more decoys, numbers in words, Tamil and Bengali), confidence scores, a `pip install dpdp-shield` logging filter, and a before/after table for the change note.
+Second fine-tune with the reserve credits (more decoys, numbers in words, Tamil and Bengali), confidence scores, a `pip install obscura-india` logging filter, and a before/after table for the change note.

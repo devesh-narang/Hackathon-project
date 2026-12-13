@@ -9,7 +9,7 @@
 2. The masked request goes to ``UPSTREAM_BASE_URL``/chat/completions with
    ``UPSTREAM_API_KEY``. Only masked text ever leaves this server (AGENTS.md rule 4).
 3. Placeholders in ``choices[].message.content`` are restored, and the response carries
-   ``x-dpdp-shield: <number of masked items>``.
+   ``x-obscura-india: <number of masked items>``.
 
 Demo mode (``GATEWAY_DEMO_MODE=true``, the default when ``UPSTREAM_BASE_URL`` is empty) makes no
 upstream call: a canned reply echoes the placeholders, which are restored on the way back, so
@@ -40,8 +40,8 @@ log = logging.getLogger(__name__)
 
 UPSTREAM_TIMEOUT_S = 60.0
 MAX_PROMPT_CHARS = 100_000  # across all messages
-DEMO_MODEL = "dpdp-shield-demo"
-SHIELD_HEADER = "x-dpdp-shield"
+DEMO_MODEL = "obscura-india-demo"
+SHIELD_HEADER = "x-obscura-india"
 _PLACEHOLDER = re.compile(r"\[[A-Z][A-Z_]*_[0-9]+\]")
 
 
@@ -251,7 +251,12 @@ def _static_models() -> dict:
     return {
         "object": "list",
         "data": [
-            {"id": DEMO_MODEL, "object": "model", "created": 1796997000, "owned_by": "dpdp-shield"}
+            {
+                "id": DEMO_MODEL,
+                "object": "model",
+                "created": 1796997000,
+                "owned_by": "obscura-india",
+            }
         ],
     }
 

@@ -1,32 +1,37 @@
-import { CompareSection } from './components/ComparePanel'
+import { Locker } from './components/Locker'
 import { Footer } from './components/landing/Footer.jsx'
-import { Hero } from './components/landing/Hero.jsx'
-import { HowItDecides } from './components/landing/HowItDecides.jsx'
-import { Limits } from './components/landing/Limits.jsx'
-import { Playground } from './components/landing/Playground.jsx'
-import { Results } from './components/landing/Results.jsx'
+import { Navbar } from './components/landing/Navbar.jsx'
+import { Proof } from './components/landing/Proof.jsx'
 import { UseIt } from './components/landing/UseIt.jsx'
-import { Toaster } from './components/ui/sonner'
-import { TooltipProvider } from './components/ui/tooltip'
 
-// One argument, in order: the promise (masthead), the tool, the hard case, the numbers, where it
-// fits, how it works, and what it still gets wrong. Nothing is hidden until scrolled into view.
+// The headline and the demo on the oxblood locker field, two charts that prove it, where it fits,
+// and the footer. Nothing waits for a scroll.
 export default function App() {
   return (
-    <TooltipProvider>
-      <div className="min-h-screen overflow-x-clip bg-paper text-ink">
-        <Hero />
-        <main id="main">
-          <Playground />
-          <CompareSection />
-          <Results />
-          <UseIt />
-          <HowItDecides />
-          <Limits />
-        </main>
-        <Footer />
-      </div>
-      <Toaster />
-    </TooltipProvider>
+    <div className="min-h-screen overflow-x-clip bg-paper text-ink">
+      <header className="band">
+        <Navbar />
+      </header>
+      <main id="main">
+        <section aria-labelledby="page-title" className="band">
+          <div className="frame pt-6 sm:pt-10">
+            <h1 id="page-title" className="max-w-[18ch] text-[clamp(2.4rem,5.2vw,4.5rem)]">
+              Send the AI a locker number, not the Aadhaar.
+            </h1>
+            <p className="mt-5 max-w-[56ch] text-[18px] text-on-field-2">
+              Covers Aadhaar, PAN, UPI IDs, phone numbers, names and addresses before text reaches an AI
+              tool or a log.
+            </p>
+            <div className="mt-8 sm:mt-10">
+              <Locker />
+            </div>
+          </div>
+          <div className="locker-wall mt-12" aria-hidden="true" />
+        </section>
+        <Proof />
+        <UseIt />
+      </main>
+      <Footer />
+    </div>
   )
 }

@@ -15,12 +15,12 @@ tags:
 - privacy
 ---
 
-# DPDP-Shield v1: LoRA adapter for Indian PII extraction (Qwen3.5-2B)
+# obscura-india v1: LoRA adapter for Indian PII extraction (Qwen3.5-2B)
 
 A LoRA adapter (r=32, alpha=64, all attention and MLP projections) for
 [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) that **lists the Indian personal data
-in a text** as a short JSON list. It is the model behind the DPDP-Shield playground, desktop app
-and OpenAI-compatible gateway: https://github.com/devesh-narang/Hackathon-project (live demo: https://obscura-india.onrender.com)
+in a text** as a short JSON list. It is the model behind the obscura-india playground, desktop app
+and OpenAI-compatible gateway: https://github.com/devesh-narang/obscura-india (live demo: https://obscura-india.onrender.com)
 
 ```
 Input : Mera aadhaar 2341 2341 2346 hai, naam रमेश कुमार, order 483917250263
@@ -32,7 +32,7 @@ Labels: AADHAAR, PAN, PHONE, EMAIL, UPI, ACCOUNT, CARD, OTP, NAME, ADDRESS, DOB,
 
 ## Intended use
 
-Run it **next to rules, never alone, and never trust its output as is.** In DPDP-Shield:
+Run it **next to rules, never alone, and never trust its output as is.** In obscura-india:
 
 1. Regex plus checksum validators find structured IDs.
 2. The model lists what it found. Code keeps an item only if its `text` occurs **exactly** in
@@ -70,7 +70,7 @@ Greedy decoding (temperature 0) and `max_new_tokens=128`, as in the live endpoin
 
 ## Training (Adaption AutoScientist)
 
-- **Data:** the DPDP-Shield Hinglish PII training set, 12,979 synthetic rows built from 1,635
+- **Data:** the obscura-india Hinglish PII training set, 12,979 synthetic rows built from 1,635
   templates written with Adaption Invent and filled locally with checksum-valid fakes.
   Uploaded raw so the labels were not rewritten.
 - **Method:** AutoScientist, instruction format, LoRA, 3 iterations, about 105 minutes.
@@ -98,7 +98,7 @@ EXPIRY 6.7%; every other label 0%.
 
 ## Limitations
 
-- It is slow on CPU; DPDP-Shield serves it on a GPU and falls back to the rules after 8 s.
+- It is slow on CPU; obscura-india serves it on a GPU and falls back to the rules after 8 s.
 - It misses some names (6.3% with the rules) and stops some addresses early.
 - Hindi is the only Indic language covered; numbers written in words are not handled.
 - Trained only on synthetic, LLM-written text, which is cleaner than real tickets and logs.

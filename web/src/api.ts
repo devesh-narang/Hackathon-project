@@ -452,12 +452,12 @@ export const COMPARE_SYSTEMS = [
 export type CompareSystem = (typeof COMPARE_SYSTEMS)[number]
 
 export const SYSTEM_NAMES: Record<string, string> = {
-  finetuned: 'Obscura (rules + model)',
-  regex: 'Obscura, rules only',
+  finetuned: 'obscura-india (rules + model)',
+  regex: 'obscura-india, rules only',
   privacy_filter: 'OpenAI privacy filter',
   presidio: 'Microsoft Presidio',
   indic_pii: 'indic-pii',
-  base_qwen: 'Qwen3.5-2B, not fine-tuned',
+  base_qwen: 'Qwen3.5-2B before fine-tuning',
 }
 
 export interface CompareResult {

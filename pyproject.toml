@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dpdp-shield"
+name = "obscura-india"
 version = "0.1.0"
 description = "Finds Indian personal data in text and replaces it with reversible placeholders."
 readme = "README.md"

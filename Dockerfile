@@ -1,4 +1,4 @@
-# DPDP-Shield on Render's free Docker web service: the API + rules engine, plus the web
+# obscura-india on Render's free Docker web service: the API + rules engine, plus the web
 # playground (web/, built in the first stage) served at / by api/main.py, so one URL is the whole
 # demo. The fine-tuned model runs on Modal (deploy/modal_app.py), so this image needs no ML or
 # desktop dependency.

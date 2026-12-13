@@ -32,7 +32,7 @@ One example response per endpoint lives in `shared/examples/`. `/api/health` and
 | `POST /api/restore` | `restore.json` | The response for `redact.json`'s `masked_text` and `vault_id`. |
 | `POST /api/compare` | `compare.json` | Illustrative outputs for `samples[0]`. **Not real results from those systems.** |
 | `GET /api/metrics` | `metrics.json` | **Placeholder:** all numbers are `null` and `is_placeholder` is `true`, until `ml/eval.py` writes real ones to `data/results.json`. |
-| `POST /v1/chat/completions` | `chat_completions.json` | Standard OpenAI response. The real gateway also sends an `x-dpdp-shield: <count of masked items>` header. |
+| `POST /v1/chat/completions` | `chat_completions.json` | Standard OpenAI response. The real gateway also sends an `x-obscura-india: <count of masked items>` header. |
 | `GET /v1/models` | `models.json` | |
 
 `action` on a span: `masked` is replaced in `masked_text`; `kept` looks like PII but is left in place (for example an order ID that passes the Aadhaar checksum, or an IFSC code); `ask` means the rules could not decide. **An `ask` span is masked in `masked_text` too** (fail safe) until the model or the user decides. Since 12 Dec the rules also return `ask` for a 12-digit number that fails the Aadhaar checksum but sits next to an Aadhaar word (a typo), and for `name@handle` with a UPI handle they don't know.
