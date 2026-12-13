@@ -1,5 +1,9 @@
 # obscura-india
 
+Team Name: Team Breach
+
+Team Members: Devesh Narang, Tanishq Singh
+
 **Finds Indian personal data in text and swaps it for placeholders before the text is logged,
 shared or sent to an AI tool, then puts the real values back when the answer comes home.**
 
