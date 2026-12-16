@@ -272,6 +272,8 @@ def extract(
 ) -> list[Span]:
     """Model spans for ``text`` after the guard. Raises ModelUnavailable if there are none
     to be had (no endpoint, failure, timeout, or output that is not a JSON list)."""
+    if not GPU_BUDGET.charge():
+        raise ModelUnavailable("GPU awake budget used up")
     raw = call_model(text, url, timeout, post)
     if _parse(raw) is None:
         raise ModelUnavailable("model output is not a JSON list")
@@ -310,8 +312,11 @@ def _get_health(url: str, timeout: float) -> None:
 class _WarmState:
     """When the endpoint last answered, and whether a wake-up call is in flight."""
 
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(
+        self, clock: Callable[[], float] = time.monotonic, budget: GpuBudget | None = None
+    ) -> None:
         self._clock = clock
+        self._budget = budget
         self._lock = threading.Lock()
         self._last_ok: float | None = None
         self._waking = False
@@ -349,6 +354,10 @@ class _WarmState:
             if self._waking:
                 return state
             self._waking = True
+        if not (self._budget or GPU_BUDGET).charge():
+            with self._lock:
+                self._waking = False
+            return state  # budget used up: stay asleep, the rules keep answering
         url = os.environ.get(MODEL_URL_ENV, "").strip()
 
         def run() -> None:
@@ -364,6 +373,70 @@ class _WarmState:
         threading.Thread(target=run, name="shield-model-warmup", daemon=True).start()
         return state if state == "ready" else "waking"
 
+
+# ---- GPU awake budget ----
+#
+# Every request or keep-alive ping that reaches the endpoint keeps its GPU billed for another ~5
+# minutes, and the API is public: a crawler, a script or a forged header could hold the GPU on
+# for hours. This caps the minutes THIS server may keep it awake (a rolling hour and a rolling
+# day). When the cap is hit, the model is not asked and the rules answer alone (the same
+# ``fallback_used`` path as an unreachable model), so the site keeps working and the bill stops.
+# Set GPU_BUDGET_MIN_PER_HOUR / GPU_BUDGET_MIN_PER_DAY; ``0`` means no cap (use it for a live demo
+# slot when the endpoint is kept warm on purpose).
+
+GPU_IDLE_S = 300.0  # the endpoint stays up this long after its last request (Modal scaledown)
+GPU_BUDGET_HOUR_ENV = "GPU_BUDGET_MIN_PER_HOUR"
+GPU_BUDGET_DAY_ENV = "GPU_BUDGET_MIN_PER_DAY"
+GPU_BUDGET_HOUR_DEFAULT = 25.0
+GPU_BUDGET_DAY_DEFAULT = 90.0
+
+
+def _cap_seconds(env: str, default_minutes: float) -> float | None:
+    """The cap in seconds from the environment; None when it is set to 0 (no cap)."""
+    raw = os.environ.get(env, "").strip()
+    try:
+        minutes = float(raw) if raw else default_minutes
+    except ValueError:
+        minutes = default_minutes
+    return None if minutes <= 0 else minutes * 60.0
+
+
+class GpuBudget:
+    """Counts the seconds this server has kept the GPU endpoint awake, per rolling hour and day."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._awake_until = float("-inf")
+        self._ledger: list[tuple[float, float]] = []  # (when, extra awake seconds it bought)
+
+    def _used(self, now: float, window_s: float) -> float:
+        return sum(secs for when, secs in self._ledger if now - when < window_s)
+
+    def charge(self) -> bool:
+        """Ask to touch the endpoint now. False means the budget is used up: do not touch it.
+
+        A touch while the endpoint is already covered by an earlier one costs nothing, so only
+        the extra awake time each touch buys is counted."""
+        now = self._clock()
+        with self._lock:
+            extra = max(0.0, now + GPU_IDLE_S - max(now, self._awake_until))
+            if extra <= 0.0:
+                return True
+            self._ledger = [(w, s) for w, s in self._ledger if now - w < 86_400.0]
+            for env, default, window in (
+                (GPU_BUDGET_HOUR_ENV, GPU_BUDGET_HOUR_DEFAULT, 3_600.0),
+                (GPU_BUDGET_DAY_ENV, GPU_BUDGET_DAY_DEFAULT, 86_400.0),
+            ):
+                cap = _cap_seconds(env, default)
+                if cap is not None and self._used(now, window) + extra > cap:
+                    return False
+            self._ledger.append((now, extra))
+            self._awake_until = now + GPU_IDLE_S
+            return True
+
+
+GPU_BUDGET = GpuBudget()
 
 _WARM = _WarmState()
 

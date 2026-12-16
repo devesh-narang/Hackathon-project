@@ -4,9 +4,11 @@
 
 How numbers are found
 ---------------------
-Digit groups joined by a single space, dash or dot (``2341 2341 2346``, ``98765-43210``)
-form a *digit run*. ``normalise`` records, for every normalised digit, its offset in the
-original text, so a match on the clean digits maps back to the exact original characters.
+Digit groups joined by a short separator (one to three of space, tab, dash, dot, slash or
+underscore, or a single line break) such as ``2341 2341 2346``, ``2341  2341  2346``,
+``2341 - 2341 - 2346`` or ``98765-43210`` form a *digit run*. ``normalise`` records, for every
+normalised digit, its offset in the original text, so a match on the clean digits maps back to
+the exact original characters.
 Each contiguous sub-run of groups is tried against the number detectors (Aadhaar, card,
 phone), so two numbers written side by side are not fused into one.
 
@@ -17,6 +19,7 @@ neither (or a tie) -> ``ask``.
 
 from __future__ import annotations
 
+import bisect
 import re
 from dataclasses import dataclass
 
@@ -24,7 +27,8 @@ from . import validators
 
 CONTEXT_WINDOW = 30  # characters either side of a number searched for context words
 _MAX_RUN_DIGITS = 19  # longest number we look for (card); also bounds the sub-run search
-_SEPARATORS = " -."
+# What may sit between two digit groups of one number: " ", "  ", " - ", "/", "_", or a line break.
+_GROUP_GAP = re.compile(r"[ \t\-./_]{1,3}|\r?\n")
 _ASCII_DIGITS = "0123456789"
 # Devanagari digits are rewritten to ASCII for scanning only. 1:1, so offsets are unchanged.
 _DIGIT_TRANSLATION = str.maketrans("०१२३४५६७८९", _ASCII_DIGITS)
@@ -40,7 +44,8 @@ CONF_DECOY = 0.2
 # When two candidates overlap, the higher priority wins (then the longer one).
 _PRIORITY = {
     "OTP": 100, "CVV": 95, "EXPIRY": 95, "ACCOUNT": 90, "EMAIL": 85, "UPI": 85,
-    "PAN": 80, "IFSC": 75, "PHONE+": 72, "CARD": 70, "AADHAAR": 60, "PHONE": 50,
+    "GSTIN": 82, "PAN": 80, "PASSPORT": 78, "VOTER_ID": 78, "DL": 76, "IFSC": 75, "VEHICLE": 74,
+    "DOB": 66, "PHONE+": 72, "CARD": 70, "AADHAAR": 60, "PHONE": 50,
 }  # fmt: skip
 
 
@@ -109,7 +114,7 @@ def normalise(scan: str) -> list[DigitRun]:
     digits: list[str] = []
     offsets: list[int] = []
     ends: list[int] = []
-    prev_end = -2
+    prev_end: int | None = None
 
     def flush() -> None:
         if digits:
@@ -119,8 +124,8 @@ def normalise(scan: str) -> list[DigitRun]:
             ends.clear()
 
     for m in _DIGIT_GROUP.finditer(scan):
-        # Same run only when exactly one separator character sits between two groups.
-        if not (m.start() - prev_end == 1 and scan[prev_end] in _SEPARATORS):
+        # Same run only when a short separator (see _GROUP_GAP) sits between two groups.
+        if prev_end is None or not _GROUP_GAP.fullmatch(scan[prev_end : m.start()]):
             flush()
         digits.append(m.group())
         offsets.extend(range(m.start(), m.end()))
@@ -140,8 +145,17 @@ _DECOY_WORDS = re.compile(
     r"(?<![a-z])(?:orders?|utr|txn|ref|invoices?|tracking|awb|uan|pf|tickets?"
     # Travel, insurance and courier references (added 12 Dec, measured with ml/decoy_check.py).
     r"|bookings?|trips?|rides?|pnr|claims?|polic(?:y|ies)|shipments?|consignments?"
-    r"|reservations?)"
-    r"(?:_?(?:id|ref|no|num|number))?(?![a-z])",
+    r"|reservations?"
+    # Receipts and payment references (added 16 Dec).
+    r"|transactions?|receipts?|challans?)"
+    r"(?:_?(?:id|ref|no|num|number))?(?![a-z])"
+    # Log and JSON field names only count with their id suffix: a bare "request" or "session"
+    # is ordinary prose, but request_id=... is an identifier.
+    r"|(?<![a-z])(?:request|trace|session|correlation|serial|batch|lot)_?(?:id|ref|no|num|number)(?![a-z])"
+    # The same words in Devanagari (Hindi and Hinglish written in Devanagari), no word-boundary
+    # test: Python's \w skips the vowel signs, so a boundary check would misfire.
+    r"|ऑर्डर|ऑडर|लेन-?देन|ट्रांज़ैक्शन|ट्रांजैक्शन|रेफरेंस|संदर्भ\s?(?:संख्या|नंबर)|बुकिंग"
+    r"|पॉलिसी|शिपमेंट|ट्रैकिंग|टिकट|रसीद|चालान|यूटीआर",
     re.IGNORECASE,
 )
 _PHONE_WORDS = re.compile(
@@ -195,7 +209,10 @@ def _card_action(text: str, start: int, end: int) -> tuple[str, float]:
 # --- Candidate detectors --------------------------------------------------------------------
 
 _AADHAAR_SHAPES = {(12,), (4, 4, 4), (4, 8)}
-_PHONE_SHAPES = {(10,), (5, 5), (12,), (2, 10), (2, 5, 5)}  # the 12/2-digit ones carry "91"
+# The 12/2-digit shapes carry "91"; the 11-digit ones carry a trunk "0" (09876543210).
+_PHONE_SHAPES = {
+    (10,), (5, 5), (12,), (2, 10), (2, 5, 5), (11,), (6, 5), (3, 3, 4), (4, 3, 3), (3, 4, 3),
+}  # fmt: skip
 _CARD_SHAPES = {(4, 4, 4, 4), (4, 6, 5), (4, 4, 4, 4, 3)}
 
 _NO_ALNUM = re.compile(r"[A-Za-z0-9_]")
@@ -374,10 +391,11 @@ _UPI = re.compile(
 )
 _PAN = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![A-Za-z0-9])")
 _IFSC = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{4}0[A-Za-z0-9]{6}(?![A-Za-z0-9])")
+_GSTIN = re.compile(r"(?<![A-Za-z0-9])[0-9]{2}[A-Za-z0-9]{13}(?![A-Za-z0-9])")
 
 
 def _pattern_candidates(text: str) -> list[_Candidate]:
-    """Email, UPI, PAN and IFSC: fixed formats, no context needed."""
+    """Email, UPI, PAN, IFSC and GSTIN: fixed formats, no context needed."""
     out: list[_Candidate] = []
     for pattern, validator, label, action, conf in (
         (_EMAIL, validators.is_email, "EMAIL", "masked", CONF_CHECKSUM_CONTEXT),
@@ -395,6 +413,110 @@ def _pattern_candidates(text: str) -> list[_Candidate]:
                 out.append(
                     _Candidate(Span(m.start(), m.end(), "UPI", CONF_ASK, "ask"), _PRIORITY["UPI"])
                 )
+    # GSTIN: with a correct check character it is masked; with a typo it is still hidden ("ask"),
+    # because the PAN of a sole proprietor sits inside it.
+    for m in _GSTIN.finditer(text):
+        if validators.is_gstin(m.group()):
+            span = Span(m.start(), m.end(), "GSTIN", CONF_CHECKSUM_CONTEXT, "masked")
+        elif validators.looks_like_gstin(m.group()):
+            span = Span(m.start(), m.end(), "GSTIN", CONF_ASK, "ask")
+        else:
+            continue
+        out.append(_Candidate(span, _PRIORITY["GSTIN"]))
+    return out
+
+
+# --- Passport, voter ID, driving licence, vehicle plate, date of birth -----------------------
+
+_PASSPORT_WORDS = re.compile(r"(?<![a-z])passport(?![a-z])|पासपोर्ट", re.IGNORECASE)
+_VOTER_WORDS = re.compile(r"(?<![a-z])(?:voter|epic|election)(?![a-z])|मतदाता|वोटर", re.IGNORECASE)
+_DOB_WORDS = re.compile(
+    r"(?<![a-z])(?:dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*(?:date|day)|born)(?![a-z])"
+    r"|जन्म\s?(?:तिथि|तारीख|दिनांक)?",
+    re.IGNORECASE,
+)
+_PASSPORT = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][0-9]{7}(?![A-Za-z0-9])")
+_VOTER_ID = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{3}[0-9]{7}(?![A-Za-z0-9])")
+_LICENCE = re.compile(
+    r"(?<![A-Za-z0-9])[A-Za-z]{2}[ \-]?[0-9]{2}[ \-]?(?:19|20)[0-9]{2}[ \-]?[0-9]{7}(?![A-Za-z0-9])"
+)
+_VEHICLE = re.compile(
+    r"(?<![A-Za-z0-9])(?:[A-Za-z]{2}[ \-]?[0-9]{1,2}[ \-]?[A-Za-z]{1,3}[ \-]?[0-9]{4}"
+    r"|[0-9]{2}[ \-]?BH[ \-]?[0-9]{4}[ \-]?[A-Za-z]{1,2})(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_DATE_NUMERIC = re.compile(
+    r"(?<![0-9/\-.])([0-9]{1,2})([/\-.])([0-9]{1,2})\2([0-9]{4}|[0-9]{2})(?![0-9])"
+)
+_DATE_ISO = re.compile(r"(?<![0-9])([0-9]{4})-([0-9]{2})-([0-9]{2})(?![0-9])")
+_DATE_WORDS = re.compile(
+    r"(?<![0-9])([0-9]{1,2})(?:st|nd|rd|th)?[ \-]+(" + "|".join(_MONTHS) + r")[a-z]*\.?,?[ \-]+"
+    r"([0-9]{4})(?![0-9])",
+    re.IGNORECASE,
+)
+
+
+def _plausible_date(day: int, month: int, year: int) -> bool:
+    """A real calendar date in the last ~125 years (days checked loosely: up to 31)."""
+    return 1 <= day <= 31 and 1 <= month <= 12 and 1900 <= year <= 2026
+
+
+def _date_matches(scan: str) -> list[tuple[int, int]]:
+    """(start, end) of every plausible date in ``scan``, in any of the common written forms."""
+    found = []
+    for m in _DATE_NUMERIC.finditer(scan):
+        a, b, y = int(m.group(1)), int(m.group(3)), m.group(4)
+        year = int(y) if len(y) == 4 else 1900 + int(y)  # two-digit years only next to "DOB"
+        # Day-month or month-day order: either reading must be a real date.
+        if _plausible_date(a, b, year) or _plausible_date(b, a, year):
+            found.append(m.span())
+    for m in _DATE_ISO.finditer(scan):
+        if _plausible_date(int(m.group(3)), int(m.group(2)), int(m.group(1))):
+            found.append(m.span())
+    for m in _DATE_WORDS.finditer(scan):
+        if _plausible_date(int(m.group(1)), 1, int(m.group(3))):
+            found.append(m.span())
+    return found
+
+
+def _id_candidates(scan: str) -> list[_Candidate]:
+    """Passport and voter ID (only next to their keyword), driving licence and vehicle plate
+    (a real state code is enough) and date of birth (only next to a birth word).
+
+    A bare ``A1234567`` or ``ABC1234567`` is too common a code shape to hide on its own."""
+    out: list[_Candidate] = []
+
+    def add(label: str, start: int, end: int, conf: float) -> None:
+        out.append(_Candidate(Span(start, end, label, conf, "masked"), _PRIORITY[label]))
+
+    for pattern, validator, words, label in (
+        (_PASSPORT, validators.is_passport, _PASSPORT_WORDS, "PASSPORT"),
+        (_VOTER_ID, validators.is_voter_id, _VOTER_WORDS, "VOTER_ID"),
+    ):
+        for m in pattern.finditer(scan):
+            if validator(m.group()) and _nearest_distance(words, scan, m.start(), m.end()) < float(
+                "inf"
+            ):
+                add(label, m.start(), m.end(), CONF_CHECKSUM_CONTEXT)
+    for m in _LICENCE.finditer(scan):
+        if validators.is_driving_licence(m.group()):
+            add("DL", m.start(), m.end(), CONF_PATTERN)
+    for m in _VEHICLE.finditer(scan):
+        if validators.is_vehicle_number(m.group()):
+            add("VEHICLE", m.start(), m.end(), CONF_PATTERN)
+    # Each birth word claims the ONE date nearest to it (within the window), so "DOB 12/05/1990,
+    # order dated 12/05/2026" hides only the first date.
+    dates = _date_matches(scan)
+    for word in _DOB_WORDS.finditer(scan):
+
+        def gap(d: tuple[int, int], w: re.Match[str] = word) -> int:
+            return w.start() - d[1] if d[1] <= w.start() else max(0, d[0] - w.end())
+
+        near = [d for d in dates if gap(d) <= CONTEXT_WINDOW]
+        if near:
+            start, end = min(near, key=gap)
+            add("DOB", start, end, CONF_PATTERN)
     return out
 
 
@@ -410,12 +532,22 @@ def find_spans(text: str) -> list[Span]:
     candidates = (
         _keyword_candidates(scan, runs)
         + _pattern_candidates(scan)
+        + _id_candidates(scan)
         + _number_candidates(text, scan, runs)
     )
     # Greedy overlap resolution: highest priority first, then longest, then earliest.
     candidates.sort(key=lambda c: (-c.priority, -(c.span.end - c.span.start), c.span.start))
+    # ``accepted`` stays sorted by start and never overlaps, so a new span can only collide with
+    # its two neighbours: bisect finds them in O(log n) instead of comparing with every span
+    # (the old check took seconds on 100k-character gateway prompts).
     accepted: list[Span] = []
+    starts: list[int] = []
     for c in candidates:
-        if all(c.span.end <= s.start or c.span.start >= s.end for s in accepted):
-            accepted.append(c.span)
-    return sorted(accepted, key=lambda s: s.start)
+        span = c.span
+        i = bisect.bisect_left(starts, span.start)
+        clear_before = i == 0 or accepted[i - 1].end <= span.start
+        clear_after = i == len(starts) or span.end <= starts[i]
+        if clear_before and clear_after:
+            accepted.insert(i, span)
+            starts.insert(i, span.start)
+    return accepted

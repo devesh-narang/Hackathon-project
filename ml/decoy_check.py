@@ -47,6 +47,27 @@ TEMPLATES = [
 ]
 
 
+# The same measurement for Devanagari wording and log / JSON field names (added 16 Dec). Written
+# from the kinds of messages Hindi-speaking customers send, not from the test set's templates.
+TEMPLATES_DEVANAGARI = [
+    "ऑर्डर नंबर {ID} अभी तक नहीं आया",
+    "मेरा लेन-देन {ID} फेल हो गया, पैसा कट गया",
+    "ट्रांजैक्शन आईडी {ID} का रिफंड कब मिलेगा?",
+    "बुकिंग {ID} कैंसिल हो गई",
+    "रेफरेंस नंबर {ID} पर अपडेट चाहिए",
+    "पॉलिसी नंबर {ID} रिन्यू करनी है",
+    "शिपमेंट {ID} अभी तक डिस्पैच नहीं हुआ",
+    "रसीद नंबर {ID} खो गई है",
+    "ऑर्डर {ID} के लिए आधार नंबर {AADHAAR} दिया था",
+    "आधार {AADHAAR} से बुकिंग {ID} कन्फर्म करें",
+    "आधार {AADHAAR} verify हुआ, ट्रांजैक्शन {ID} शुरू करो",
+    "request_id={ID} latency=120ms status=502",
+    '{"trace_id": "{ID}", "level": "error"}',
+    "session_id: {ID} | user logged out",
+    "receipt_no {ID}, amount paid",
+]
+
+
 def _aadhaar_like_decoy(fake: Faker) -> str:
     # The hardest decoy: 12 digits that pass Verhoeff, exactly like an Aadhaar number.
     while True:
@@ -55,12 +76,12 @@ def _aadhaar_like_decoy(fake: Faker) -> str:
             return digits
 
 
-def build(seed: int = SEED, n: int = ROWS) -> list[dict]:
+def build(seed: int = SEED, n: int = ROWS, templates: list[str] | None = None) -> list[dict]:
     rng = random.Random(seed)
     fake = Faker(rng, partition="heldout")
     rows = []
     for _ in range(n):
-        template = rng.choice(TEMPLATES)
+        template = rng.choice(TEMPLATES if templates is None else templates)
         decoy = _aadhaar_like_decoy(fake)
         aadhaar = fake.aadhaar()
         text = template.replace("{ID}", decoy).replace("{AADHAAR}", aadhaar)
@@ -100,4 +121,5 @@ def measure(rows: list[dict]) -> dict:
 
 
 if __name__ == "__main__":
-    print(measure(build()))
+    print("latin     ", measure(build()))
+    print("devanagari", measure(build(templates=TEMPLATES_DEVANAGARI)))

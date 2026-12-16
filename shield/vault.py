@@ -16,7 +16,13 @@ from collections.abc import Callable
 TTL_SECONDS = 30 * 60
 MAX_VAULTS = 10_000  # hard cap so the process cannot be filled with vaults; oldest go first
 
-_PLACEHOLDER = re.compile(r"\[([A-Z][A-Z_]*_[0-9]+)\]")
+# What an AI may send back instead of "[AADHAAR_1]": any case, a space or dash for the underscore,
+# markdown-escaped brackets, or no brackets at all (then only "AADHAAR_1", so that ordinary words
+# like "pan 1" are left alone). Only placeholders that really are in the vault are swapped.
+_LOOSE_PLACEHOLDER = re.compile(
+    r"\\?\[\s*([A-Za-z]+(?:_[A-Za-z]+)*)[\s_\\\-]*([0-9]+)\s*\\?\]"  # bracketed
+    r"|(?<![A-Za-z0-9_])([A-Za-z]+(?:_[A-Za-z]+)*)_([0-9]+)(?![A-Za-z0-9_])"  # bare LABEL_N
+)
 _NUMERIC_LABELS = {"AADHAAR", "CARD", "ACCOUNT", "OTP", "CVV"}
 
 
@@ -34,8 +40,10 @@ def canonical_value(label: str, value: str) -> str:
         return re.sub(r"[^0-9]", "", value)
     if label == "PHONE":
         return re.sub(r"[^0-9]", "", value)[-10:]
-    if label in {"PAN", "UPI", "EMAIL", "IFSC"}:
+    if label in {"PAN", "UPI", "EMAIL", "IFSC", "GSTIN", "PASSPORT", "VOTER_ID"}:
         return value.strip().lower()
+    if label in {"VEHICLE", "DL"}:
+        return re.sub(r"[\s\-]", "", value).lower()  # "MH 12 AB 1234" is "MH12AB1234"
     return " ".join(value.split()).casefold()
 
 
@@ -68,13 +76,14 @@ class Vault:
 
         def swap(m: re.Match[str]) -> str:
             nonlocal count
-            value = self._value_by_placeholder.get(f"[{m.group(1)}]")
+            label, number = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+            value = self._value_by_placeholder.get(f"[{label.upper()}_{int(number)}]")
             if value is None:
                 return m.group(0)  # not ours: leave it alone
             count += 1
             return value
 
-        return _PLACEHOLDER.sub(swap, text), count
+        return _LOOSE_PLACEHOLDER.sub(swap, text), count
 
     def __len__(self) -> int:
         return len(self._value_by_placeholder)

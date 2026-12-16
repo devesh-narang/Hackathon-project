@@ -236,9 +236,11 @@ export function Locker() {
   }, [pendingRerun])
 
   // The GPU model sleeps when nobody uses it, and every /api/health call wakes it (and bills
-  // for it). The page asks once when it opens, so the model is ready (about 25 s) by the time
-  // a judge presses Cover it. The keep-alive above then holds it up while the tab is in use,
-  // and it sleeps about 5 minutes after the tab closes.
+  // for it). It is woken by the first real interaction (a click, key press, touch, scroll or
+  // mouse move), so a crawler or a link preview that only loads the page never starts the GPU.
+  // The model is ready about 25 s later, usually by the time a judge presses Cover it. The
+  // keep-alive above then holds it up while the tab is in use, and it sleeps about 5 minutes
+  // after the tab closes.
   function wakeEarly() {
     if (wakeRef.current) return
     setEngaged(true)
@@ -250,7 +252,13 @@ export function Locker() {
   }
 
   useEffect(() => {
-    wakeEarly()
+    const events = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'] as const
+    const first = () => {
+      events.forEach((name) => window.removeEventListener(name, first))
+      wakeEarly()
+    }
+    events.forEach((name) => window.addEventListener(name, first, { passive: true }))
+    return () => events.forEach((name) => window.removeEventListener(name, first))
     // Once, when the page opens: wakeEarly() only asks the first time it is called.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -431,7 +439,7 @@ export function Locker() {
                   : 'The AI model did not wake in time: rules only. Try again in a minute.'}
               </p>
             )}
-            {result?.isMock && <p className="note">The server cannot be reached: this is a stored example.</p>}
+            {result?.isMock && <p className="note">The server cannot be reached, so this copy was made in your browser. It finds IDs, but only the sample texts get names and addresses covered.</p>}
           </div>
           <div className="pane-foot">
             {result ? (
@@ -440,7 +448,7 @@ export function Locker() {
                   {covered} covered
                   {kept > 0 && ` · ${kept} left alone`}
                   {' · '}
-                  {formatLatency(result.data.latency_ms)}
+                  {result.isMock ? 'made in your browser' : formatLatency(result.data.latency_ms)}
                   {result.data.fallback_used && ' · rules only'}
                 </span>
                 <button type="button" className="btn-quiet" onClick={() => void handleCopy()}>

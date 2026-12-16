@@ -29,7 +29,7 @@ synthetic; the Aadhaar numbers are made up but pass the Verhoeff checksum.
 
 | Caught by | Types |
 |---|---|
-| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, IFSC (kept by default) |
+| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, GSTIN (with its checksum and the PAN inside it), passport and voter ID (only next to their keyword), driving licence, vehicle plate, date of birth (only next to a birth word), IFSC (kept by default) |
 | Fine-tuned model (Qwen3.5-2B + LoRA) | Names, addresses, dates of birth, and numbers the rules cannot decide alone |
 | Deliberately **not** hidden | Order IDs, UTRs, PF UANs, ticket numbers: they look like Aadhaar or account numbers, but hiding them breaks support work |
 
@@ -58,13 +58,43 @@ text ──► fine-tuned model ───┘     (rules win on structured IDs; t
 
 ## Three ways to use it
 
-1. **Web playground**: paste text, pick rules-only or the AI model, see what was hidden (`web/`).
+1. **Web playground**: paste text, press *Cover it*, see what was hidden. It uses the rules plus
+   the AI model; if the model is asleep the first answer comes from the rules alone and updates
+   by itself (`web/`).
 2. **Desktop tray app** for Windows: select text anywhere, press `Ctrl+Alt+M` to mask it and
    `Ctrl+Alt+R` to restore; a clipboard guard warns when you copy personal data. Runs fully
    offline (`desktop/`, see its README).
 3. **OpenAI-compatible gateway**: point any OpenAI client at `/v1/chat/completions`; prompts are
    masked before they leave, and the reply is restored on the way back. The gateway currently
    masks with the rules only (IDs, phones, emails, UPI, accounts), not names and addresses.
+
+### In a terminal or a pre-commit hook
+
+The engine is a plain Python package with no dependencies, so it installs from the repository
+and runs offline (rules and checksums only; no model, nothing leaves your machine):
+
+```
+pip install git+https://github.com/devesh-narang/obscura-india
+obscura-india scan src/ logs/          # exit 1 if a real-looking Aadhaar, PAN, card, GSTIN,
+                                       # account number or CVV is found; prints file:line only
+obscura-india mask ticket.txt          # a copy with personal data hidden ([AADHAAR:19d8])
+obscura-india mask --preset ai_prompt ticket.txt   # [AADHAAR_1] style placeholders
+```
+
+`scan` never prints the value it found. Put `obscura: allow` in a comment on a line to let a
+made-up value through (for example a test fixture). To block such values at commit time, add this
+to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/devesh-narang/obscura-india
+    rev: main        # pin a tag or commit in real use
+    hooks:
+      - id: obscura-india-scan
+```
+
+There is no `restore` command: the vault of real values lives in memory only and never on disk, so
+the round trip is available through the API, the gateway and the Python package.
 
 ## Results
 
@@ -133,7 +163,10 @@ npm run dev                                                    # playground on h
 ```
 
 Without `MODEL_URL` the API runs rules only (`fallback_used: true` in AI mode). To use the
-fine-tuned model, set `MODEL_URL` to the Modal endpoint (see `deploy/README.md`).
+fine-tuned model, set `MODEL_URL` to the Modal endpoint (see `deploy/README.md`). The GPU costs
+money while it is awake, so the API stops waking it after 25 minutes in any hour or 90 in any day
+(`GPU_BUDGET_MIN_PER_HOUR`, `GPU_BUDGET_MIN_PER_DAY`; `0` removes the cap) and answers from the
+rules alone until the window rolls over.
 
 Checks: `pytest -q` and `ruff check .` (backend), `npm run build` (web).
 
@@ -181,7 +214,7 @@ The contract is in [`shared/contract.md`](shared/contract.md). In short:
 | Templates | **Invent** (`ml/adaption_templates.py`) | Four jobs. Pilot 196/200, main 853/900 and Devanagari/names 586/600 valid templates went into v1 (1,635). A "hard cases" job (2,793/3,000 valid) went into v2. |
 | Labels kept exact | **Raw upload** (`processing_mode="raw"`) | 12,979 rows (v1) and 35,176 rows (v2) uploaded unchanged; a download matched the probe upload row for row. Uploads cost 0 credits. |
 | Fine-tune | **AutoScientist** (instruction format, LoRA, `batch_size: "max"`) | v1: 3 iterations, 105 min, best win rate 55.0%. v2: 66 min, win rate 56.7%. |
-| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (4.3% left visible against 2.4% for v1 in the same run), so v1 is the one served. |
+| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (4.3% left visible against 2.9% for v1, see the table above), so v1 is the one served. |
 
 Published on Hugging Face (cards in [`ml/publish/`](ml/publish/), uploaded by
 [`ml/publish_hf.py`](ml/publish_hf.py)):
@@ -206,8 +239,8 @@ The live site runs this engine.
 
 What to try, top to bottom:
 
-1. **The demo** opens with a Hinglish KYC ticket and the copy the engine makes of it. Keep
-   press *Cover it*: each value turns into a locker number such as
+1. **The demo** opens with a Hinglish KYC ticket and the copy the engine makes of it. Then
+   press *Cover it* (or `Ctrl`+`Enter`): each value turns into a locker number such as
    `[AADHAAR_1]`. If the model was asleep, the first copy comes from the rules alone and updates
    by itself when the model is ready (about 25 seconds).
 2. **Pick *Order ID that looks like an Aadhaar*.** The Aadhaar is covered; the order number is

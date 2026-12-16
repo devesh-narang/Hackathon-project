@@ -101,14 +101,45 @@ app.add_middleware(
 
 
 class RedactRequest(BaseModel):
-    text: str = Field(max_length=4000)
-    mode: Literal["regex", "finetuned"]
-    preset: Literal["ai_prompt", "support_screen", "log_file"]
+    # The example below (shown in /docs "Try it out") uses mode "regex": rules only, so trying the
+    # docs never wakes the paid GPU model. The values are made up; the Aadhaar passes its checksum.
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "text": "Mera aadhaar 2341 2341 2346 hai, PAN ABCPE1234F. Refund bhejo.",
+                    "mode": "regex",
+                    "preset": "ai_prompt",
+                }
+            ]
+        }
+    }
+
+    text: str = Field(max_length=4000, description="The text to cover. At most 4,000 characters.")
+    mode: Literal["regex", "finetuned"] = Field(
+        description="`regex`: rules and checksums only (instant). `finetuned`: rules plus the AI "
+        "model, which also finds names and addresses; falls back to the rules if it is asleep."
+    )
+    preset: Literal["ai_prompt", "support_screen", "log_file"] = Field(
+        description="`ai_prompt`: `[AADHAAR_1]` placeholders you can restore. `support_screen`: "
+        "masked like `XXXX XXXX 2346`. `log_file`: `[AADHAAR:19d8]`, no vault."
+    )
 
 
 class RestoreRequest(BaseModel):
-    text: str
-    vault_id: str
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "text": "Noted [AADHAAR_1] and [PAN_1].",
+                    "vault_id": "vault_paste_the_vault_id_from_/api/redact",
+                }
+            ]
+        }
+    }
+
+    text: str = Field(description="Text that contains placeholders such as `[AADHAAR_1]`.")
+    vault_id: str = Field(description="The `vault_id` returned by `/api/redact` (kept 30 minutes).")
 
 
 class CompareRequest(BaseModel):
@@ -188,7 +219,9 @@ class ModelRateLimiter:
         now = time.monotonic() if now is None else now
         with self._lock:
             if len(self._calls) >= self.max_clients and key not in self._calls:
-                self._calls.clear()  # crude bound on memory; only resets counters
+                # Memory bound: drop the OLDEST client, never everyone (clearing all would let a
+                # flood of made-up keys reset every real visitor's counter).
+                del self._calls[next(iter(self._calls))]
             calls = self._calls.setdefault(key, deque())
             while calls and now - calls[0] >= self.window_s:
                 calls.popleft()
@@ -199,6 +232,12 @@ class ModelRateLimiter:
 
 
 MODEL_LIMITER = ModelRateLimiter(limit=int(os.environ.get("MODEL_RATE_LIMIT_PER_MIN", "30")))
+# One shared counter for everybody. The per-client key comes from a header a caller can forge, so
+# this is the cap that holds however many addresses are claimed (the GPU budget in shield.model
+# is the final backstop on minutes awake).
+GLOBAL_MODEL_LIMITER = ModelRateLimiter(
+    limit=int(os.environ.get("MODEL_RATE_LIMIT_GLOBAL_PER_MIN", "120")), max_clients=1
+)
 
 
 def _client_key(request: Request) -> str:
@@ -211,21 +250,23 @@ def _client_key(request: Request) -> str:
 
 def _redact(text: str, mode: str, preset: str, request: Request) -> dict:
     """engine.redact, with the model call rate-limited per client."""
-    if mode == "finetuned" and not MODEL_LIMITER.allow(_client_key(request)):
+    if mode == "finetuned" and not (
+        MODEL_LIMITER.allow(_client_key(request)) and GLOBAL_MODEL_LIMITER.allow("*")
+    ):
         result = engine.redact(text, "regex", preset).to_dict()
         result["fallback_used"] = True
         return result
     return engine.redact(text, mode, preset).to_dict()
 
 
-@app.post("/api/redact")
+@app.post("/api/redact", summary="Cover personal data in a text")
 def redact(body: RedactRequest, request: Request):
     # mode="finetuned" also asks the model (MODEL_URL). If it is unset, waking up, slower than
     # 8 s, unusable or rate-limited, the rules answer alone and fallback_used is true.
     return _redact(body.text, body.mode, body.preset, request)
 
 
-@app.post("/api/restore")
+@app.post("/api/restore", summary="Put the real values back into a reply")
 def restore(body: RestoreRequest):
     try:
         return engine.restore(body.text, body.vault_id).to_dict()

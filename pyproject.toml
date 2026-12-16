@@ -12,6 +12,10 @@ license-files = ["LICENSE"]
 # The shield engine has no runtime dependencies; the API's are in requirements.txt.
 dependencies = []
 
+[project.scripts]
+# `obscura-india mask` and `obscura-india scan` (shield/cli.py); also `python -m shield`.
+obscura-india = "shield.cli:main"
+
 [tool.setuptools.packages.find]
 # Only the engine is installable. api/ and ml/ run from the repo root.
 include = ["shield*"]
