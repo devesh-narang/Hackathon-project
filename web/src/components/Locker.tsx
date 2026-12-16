@@ -10,10 +10,12 @@ import {
   type ModelStatus,
   type RedactRequest,
   type RedactResponse,
+  type ReplyCheck,
   type SampleItem,
   type Span,
 } from '@/api'
 import { HINGLISH_SAMPLE_TEXT, SAMPLE_COPY } from '@/components/landing/sampleText'
+import { engineSupported, loadEngine, redactLocally, restoreLocally } from '@/engine/engineClient'
 import samplesJson from '@/mock/samples.json'
 
 // The five demo texts. This file is identical to shared/examples/samples.json, which
@@ -34,7 +36,8 @@ const KEEP_AWAKE_IDLE_MS = 2 * 60_000
 // restorable). The other forms belong to the API's other presets and are drawn the same way.
 const COVER_PATTERN = /(\[[A-Z][A-Z0-9_]*(?:_\d+|:[a-zA-Z0-9_-]+)?\]|X{2,}(?:[ -]?X+)*[ -]?\d{4})/g
 const TOKEN_PARTS = /^\[([A-Z][A-Z0-9_]*?)((?:_\d+|:[a-zA-Z0-9_-]+)?)\]$/
-const PLACEHOLDER = /\[[A-Z]+_\d+\]/g
+// A label can hold underscores (VOTER_ID, API_KEY), so [API_KEY_1] must match too.
+const PLACEHOLDER = /\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g
 
 function countChars(value: string): number {
   // The API counts Python characters (code points), so Devanagari is not over-counted.
@@ -90,12 +93,31 @@ function Plates({ text }: { text: string }) {
  * back from the vault. Real values appear only here, in the output the user asked for
  * (AGENTS.md section 7).
  */
-function Putback({ vaultId, maskedText }: { vaultId: string; maskedText: string }) {
+/** Plain sentences about what the AI's reply did with the locker numbers (never a value). */
+function replyNotes(check: ReplyCheck): string[] {
+  const notes: string[] = []
+  if (check.placeholders_total > 0) {
+    notes.push(`The reply used ${check.placeholders_used} of ${check.placeholders_total} locker numbers.`)
+  }
+  if (check.unused.length > 0) notes.push(`Not mentioned: ${check.unused.join(', ')}.`)
+  if (check.unknown.length > 0) notes.push(`Locker numbers we never gave: ${check.unknown.join(', ')}.`)
+  if (check.new_values.length > 0) {
+    const labels = Array.from(new Set(check.new_values.map((v) => v.label.toLowerCase())))
+    const n = check.new_values.length
+    notes.push(
+      `${n} new ${n === 1 ? 'value that looks' : 'values that look'} like personal data (${labels.join(', ')}) appeared in the reply. Check it before you use it.`,
+    )
+  }
+  return notes
+}
+
+function Putback({ vaultId, maskedText, local }: { vaultId: string; maskedText: string; local?: boolean }) {
   // A plausible AI reply that reuses the locker numbers, so the demo works with one click.
   const numbers = Array.from(new Set(maskedText.match(PLACEHOLDER) ?? []))
   const example = numbers.length ? `Noted ${numbers.join(', ')}. We will follow up.` : maskedText
   const [reply, setReply] = useState(example)
   const [restored, setRestored] = useState<string | null>(null)
+  const [check, setCheck] = useState<ReplyCheck | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -103,6 +125,19 @@ function Putback({ vaultId, maskedText }: { vaultId: string; maskedText: string 
     setBusy(true)
     setError(null)
     try {
+      if (local) {
+        // The vault lives in this page's engine, so the values never leave the device.
+        const data = await restoreLocally(reply, vaultId)
+        if (data === null) {
+          setRestored(null)
+          setCheck(null)
+          setError('These values expired after 30 minutes. Cover the text again.')
+          return
+        }
+        setRestored(data.restored_text)
+        setCheck(data.reply_check ?? null)
+        return
+      }
       const res = await restoreText({ text: reply, vault_id: vaultId })
       if (res.isMock) {
         setRestored(null)
@@ -110,8 +145,10 @@ function Putback({ vaultId, maskedText }: { vaultId: string; maskedText: string 
         return
       }
       setRestored(res.data.restored_text)
+      setCheck(res.data.reply_check ?? null)
     } catch (err) {
       setRestored(null)
+      setCheck(null)
       setError(
         err instanceof ApiRequestError && err.code === 'vault_not_found'
           ? 'These values expired after 30 minutes. Cover the text again.'
@@ -146,6 +183,11 @@ function Putback({ vaultId, maskedText }: { vaultId: string; maskedText: string 
             {restored}
           </p>
         )}
+        {restored !== null && check && replyNotes(check).length > 0 && (
+          <p role="status" className="note">
+            {replyNotes(check).join(' ')}
+          </p>
+        )}
       </div>
     </details>
   )
@@ -156,6 +198,8 @@ interface Result {
   isMock: boolean
   /** Changes on every result, so the plates turn over again. */
   run: number
+  /** Covered on this device by the in-browser engine: nothing was sent anywhere. */
+  local?: boolean
 }
 
 /** The demo: pick or paste a text, cover it, copy what the AI should get, put the values back. */
@@ -172,6 +216,8 @@ export function Locker() {
   const [copied, setCopied] = useState(false)
   const wakeRef = useRef<Promise<void> | null>(null)
   const [engaged, setEngaged] = useState(false)
+  // The in-browser engine: off, loading (first use), ready, or failed.
+  const [local, setLocal] = useState<'off' | 'loading' | 'ready' | 'failed'>('off')
   const lastActive = useRef(0)
   const copyTimer = useRef<number | null>(null)
   const runs = useRef(0)
@@ -311,6 +357,19 @@ export function Locker() {
     setCopied(false)
   }
 
+  function toggleLocal(on: boolean) {
+    if (!on) {
+      setLocal('off')
+      return
+    }
+    setLocal('loading')
+    setEngaged(false) // stop keeping the GPU model awake: nothing will be sent to the server
+    loadEngine().then(
+      () => setLocal('ready'),
+      () => setLocal('failed'),
+    )
+  }
+
   function pickSample(id: string) {
     const sample = SAMPLES.find((s) => s.id === id)
     if (sample) changeText(sample.text)
@@ -326,11 +385,26 @@ export function Locker() {
       return
     }
     setBusy(true)
-    setEngaged(true)
     setError(null)
     setPendingRerun(null)
     setWaitFailed(false)
     setCopied(false)
+    if (local === 'loading' || local === 'ready') {
+      try {
+        // Waits for the engine if it is still loading; no request leaves the page.
+        const data = await redactLocally(text)
+        runs.current += 1
+        setResult({ data, isMock: false, run: runs.current, local: true })
+        setLocal('ready')
+      } catch {
+        setLocal('failed')
+        setError('The in-browser engine could not run. Switch it off to use the server.')
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
+    setEngaged(true)
     const request: RedactRequest = { text, mode: 'finetuned', preset: 'ai_prompt' }
     try {
       // Ask the server to start waking the model first (that call never blocks), so a sleeping
@@ -441,11 +515,29 @@ export function Locker() {
               {error}
             </p>
           )}
+          {local !== 'off' && (
+            <p role="status" className="px-[18px] pb-3 text-[15px] text-ink-2">
+              {local === 'loading' && 'Loading the engine into this page, about 14 MB, once. After that it works offline.'}
+              {local === 'ready' && 'Runs on this device: rules only, so no names or addresses. Nothing you type is sent anywhere.'}
+              {local === 'failed' && 'The in-browser engine could not load. Switch it off to use the server.'}
+            </p>
+          )}
           <div className="pane-foot">
             <span className={overLimit ? 'num font-semibold text-alert' : 'num'}>
               {chars.toLocaleString()} / {MAX_CHARS.toLocaleString()}
             </span>
-            <span className="flex items-center gap-3">
+            <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+              {engineSupported() && (
+                <label className="inline-flex cursor-pointer items-center gap-2 text-[15px] text-ink-2">
+                  <input
+                    type="checkbox"
+                    className="size-4 cursor-pointer accent-[var(--accent-deep)]"
+                    checked={local === 'loading' || local === 'ready'}
+                    onChange={(e) => toggleLocal(e.target.checked)}
+                  />
+                  Run in this browser
+                </label>
+              )}
               {text && (
                 <button type="button" className="btn-quiet" onClick={() => changeText('')}>
                   Clear
@@ -499,8 +591,12 @@ export function Locker() {
                   {covered} covered
                   {kept > 0 && ` · ${kept} left alone`}
                   {' · '}
-                  {result.isMock ? 'made in your browser' : formatLatency(result.data.latency_ms)}
-                  {result.data.fallback_used && ' · rules only'}
+                  {result.local
+                    ? `${formatLatency(result.data.latency_ms)} on this device · rules only`
+                    : result.isMock
+                      ? 'made in your browser'
+                      : formatLatency(result.data.latency_ms)}
+                  {!result.local && result.data.fallback_used && ' · rules only'}
                 </span>
                 <button type="button" className="btn-quiet" onClick={() => void handleCopy()}>
                   {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
@@ -538,7 +634,12 @@ export function Locker() {
       )}
 
       {result?.data.vault_id && !result.isMock && (
-        <Putback key={result.data.vault_id} vaultId={result.data.vault_id} maskedText={result.data.masked_text} />
+        <Putback
+          key={result.data.vault_id}
+          vaultId={result.data.vault_id}
+          maskedText={result.data.masked_text}
+          local={result.local}
+        />
       )}
     </div>
   )

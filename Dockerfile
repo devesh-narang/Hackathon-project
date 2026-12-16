@@ -10,6 +10,8 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
+# The in-browser engine is the same Python as the server's: the build copies shield/ into the page.
+COPY shield/ /shield/
 # VITE_API_URL is left unset on purpose: the page then calls /api/... on the server it came from.
 RUN npm run build
 

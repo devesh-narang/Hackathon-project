@@ -20,10 +20,11 @@ neither (or a tie) -> ``ask``.
 from __future__ import annotations
 
 import bisect
+import datetime
 import re
 from dataclasses import dataclass
 
-from . import validators
+from . import apikeys, validators
 
 CONTEXT_WINDOW = 30  # characters either side of a number searched for context words
 _MAX_RUN_DIGITS = 19  # longest number we look for (card); also bounds the sub-run search
@@ -43,10 +44,14 @@ CONF_DECOY = 0.2
 
 # When two candidates overlap, the higher priority wins (then the longer one).
 _PRIORITY = {
-    "OTP": 100, "CVV": 95, "EXPIRY": 95, "ACCOUNT": 90, "EMAIL": 85, "UPI": 85,
+    "OTP": 100, "API_KEY": 98, "CVV": 95, "EXPIRY": 95, "ACCOUNT": 90, "EMAIL": 85, "UPI": 85,
     "GSTIN": 82, "PAN": 80, "PASSPORT": 78, "VOTER_ID": 78, "DL": 76, "IFSC": 75, "VEHICLE": 74,
     "DOB": 66, "PHONE+": 72, "CARD": 70, "AADHAAR": 60, "PHONE": 50,
 }  # fmt: skip
+
+
+# Every label the rules can produce (PHONE+ is an internal priority tier, not a label).
+LABELS = frozenset(_PRIORITY) - {"PHONE+"} | {"NAME", "ADDRESS"}
 
 
 @dataclass(frozen=True)
@@ -184,6 +189,11 @@ def _nearest_distance(pattern: re.Pattern[str], text: str, start: int, end: int)
         if distance <= CONTEXT_WINDOW:
             best = min(best, distance)
     return best
+
+
+def _has_keyword_near(pattern: re.Pattern[str], text: str, start: int, end: int) -> bool:
+    """True if a word from ``pattern`` sits within the context window of the span."""
+    return _nearest_distance(pattern, text, start, end) <= CONTEXT_WINDOW
 
 
 def _aadhaar_action(text: str, start: int, end: int) -> tuple[str, float]:
@@ -426,6 +436,15 @@ def _pattern_candidates(text: str) -> list[_Candidate]:
     return out
 
 
+def _api_key_candidates(scan: str) -> list[_Candidate]:
+    """API keys and secret tokens (shield/apikeys.py). They outrank every number rule, so a run of
+    digits inside a key is never reported on its own."""
+    return [
+        _Candidate(Span(start, end, "API_KEY", conf, "masked"), _PRIORITY["API_KEY"])
+        for start, end, conf in apikeys.find_api_keys(scan)
+    ]
+
+
 # --- Passport, voter ID, driving licence, vehicle plate, date of birth -----------------------
 
 _PASSPORT_WORDS = re.compile(r"(?<![a-z])passport(?![a-z])|पासपोर्ट", re.IGNORECASE)
@@ -457,9 +476,14 @@ _DATE_WORDS = re.compile(
 )
 
 
+def _this_year() -> int:
+    """The current year (its own function so a test can move the clock)."""
+    return datetime.date.today().year
+
+
 def _plausible_date(day: int, month: int, year: int) -> bool:
-    """A real calendar date in the last ~125 years (days checked loosely: up to 31)."""
-    return 1 <= day <= 31 and 1 <= month <= 12 and 1900 <= year <= 2026
+    """A real calendar date from 1900 up to this year (days checked loosely: up to 31)."""
+    return 1 <= day <= 31 and 1 <= month <= 12 and 1900 <= year <= _this_year()
 
 
 def _date_matches(scan: str) -> list[tuple[int, int]]:
@@ -495,9 +519,7 @@ def _id_candidates(scan: str) -> list[_Candidate]:
         (_VOTER_ID, validators.is_voter_id, _VOTER_WORDS, "VOTER_ID"),
     ):
         for m in pattern.finditer(scan):
-            if validator(m.group()) and _nearest_distance(words, scan, m.start(), m.end()) < float(
-                "inf"
-            ):
+            if validator(m.group()) and _has_keyword_near(words, scan, m.start(), m.end()):
                 add(label, m.start(), m.end(), CONF_CHECKSUM_CONTEXT)
     for m in _LICENCE.finditer(scan):
         if validators.is_driving_licence(m.group()):
@@ -533,6 +555,7 @@ def find_spans(text: str) -> list[Span]:
         _keyword_candidates(scan, runs)
         + _pattern_candidates(scan)
         + _id_candidates(scan)
+        + _api_key_candidates(scan)
         + _number_candidates(text, scan, runs)
     )
     # Greedy overlap resolution: highest priority first, then longest, then earliest.

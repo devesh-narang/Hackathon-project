@@ -54,9 +54,19 @@ export interface RestoreRequest {
   vault_id: string
 }
 
+/** What the AI's reply did with the locker numbers. Names and positions only, never a value. */
+export interface ReplyCheck {
+  placeholders_total: number
+  placeholders_used: number
+  unused: string[]
+  unknown: string[]
+  new_values: { label: string; start: number; end: number }[]
+}
+
 export interface RestoreResponse {
   restored_text: string
   replaced: number
+  reply_check?: ReplyCheck
 }
 
 export interface ApiResult<T> {

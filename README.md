@@ -29,11 +29,32 @@ synthetic; the Aadhaar numbers are made up but pass the Verhoeff checksum.
 
 | Caught by | Types |
 |---|---|
-| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, GSTIN (with its checksum and the PAN inside it), passport and voter ID (only next to their keyword), driving licence, vehicle plate, date of birth (only next to a birth word), IFSC (kept by default) |
+| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, GSTIN (with its checksum and the PAN inside it), passport and voter ID (only next to their keyword), driving licence, vehicle plate, date of birth (only next to a birth word), **API keys and secret tokens** (see below), IFSC (kept by default) |
 | Fine-tuned model (Qwen3.5-2B + LoRA) | Names, addresses, dates of birth, and numbers the rules cannot decide alone |
 | Deliberately **not** hidden | Order IDs, UTRs, PF UANs, ticket numbers: they look like Aadhaar or account numbers, but hiding them breaks support work |
 
 It reads English, Hinglish and Devanagari (including Devanagari digits).
+
+### API keys and secret tokens
+
+Keys and tokens have fixed shapes, so the rules find them without the model and without a GPU, the
+way gitleaks and TruffleHog do. The label is `API_KEY` (`[API_KEY_1]`, restorable like the rest).
+Three layers, from most to least certain:
+
+1. **Provider formats** with a distinctive prefix, alphabet and length: AWS access key IDs, GitHub,
+   GitLab, Slack, Google, OpenAI, Anthropic, Stripe secret and restricted keys, Razorpay, SendGrid,
+   Hugging Face, npm, PyPI, Twilio, Telegram bot tokens and Azure storage keys.
+2. **Structures that can be checked:** a JWT must decode to a JSON header, a private-key block
+   (`BEGIN ... PRIVATE KEY`) is hidden whole, a Basic credential must decode to `user:password`.
+3. **A value next to a secret-looking name** (`api_key = "..."`, `X-API-Key: ...`,
+   `Authorization: Bearer ...`), only if it looks random and is not a placeholder
+   (`your_api_key_here`, `${API_KEY}`, `process.env.NAME`) or a file name.
+
+Only the secret is hidden; the name next to it stays readable. Git SHAs, file hashes, UUIDs,
+base64 data and request IDs are left alone, and so are Stripe *publishable* keys (meant to be
+public) and AWS user and role IDs. `obscura-india scan` reports keys by default, so the pre-commit
+hook also stops them. Detection is by rules, so a secret with no known prefix and no name next to
+it (a bare random string) cannot be told from any other random string and is not hidden.
 
 ## How it works
 
@@ -60,7 +81,11 @@ text ──► fine-tuned model ───┘     (rules win on structured IDs; t
 
 1. **Web playground**: paste text, press *Cover it*, see what was hidden. It uses the rules plus
    the AI model; if the model is asleep the first answer comes from the rules alone and updates
-   by itself (`web/`).
+   by itself (`web/`). A *Run in this browser* switch covers text on your own device instead:
+   the same rules engine runs in the page as Python compiled to WebAssembly (Pyodide, served from
+   this site, never from a CDN), so nothing you type is sent anywhere and it keeps working with
+   the server down. It is rules only, so no names or addresses, and the page downloads the
+   engine once (about 14 MB, about 6 MB compressed) the first time you switch it on.
 2. **Desktop tray app** for Windows: select text anywhere, press `Ctrl+Alt+M` to mask it and
    `Ctrl+Alt+R` to restore; a clipboard guard warns when you copy personal data. Runs fully
    offline (`desktop/`, see its README).
@@ -82,8 +107,19 @@ obscura-india mask --preset ai_prompt ticket.txt   # [AADHAAR_1] style placehold
 ```
 
 `scan` never prints the value it found. Put `obscura: allow` in a comment on a line to let a
-made-up value through (for example a test fixture). To block such values at commit time, add this
-to `.pre-commit-config.yaml`:
+made-up value through (for example a test fixture). A repository with many fixtures can accept
+them all at once with a baseline, so only new leaks fail:
+
+```
+obscura-india scan . --baseline .obscura-baseline.json --update-baseline   # accept what is there now
+obscura-india scan . --baseline .obscura-baseline.json                     # exit 1 only for new findings
+```
+
+The baseline file stores only `path`, `line` and `label`: no value and no hash of one, because a
+hash of a phone or Aadhaar number can be guessed back. Run it from the repository root so the
+paths match. A finding whose line moved shows up again until you update the baseline: a false
+alarm is safer than a missed leak. To block such values at commit time, add this to
+`.pre-commit-config.yaml`:
 
 ```yaml
 repos:
@@ -95,6 +131,34 @@ repos:
 
 There is no `restore` command: the vault of real values lives in memory only and never on disk, so
 the round trip is available through the API, the gateway and the Python package.
+
+### Keep personal data out of your logs
+
+`shield.logfilter` runs the same rules on every log line, so an Aadhaar, PAN, card, phone, email or
+UPI ID becomes `[PAN:f5fc]` (a keyed hash: the same value gives the same tag, so you can follow one
+customer through a log without seeing who it is). Standard `logging` and structlog are both covered:
+
+```python
+import logging
+from shield.logfilter import RedactingFilter  # structlog: shield.logfilter.structlog_processor
+
+handler = logging.FileHandler("app.log")
+handler.addFilter(RedactingFilter())  # attach it to the handler that writes the file
+logging.getLogger().addHandler(handler)
+logging.getLogger().warning("call failed for 9876543210")  # app.log: call failed for [PHONE:9184]
+```
+
+It masks the message and the exception text, keeps order IDs and other look-alike numbers, and
+passes lines without a digit or an `@` through untouched. Set `SHIELD_HMAC_KEY` so the tags are
+not the public development ones. Names and addresses need the AI model, so this covers identity
+and payment numbers, not every personal detail.
+
+### Check the AI's reply
+
+`POST /api/restore` (and the *Put the real values back* panel on the site) also reports what the
+reply did with your placeholders: which ones it never mentioned, any `[AADHAAR_9]` it made up, and
+any new personal-data-looking value it wrote itself, such as a phone number. It gives labels and
+positions, never a value.
 
 ## Results
 
