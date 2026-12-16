@@ -20,6 +20,7 @@ neither (or a tie) -> ``ask``.
 from __future__ import annotations
 
 import bisect
+import datetime
 import re
 from dataclasses import dataclass
 
@@ -184,6 +185,11 @@ def _nearest_distance(pattern: re.Pattern[str], text: str, start: int, end: int)
         if distance <= CONTEXT_WINDOW:
             best = min(best, distance)
     return best
+
+
+def _has_keyword_near(pattern: re.Pattern[str], text: str, start: int, end: int) -> bool:
+    """True if a word from ``pattern`` sits within the context window of the span."""
+    return _nearest_distance(pattern, text, start, end) <= CONTEXT_WINDOW
 
 
 def _aadhaar_action(text: str, start: int, end: int) -> tuple[str, float]:
@@ -457,9 +463,14 @@ _DATE_WORDS = re.compile(
 )
 
 
+def _this_year() -> int:
+    """The current year (its own function so a test can move the clock)."""
+    return datetime.date.today().year
+
+
 def _plausible_date(day: int, month: int, year: int) -> bool:
-    """A real calendar date in the last ~125 years (days checked loosely: up to 31)."""
-    return 1 <= day <= 31 and 1 <= month <= 12 and 1900 <= year <= 2026
+    """A real calendar date from 1900 up to this year (days checked loosely: up to 31)."""
+    return 1 <= day <= 31 and 1 <= month <= 12 and 1900 <= year <= _this_year()
 
 
 def _date_matches(scan: str) -> list[tuple[int, int]]:
@@ -495,9 +506,7 @@ def _id_candidates(scan: str) -> list[_Candidate]:
         (_VOTER_ID, validators.is_voter_id, _VOTER_WORDS, "VOTER_ID"),
     ):
         for m in pattern.finditer(scan):
-            if validator(m.group()) and _nearest_distance(words, scan, m.start(), m.end()) < float(
-                "inf"
-            ):
+            if validator(m.group()) and _has_keyword_near(words, scan, m.start(), m.end()):
                 add(label, m.start(), m.end(), CONF_CHECKSUM_CONTEXT)
     for m in _LICENCE.finditer(scan):
         if validators.is_driving_licence(m.group()):

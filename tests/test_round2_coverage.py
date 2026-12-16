@@ -120,6 +120,30 @@ def test_impossible_dates_are_not_dates_of_birth():
     assert masked("DOB: 45/13/1990") == "DOB: 45/13/1990"
 
 
+def test_year_limit_follows_the_clock(monkeypatch):
+    # The limit used to be a hard-coded 2026; it is now the current year.
+    monkeypatch.setattr(rules, "_this_year", lambda: 2030)
+    assert masked("DOB: 12/05/2029") == "DOB: [DOB_1]"
+    monkeypatch.setattr(rules, "_this_year", lambda: 2026)
+    assert masked("DOB: 12/05/2029") == "DOB: 12/05/2029"  # a future year is not a birth date
+
+
+def test_real_clock_accepts_this_year_and_rejects_next_year():
+    year = rules._this_year()
+    assert rules._plausible_date(1, 1, year) and not rules._plausible_date(1, 1, year + 1)
+    assert rules._plausible_date(31, 12, 1900) and not rules._plausible_date(1, 1, 1899)
+
+
+def test_keyword_near_is_a_plain_yes_or_no():
+    text = "passport no A1234567 and " + "x" * 80 + " passport"
+    start = text.index("A1234567")
+    end = start + len("A1234567")
+    assert rules._has_keyword_near(rules._PASSPORT_WORDS, text, start, end)
+    far = "A1234567" + " " * (rules.CONTEXT_WINDOW + 5) + "passport"
+    assert not rules._has_keyword_near(rules._PASSPORT_WORDS, far, 0, 8)
+    assert not rules._has_keyword_near(rules._PASSPORT_WORDS, "just A1234567 here", 5, 13)
+
+
 # --- decoy words ---
 
 
