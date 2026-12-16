@@ -105,3 +105,10 @@ def test_rate_limited_model_request_falls_back_to_rules(monkeypatch):
     assert r.status_code == 200
     body = r.json()
     assert body["fallback_used"] is True and AADHAAR not in body["masked_text"]
+
+
+def test_restore_rejects_a_reply_that_is_too_long():
+    red = post_redact(SAMPLES[0]["text"]).json()
+    ok = client.post("/api/restore", json={"text": "x" * 50_000, "vault_id": red["vault_id"]})
+    too_long = client.post("/api/restore", json={"text": "x" * 50_001, "vault_id": red["vault_id"]})
+    assert ok.status_code == 200 and too_long.status_code == 422
