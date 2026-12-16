@@ -14,7 +14,6 @@ import {
   type Span,
 } from '@/api'
 import { HINGLISH_SAMPLE_TEXT, SAMPLE_COPY } from '@/components/landing/sampleText'
-import { FileMasker } from '@/components/FileMasker'
 import samplesJson from '@/mock/samples.json'
 
 // The five demo texts. This file is identical to shared/examples/samples.json, which
@@ -404,7 +403,6 @@ export function Locker() {
   const keptByType = countSpansByLabel(spans, true)
 
   return (
-    <>
     <div className="panel" onPointerEnter={wakeEarly} onFocus={wakeEarly}>
       <div className="panel-bar">
         <label htmlFor="sample" className="text-[15px] font-semibold text-ink-2">
@@ -543,7 +541,5 @@ export function Locker() {
         <Putback key={result.data.vault_id} vaultId={result.data.vault_id} maskedText={result.data.masked_text} />
       )}
     </div>
-    <FileMasker />
-    </>
   )
 }
