@@ -25,6 +25,48 @@ Sir mera aadhaar [AADHAAR_1] se KYC fail ho gaya. PAN [PAN_1] hai, refund [UPI_1
 Built for **Rack It Up 2026** (Developer Tools & Infra track). All IDs in this repo are
 synthetic; the Aadhaar numbers are made up but pass the Verhoeff checksum.
 
+## In one minute
+
+- **See it work:** open the [live site](https://obscura-india.onrender.com), press *Cover it*, then
+  *Put the real values back*. Switch on *Run in this browser* and it runs on your own device with no
+  server: nothing you type is sent anywhere.
+- **Use it in code:** `pip install git+https://github.com/devesh-narang/obscura-india`, then
+  `obscura-india scan .` (exit 1 if a real-looking Aadhaar, PAN, card, GSTIN or API key is found).
+- **Put it in front of an AI tool:** point any OpenAI client at `/v1/chat/completions`; prompts are
+  masked on the way out and the reply is restored on the way back.
+- **Keep it out of logs:** `shield.logfilter` masks personal data in every log line.
+
+## What makes it different
+
+- **Names, addresses and Hinglish, not only numbers with a fixed shape.** Fixed formats are caught
+  by rules and checksums; names and addresses by a small fine-tuned model (Qwen3.5-2B + LoRA). It
+  reads English, Hinglish and Devanagari, including Devanagari digits.
+- **Reversible.** Each value becomes `[TYPE_N]` and goes back when the answer returns, and the
+  reply is checked for placeholders the AI skipped or made up and for new personal data it wrote.
+- **Look-alike numbers are left alone.** Order IDs, UTRs and PF numbers pass an Aadhaar checksum
+  often enough to be hidden by mistake; here 6.5% of those decoys are hidden, against 48.1% to
+  88.3% for the three other tools tested.
+- **The rules half runs anywhere.** Browser, command line, pre-commit hook, logging filter and the
+  Windows tray app need no GPU and send nothing off the machine.
+
+**The headline number:** on a frozen test set of 300 synthetic Indian support texts (698 planted
+values), obscura-india left **2.9%** of the personal data visible; the best of the three other
+tools left **12.0%**. Measured on 12 Dec; method and caveats are in [Results](#results).
+
+## Limits
+
+- **Names and addresses need the model.** The browser switch, the gateway, the command line and
+  the tray app use the rules only, so they do not find names or addresses. On the full test set the
+  rules alone left 42.5% of the planted data visible.
+- **The model can be slow to wake.** It runs on a GPU that sleeps when idle, so the first request
+  after a quiet spell can answer from the rules alone for about half a minute.
+- **Synthetic data only.** The test texts are made up. The evaluation shows how the tools compare
+  on that set, not how any of them performs on real traffic.
+- **A key with no known prefix and no name next to it** (a bare random string) cannot be told from
+  other random text and is not hidden.
+- **This is a masking tool, not a compliance product.** It does not make a company compliant with
+  any law.
+
 ## What it catches
 
 | Caught by | Types |

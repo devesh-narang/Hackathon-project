@@ -51,6 +51,15 @@ TOKENS = {
     "slack_bot": lambda: (
         "xo" + "xb-" + rnd(11, string.digits) + "-" + rnd(12, string.digits, 2) + "-" + rnd(24)
     ),
+    "slack_app": lambda: (
+        "xa"
+        + "pp-1-"
+        + rnd(11, UPPER_DIGITS)
+        + "-"
+        + rnd(12, string.digits, 2)
+        + "-"
+        + rnd(32, string.ascii_lowercase + string.digits, 3)
+    ),
     "slack_webhook": lambda: (
         "https://hooks.slack.com/services/T"
         + rnd(9, UPPER_DIGITS)
@@ -70,6 +79,7 @@ TOKENS = {
     "razorpay": lambda: "rzp_" + "live_" + rnd(14),
     "sendgrid": lambda: "SG." + rnd(22, URLSAFE) + "." + rnd(43, URLSAFE, 2),
     "hugging_face": lambda: "hf_" + rnd(34),
+    "pypi": lambda: "py" + "pi-AgEIcHlwaS5vcmc" + rnd(70, URLSAFE),
     "npm": lambda: "npm_" + rnd(36),
     "twilio_api_key": lambda: "SK" + rnd(32, HEX),
     "telegram_bot": lambda: rnd(9, string.digits) + ":" + rnd(35, URLSAFE),
@@ -418,3 +428,28 @@ def test_many_assignment_names_in_a_huge_file_stay_fast():
     start = time.perf_counter()
     apikeys.find_api_keys(text)
     assert time.perf_counter() - start < 5.0
+
+
+# --- the speed gate must never hide a real key from the provider patterns ---
+
+
+@pytest.mark.parametrize("name", sorted(set(TOKENS) - {"jwt"}))  # a JWT is not a provider format
+def test_the_provider_gate_lets_every_provider_format_through(name):
+    assert apikeys._PROVIDER_HINT.search(TOKENS[name]()), name
+
+
+def test_the_provider_gate_lets_the_azure_key_and_slack_webhook_through():
+    azure = "AccountKey=" + base64.b64encode(random.Random(5).randbytes(64)).decode()
+    assert apikeys._PROVIDER_HINT.search(azure)
+    assert apikeys._PROVIDER_HINT.search("accountkey=" + "A" * 86 + "==")  # any case
+    assert apikeys._PROVIDER_HINT.search("https://hooks.slack.com/services/T0/B0/x")
+
+
+def test_every_provider_pattern_starts_with_a_gated_literal():
+    # If a new pattern is added without extending the gate, its own sample must fail here.
+    azure = "AccountKey=" + base64.b64encode(random.Random(5).randbytes(64)).decode()
+    samples = [t() for t in TOKENS.values() if t is not jwt] + [azure]
+    for pattern in apikeys._PROVIDER_PATTERNS:
+        hits = [x for x in samples if pattern.search(x)]
+        assert hits, pattern.pattern  # every pattern has a sample in TOKENS
+        assert all(apikeys._PROVIDER_HINT.search(x) for x in hits), pattern.pattern
