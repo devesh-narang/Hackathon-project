@@ -89,8 +89,15 @@ async function fetchJsonWithTimeout<T>(
   path: string,
   init: RequestInit = {},
   timeoutMs = 8000,
+  externalSignal?: AbortSignal,
 ): Promise<T> {
   const controller = new AbortController()
+  const abortRequest = () => controller.abort(externalSignal?.reason)
+  if (externalSignal?.aborted) {
+    abortRequest()
+  } else {
+    externalSignal?.addEventListener('abort', abortRequest, { once: true })
+  }
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
 
   try {
@@ -128,6 +135,7 @@ async function fetchJsonWithTimeout<T>(
     return (await response.json()) as T
   } finally {
     window.clearTimeout(timer)
+    externalSignal?.removeEventListener('abort', abortRequest)
   }
 }
 
@@ -137,11 +145,11 @@ async function fetchJsonWithTimeout<T>(
  * Every call also wakes the GPU model (billed while awake), so never poll this on a timer;
  * use getLive() for a repeating "is the server up" check.
  */
-export async function getHealth(keep = false): Promise<HealthResponse> {
+export async function getHealth(keep = false, signal?: AbortSignal): Promise<HealthResponse> {
   // keep=true is the keep-alive of a page that is open and in use (see useKeepModelAwake).
   return fetchJsonWithTimeout<HealthResponse>(keep ? '/api/health?keep=1' : '/api/health', {
     method: 'GET',
-  }, 5000)
+  }, 5000, signal)
 }
 
 /** Is the API server up? Touches neither the model nor any data, so it is safe to poll. */
@@ -418,6 +426,23 @@ export async function redactText(request: RedactRequest): Promise<ApiResult<Reda
     }
     return { data: buildMockRedact(request), isMock: true }
   }
+}
+
+/** Redacts one file chunk without the browser-only mock fallback. */
+export async function redactFileChunk(
+  text: string,
+  mode: RedactMode,
+  signal?: AbortSignal,
+): Promise<RedactResponse> {
+  return fetchJsonWithTimeout<RedactResponse>(
+    '/api/redact',
+    {
+      method: 'POST',
+      body: JSON.stringify({ text, mode, preset: 'log_file' } satisfies RedactRequest),
+    },
+    12000,
+    signal,
+  )
 }
 
 /**

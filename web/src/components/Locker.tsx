@@ -11,8 +11,10 @@ import {
   type RedactRequest,
   type RedactResponse,
   type SampleItem,
+  type Span,
 } from '@/api'
 import { HINGLISH_SAMPLE_TEXT, SAMPLE_COPY } from '@/components/landing/sampleText'
+import { FileMasker } from '@/components/FileMasker'
 import samplesJson from '@/mock/samples.json'
 
 // The five demo texts. This file is identical to shared/examples/samples.json, which
@@ -38,6 +40,15 @@ const PLACEHOLDER = /\[[A-Z]+_\d+\]/g
 function countChars(value: string): number {
   // The API counts Python characters (code points), so Devanagari is not over-counted.
   return Array.from(value).length
+}
+
+function countSpansByLabel(spans: Span[], isKept: boolean): Array<[string, number]> {
+  const counts = new Map<string, number>()
+  for (const span of spans) {
+    if ((span.action === 'kept') !== isKept) continue
+    counts.set(span.label, (counts.get(span.label) ?? 0) + 1)
+  }
+  return Array.from(counts.entries()).sort(([a], [b]) => a.localeCompare(b))
 }
 
 /** The text that leaves, with every covered value drawn as a teal locker plate. */
@@ -350,8 +361,11 @@ export function Locker() {
   const spans = result?.data.spans ?? []
   const kept = spans.filter((s) => s.action === 'kept').length
   const covered = spans.length - kept
+  const hiddenByType = countSpansByLabel(spans, false)
+  const keptByType = countSpansByLabel(spans, true)
 
   return (
+    <>
     <div className="panel" onPointerEnter={wakeEarly} onFocus={wakeEarly}>
       <div className="panel-bar">
         <label htmlFor="sample" className="text-[15px] font-semibold text-ink-2">
@@ -463,9 +477,34 @@ export function Locker() {
         </section>
       </div>
 
+      {result && (
+        <section className="fold-body border-t border-rule" aria-label="Counts by type">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <h3 className="text-[17px]">Hidden by type</h3>
+              {hiddenByType.length ? (
+                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-ink-2">
+                  {hiddenByType.map(([label, count]) => <li key={label}>{label}: {count}</li>)}
+                </ul>
+              ) : <p className="mt-2 text-[15px] text-ink-2">None</p>}
+            </div>
+            <div>
+              <h3 className="text-[17px]">Kept by type</h3>
+              {keptByType.length ? (
+                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-ink-2">
+                  {keptByType.map(([label, count]) => <li key={label}>{label}: {count}</li>)}
+                </ul>
+              ) : <p className="mt-2 text-[15px] text-ink-2">None</p>}
+            </div>
+          </div>
+        </section>
+      )}
+
       {result?.data.vault_id && !result.isMock && (
         <Putback key={result.data.vault_id} vaultId={result.data.vault_id} maskedText={result.data.masked_text} />
       )}
     </div>
+    <FileMasker />
+    </>
   )
 }
