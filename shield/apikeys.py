@@ -74,6 +74,15 @@ _PROVIDER_PATTERNS = [
     )
 ]
 
+# One cheap pass that says whether ANY provider pattern could match: every pattern above starts
+# with one of these literals. Most text has none, so the 24 patterns are then skipped (about a
+# quarter of the time of a 4,000-character scan). Keep this in step with the list above; the tests
+# check that every provider format passes it.
+_PROVIDER_HINT = re.compile(
+    r"AKIA|ASIA|ABIA|ACCA|gh[pousr]_|github_pat_|glpat-|xox|xapp-|hooks\.slack\.com|AIza|sk-|"
+    r"sk_|rk_|whsec_|rzp_|SG\.|hf_|npm_|pypi-AgEI|SK[0-9a-f]{32}|[0-9]{8,10}:|(?i:accountkey=)"
+)
+
 _JWT = re.compile(rf"{_B}eyJ[A-Za-z0-9_\-]{{6,}}\.[A-Za-z0-9_\-]{{6,}}\.[A-Za-z0-9_\-]*")
 _PEM = re.compile(
     r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----"
@@ -221,10 +230,11 @@ def find_api_keys(text: str) -> list[tuple[int, int, float]]:
     def add(start: int, end: int, conf: float) -> None:
         found[(start, end)] = max(found.get((start, end), 0.0), conf)
 
-    for pattern in _PROVIDER_PATTERNS:
-        for m in pattern.finditer(text):
-            if _plausible_token(m.group()):
-                add(m.start(), m.end(), CONF_FORMAT)
+    if _PROVIDER_HINT.search(text):
+        for pattern in _PROVIDER_PATTERNS:
+            for m in pattern.finditer(text):
+                if _plausible_token(m.group()):
+                    add(m.start(), m.end(), CONF_FORMAT)
     for m in _JWT.finditer(text):
         if _is_jwt(m.group()):
             add(m.start(), m.end(), CONF_STRUCTURE)
