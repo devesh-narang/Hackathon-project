@@ -44,20 +44,21 @@ synthetic; the Aadhaar numbers are made up but pass the Verhoeff checksum.
 - **Reversible.** Each value becomes `[TYPE_N]` and goes back when the answer returns, and the
   reply is checked for placeholders the AI skipped or made up and for new personal data it wrote.
 - **Look-alike numbers are left alone.** Order IDs, UTRs and PF numbers pass an Aadhaar checksum
-  often enough to be hidden by mistake; here 6.5% of those decoys are hidden, against 48.1% to
+  often enough to be hidden by mistake; here 4.0% of those decoys are hidden, against 48.1% to
   88.3% for the three other tools tested.
 - **The rules half runs anywhere.** Browser, command line, pre-commit hook, logging filter and the
   Windows tray app need no GPU and send nothing off the machine.
 
 **The headline number:** on a frozen test set of 300 synthetic Indian support texts (698 planted
-values), obscura-india left **2.9%** of the personal data visible; the best of the three other
-tools left **12.0%**. Measured on 12 Dec; method and caveats are in [Results](#results).
+values), obscura-india left **2.4%** of the personal data visible; the best of the three other
+tools left **12.0%**. Measured on 16 Dec for obscura-india and on 12 Dec for the other tools; method
+and caveats are in [Results](#results).
 
 ## Limits
 
 - **Names and addresses need the model.** The browser switch, the gateway, the command line and
   the tray app use the rules only, so they do not find names or addresses. On the full test set the
-  rules alone left 42.5% of the planted data visible.
+  rules alone left 38.3% of the planted data visible.
 - **The model can be slow to wake.** It runs on a GPU that sleeps when idle, so the first request
   after a quiet spell can answer from the rules alone for about half a minute.
 - **Synthetic data only.** The test texts are made up. The evaluation shows how the tools compare
@@ -208,8 +209,8 @@ Frozen test set: 300 synthetic texts (English, Hinglish, Devanagari) with 698 pl
 
 | System | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| **obscura-india (rules + fine-tuned model)** | 2.9% | 6.5% | 99.0% | 3.0 s |
-| obscura-india, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
+| **obscura-india (rules + fine-tuned model)** | 2.4% | 4.0% | 99.4% | 3.0 s |
+| obscura-india, rules only | 38.3% | 2.5% | 99.6% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
@@ -232,15 +233,22 @@ IDs, long messages). On the frozen test set it did worse than v1, so **v1 stays 
 
 | Version | Personal data left visible ↓ | Decoys wrongly hidden ↓ | Other text left intact ↑ | Median time per text |
 |---|---|---|---|---|
-| v1, rules + model (**live**) | 2.9% | 6.5% | 99.0% | 3.0 s |
+| v1, rules + model (**live**, re-run 16 Dec, current rules) | 2.4% | 4.0% | 99.4% | 3.0 s |
+| v1, rules + model, as measured 12 Dec | 2.9% | 6.5% | 99.0% | 3.0 s |
 | v2, rules + model | 4.3% | 13.6% | 98.0% | 3.6 s |
 | v1, model alone | 6.5% | 1.5% | 99.8% | 2.9 s |
 | v2, model alone | 7.2% | 5.6% | 99.2% | 3.6 s |
 
 The v2 rows were measured earlier on 12 Dec, before the rule fixes and the faster HTTP client
-(v2 is no longer deployed). "v1, rules + model" is the 12 Dec night re-run after the
-booking/trip/PNR decoy words; in that run 3 of the 300 texts hit the 8 s model timeout and were
-answered by the rules alone, as the live service does. "v1, model alone" is the evening re-run.
+(v2 is no longer deployed), so the like-for-like comparison with v2 is the "as measured 12 Dec" v1
+row: in that run 3 of the 300 texts hit the 8 s model timeout and were answered by the rules alone,
+as the live service does. The 16 Dec re-run of v1 used the current rules, and none of the 300
+texts fell back. "v1, model alone" is the 12 Dec evening re-run.
+
+What was re-run on 16 Dec: only our two systems (rules only, and rules + v1). The three other tools
+are unchanged from 12 Dec: nothing in them depends on our code. The rule changes since 12 Dec were
+checked against our own decoy check (`ml/decoy_check.py`), not tuned on this test set; the earlier
+fixes that did follow test-set errors are listed in `PROBLEMS.md`.
 
 With the model alone, v2 left fewer Aadhaar numbers (4.2% → 1.4%) and cards
 (10.0% → 0.0%) visible, but more names (6.3% → 10.5%) and addresses
@@ -320,7 +328,7 @@ The contract is in [`shared/contract.md`](shared/contract.md). In short:
 | Templates | **Invent** (`ml/adaption_templates.py`) | Four jobs. Pilot 196/200, main 853/900 and Devanagari/names 586/600 valid templates went into v1 (1,635). A "hard cases" job (2,793/3,000 valid) went into v2. |
 | Labels kept exact | **Raw upload** (`processing_mode="raw"`) | 12,979 rows (v1) and 35,176 rows (v2) uploaded unchanged; a download matched the probe upload row for row. Uploads cost 0 credits. |
 | Fine-tune | **AutoScientist** (instruction format, LoRA, `batch_size: "max"`) | v1: 3 iterations, 105 min, best win rate 55.0%. v2: 66 min, win rate 56.7%. |
-| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (4.3% left visible against 2.9% for v1, see the table above), so v1 is the one served. |
+| Our own check | `ml/eval.py`, frozen test set | v2 won more often on Adaption's judge but did **worse** on our test set (on 12 Dec, 4.3% left visible against 2.9% for v1, see the table above; v1 now leaves 2.4%), so v1 is the one served. |
 
 Published on Hugging Face (cards in [`ml/publish/`](ml/publish/), uploaded by
 [`ml/publish_hf.py`](ml/publish_hf.py)):
