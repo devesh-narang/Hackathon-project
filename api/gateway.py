@@ -31,6 +31,7 @@ import uuid
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from shield import engine, policy
 from shield.vault import Vault
@@ -99,6 +100,10 @@ def _mask_content(content, masker: _Masker):
             out.append(part)
         return out
     return content  # None (tool calls) or anything else passes through
+
+
+def _mask_messages(messages: list, masker: _Masker) -> list:
+    return [{**m, "content": _mask_content(m.get("content"), masker)} for m in messages]
 
 
 def _content_chars(content) -> int:
@@ -211,7 +216,32 @@ def _demo_reply(model: str, masked_messages: list) -> dict:
 # ---- endpoints ----
 
 
-@router.post("/v1/chat/completions")
+_CHAT_EXAMPLE = {
+    "model": "obscura-india-demo",
+    "messages": [
+        {
+            "role": "user",
+            "content": "Mera aadhaar 2341 2341 2346 hai, PAN ABCPE1234F. Refund bhejo.",
+        }
+    ],
+}
+
+
+@router.post(
+    "/v1/chat/completions",
+    summary="OpenAI-compatible chat: masks the prompt, restores the reply",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {"type": "object", "required": ["messages"]},
+                    "example": _CHAT_EXAMPLE,
+                }
+            },
+        }
+    },
+)
 async def chat_completions(request: Request):
     try:
         body = await request.json()
@@ -227,8 +257,10 @@ async def chat_completions(request: Request):
     if sum(_content_chars(m.get("content")) for m in messages) > MAX_PROMPT_CHARS:
         return _error(413, "too_large", f"messages are longer than {MAX_PROMPT_CHARS} characters")
 
+    # Masking up to 100k characters and the upstream call (up to 60 s) both block, so they run in
+    # the thread pool. Done on the event loop they froze the whole server, health check included.
     masker = _Masker()
-    masked_messages = [{**m, "content": _mask_content(m.get("content"), masker)} for m in messages]
+    masked_messages = await run_in_threadpool(_mask_messages, messages, masker)
     model = body.get("model") if isinstance(body.get("model"), str) else ""
 
     if demo_mode():
@@ -238,7 +270,7 @@ async def chat_completions(request: Request):
         payload["messages"] = masked_messages
         payload["stream"] = False  # streaming is out of scope; restore needs the whole reply
         try:
-            data = forward(payload)
+            data = await run_in_threadpool(forward, payload)
         except UpstreamError as exc:
             log.warning("upstream failed: %s", exc.code)  # code only, never a body
             return _error(502, exc.code, exc.message, masker.count)

@@ -46,7 +46,8 @@ class RestoreResult:
         return {"restored_text": self.restored_text, "replaced": self.replaced}
 
 
-# Free-text labels the model decides: the rules cannot find these at all.
+# Free-text labels the model decides. The rules find only a date of birth written next to a
+# birth word; names, addresses and every other date are the model's.
 _MODEL_DECIDES = frozenset({"NAME", "ADDRESS", "DOB"})
 CONF_SETTLED = 0.9  # an "ask" number the model listed; a fixed heuristic
 

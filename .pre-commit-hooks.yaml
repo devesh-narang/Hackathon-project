@@ -1,0 +1,17 @@
+# Hooks other repositories can use with pre-commit (https://pre-commit.com):
+#
+#   repos:
+#     - repo: https://github.com/devesh-narang/obscura-india
+#       rev: main            # pin a tag or commit in real use
+#       hooks:
+#         - id: obscura-india-scan
+#
+# Fails the commit when a file holds a checksum-valid Aadhaar, a PAN, a card number, a GSTIN, a
+# bank account number or a CVV. It prints file:line:column and the type, never the value. Put
+# "obscura: allow" in a comment on a line to let a made-up value through.
+- id: obscura-india-scan
+  name: obscura-india (no real Aadhaar, PAN or card numbers)
+  description: Blocks Indian personal data from being committed. Runs locally, rules only.
+  entry: obscura-india scan
+  language: python
+  types: [text]
