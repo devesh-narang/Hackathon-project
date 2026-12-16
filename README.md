@@ -29,11 +29,32 @@ synthetic; the Aadhaar numbers are made up but pass the Verhoeff checksum.
 
 | Caught by | Types |
 |---|---|
-| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, GSTIN (with its checksum and the PAN inside it), passport and voter ID (only next to their keyword), driving licence, vehicle plate, date of birth (only next to a birth word), IFSC (kept by default) |
+| Rules + checksums (instant, offline) | Aadhaar (Verhoeff), PAN, card (Luhn), UPI ID (~70 known handles; unknown ones are hidden as "ask"), phone, email, bank account, OTP, CVV, card expiry, GSTIN (with its checksum and the PAN inside it), passport and voter ID (only next to their keyword), driving licence, vehicle plate, date of birth (only next to a birth word), **API keys and secret tokens** (see below), IFSC (kept by default) |
 | Fine-tuned model (Qwen3.5-2B + LoRA) | Names, addresses, dates of birth, and numbers the rules cannot decide alone |
 | Deliberately **not** hidden | Order IDs, UTRs, PF UANs, ticket numbers: they look like Aadhaar or account numbers, but hiding them breaks support work |
 
 It reads English, Hinglish and Devanagari (including Devanagari digits).
+
+### API keys and secret tokens
+
+Keys and tokens have fixed shapes, so the rules find them without the model and without a GPU, the
+way gitleaks and TruffleHog do. The label is `API_KEY` (`[API_KEY_1]`, restorable like the rest).
+Three layers, from most to least certain:
+
+1. **Provider formats** with a distinctive prefix, alphabet and length: AWS access key IDs, GitHub,
+   GitLab, Slack, Google, OpenAI, Anthropic, Stripe secret and restricted keys, Razorpay, SendGrid,
+   Hugging Face, npm, PyPI, Twilio, Telegram bot tokens and Azure storage keys.
+2. **Structures that can be checked:** a JWT must decode to a JSON header, a private-key block
+   (`BEGIN ... PRIVATE KEY`) is hidden whole, a Basic credential must decode to `user:password`.
+3. **A value next to a secret-looking name** (`api_key = "..."`, `X-API-Key: ...`,
+   `Authorization: Bearer ...`), only if it looks random and is not a placeholder
+   (`your_api_key_here`, `${API_KEY}`, `process.env.NAME`) or a file name.
+
+Only the secret is hidden; the name next to it stays readable. Git SHAs, file hashes, UUIDs,
+base64 data and request IDs are left alone, and so are Stripe *publishable* keys (meant to be
+public) and AWS user and role IDs. `obscura-india scan` reports keys by default, so the pre-commit
+hook also stops them. Detection is by rules, so a secret with no known prefix and no name next to
+it (a bare random string) cannot be told from any other random string and is not hidden.
 
 ## How it works
 

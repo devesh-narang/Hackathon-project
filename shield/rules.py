@@ -24,7 +24,7 @@ import datetime
 import re
 from dataclasses import dataclass
 
-from . import validators
+from . import apikeys, validators
 
 CONTEXT_WINDOW = 30  # characters either side of a number searched for context words
 _MAX_RUN_DIGITS = 19  # longest number we look for (card); also bounds the sub-run search
@@ -44,7 +44,7 @@ CONF_DECOY = 0.2
 
 # When two candidates overlap, the higher priority wins (then the longer one).
 _PRIORITY = {
-    "OTP": 100, "CVV": 95, "EXPIRY": 95, "ACCOUNT": 90, "EMAIL": 85, "UPI": 85,
+    "OTP": 100, "API_KEY": 98, "CVV": 95, "EXPIRY": 95, "ACCOUNT": 90, "EMAIL": 85, "UPI": 85,
     "GSTIN": 82, "PAN": 80, "PASSPORT": 78, "VOTER_ID": 78, "DL": 76, "IFSC": 75, "VEHICLE": 74,
     "DOB": 66, "PHONE+": 72, "CARD": 70, "AADHAAR": 60, "PHONE": 50,
 }  # fmt: skip
@@ -436,6 +436,15 @@ def _pattern_candidates(text: str) -> list[_Candidate]:
     return out
 
 
+def _api_key_candidates(scan: str) -> list[_Candidate]:
+    """API keys and secret tokens (shield/apikeys.py). They outrank every number rule, so a run of
+    digits inside a key is never reported on its own."""
+    return [
+        _Candidate(Span(start, end, "API_KEY", conf, "masked"), _PRIORITY["API_KEY"])
+        for start, end, conf in apikeys.find_api_keys(scan)
+    ]
+
+
 # --- Passport, voter ID, driving licence, vehicle plate, date of birth -----------------------
 
 _PASSPORT_WORDS = re.compile(r"(?<![a-z])passport(?![a-z])|पासपोर्ट", re.IGNORECASE)
@@ -546,6 +555,7 @@ def find_spans(text: str) -> list[Span]:
         _keyword_candidates(scan, runs)
         + _pattern_candidates(scan)
         + _id_candidates(scan)
+        + _api_key_candidates(scan)
         + _number_candidates(text, scan, runs)
     )
     # Greedy overlap resolution: highest priority first, then longest, then earliest.

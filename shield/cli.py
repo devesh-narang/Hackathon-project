@@ -35,7 +35,7 @@ from . import __version__, engine, rules
 # is almost never intended. Phones, emails and UPI IDs show up legitimately in docs and tests,
 # so they are opt-in (--labels, or --all).
 DEFAULT_SCAN_LABELS = frozenset(
-    {"AADHAAR", "PAN", "CARD", "GSTIN", "ACCOUNT", "CVV", "PASSPORT", "VOTER_ID", "DL"}
+    {"AADHAAR", "PAN", "CARD", "GSTIN", "ACCOUNT", "CVV", "PASSPORT", "VOTER_ID", "DL", "API_KEY"}
 )
 ALLOW_MARKER = "obscura: allow"  # on the same line: "# obscura: allow" lets a known fake through
 MAX_FILE_BYTES = 2_000_000

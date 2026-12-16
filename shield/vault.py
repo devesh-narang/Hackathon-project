@@ -42,6 +42,8 @@ def canonical_value(label: str, value: str) -> str:
         return re.sub(r"[^0-9]", "", value)[-10:]
     if label in {"PAN", "UPI", "EMAIL", "IFSC", "GSTIN", "PASSPORT", "VOTER_ID"}:
         return value.strip().lower()
+    if label == "API_KEY":
+        return value.strip()  # keys are case-sensitive: "AbC" and "aBc" are two different keys
     if label in {"VEHICLE", "DL"}:
         return re.sub(r"[\s\-]", "", value).lower()  # "MH 12 AB 1234" is "MH12AB1234"
     return " ".join(value.split()).casefold()

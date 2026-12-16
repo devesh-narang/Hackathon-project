@@ -35,7 +35,8 @@ const KEEP_AWAKE_IDLE_MS = 2 * 60_000
 // restorable). The other forms belong to the API's other presets and are drawn the same way.
 const COVER_PATTERN = /(\[[A-Z][A-Z0-9_]*(?:_\d+|:[a-zA-Z0-9_-]+)?\]|X{2,}(?:[ -]?X+)*[ -]?\d{4})/g
 const TOKEN_PARTS = /^\[([A-Z][A-Z0-9_]*?)((?:_\d+|:[a-zA-Z0-9_-]+)?)\]$/
-const PLACEHOLDER = /\[[A-Z]+_\d+\]/g
+// A label can hold underscores (VOTER_ID, API_KEY), so [API_KEY_1] must match too.
+const PLACEHOLDER = /\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g
 
 function countChars(value: string): number {
   // The API counts Python characters (code points), so Devanagari is not over-counted.

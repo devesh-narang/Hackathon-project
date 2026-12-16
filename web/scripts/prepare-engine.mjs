@@ -34,7 +34,7 @@ for (const name of [
 // 2) The rules engine: the same Python files the server runs, so there is one source of truth.
 // model.py is included because engine.py imports it; the browser never calls the model.
 if (!existsSync(shield)) fail(`the engine folder ${shield} is missing.`)
-const names = ['__init__.py', 'validators.py', 'rules.py', 'policy.py', 'vault.py', 'engine.py', 'model.py']
+const names = ['__init__.py', 'validators.py', 'apikeys.py', 'rules.py', 'policy.py', 'vault.py', 'engine.py', 'model.py']
 const files = {}
 for (const name of names) files[`shield/${name}`] = readFileSync(join(shield, name), 'utf8')
 const version = /__version__\s*=\s*"([^"]+)"/.exec(files['shield/__init__.py'])?.[1] ?? 'unknown'
