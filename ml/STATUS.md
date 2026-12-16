@@ -2,6 +2,12 @@
 
 *Snapshot: 12 Dec 2026, about 11:30 IST. Credits are tracked in [`credit_log.md`](credit_log.md).*
 
+**Update 16 Dec:** our two systems were re-run on the frozen test set with the current rules
+(`ml/eval.py --systems regex finetuned --merge`). Rules + v1: **2.4%** of planted values left visible,
+4.0% of decoys hidden, 99.4% of other text intact, 0 of 300 texts fell back to rules-only, median
+3.0 s. Rules only: 38.3%, 2.5%, 99.6%. The three other tools and the v2 rows are unchanged from
+12 Dec, so the numbers below this line are the 12 Dec snapshot.
+
 ## In one line
 
 **v1 is trained, live on Modal and measured.** Rules + v1 leave **2.9%** of planted personal data

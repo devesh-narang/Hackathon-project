@@ -64,7 +64,7 @@ back in. The real values never go to the AI.
 
 | | Names left visible | Look-alike numbers covered by mistake |
 |---|---|---|
-| obscura-india | 6.8% | 6.5% |
+| obscura-india | 6.3% | 4.0% |
 | OpenAI privacy filter | 15.8% | 88.3% |
 | Microsoft Presidio | 39.0% | 54.9% |
 | indic-pii | 37.9% | 48.1% |
@@ -89,7 +89,7 @@ context words) → Qwen3.5-2B + LoRA lists what it found as JSON → exact-match
 anything not in the text verbatim or failing its checksum) → placeholders and a 30-minute
 in-memory vault → restore.
 
-**Say:** The model never rewrites the text, so it cannot damage it: 99.0% of the other text
+**Say:** The model never rewrites the text, so it cannot damage it: 99.4% of the other text
 stays intact. If the model is slow (over 8 s) or asleep, the rules answer alone and the page
 says so.
 
@@ -100,7 +100,7 @@ raw upload → AutoScientist LoRA on Qwen3.5-2B → our own held-out test.
 The model alone, same prompt: **100% → 6.5%** of personal data left visible after training.
 
 **Say:** We also trained a bigger v2 on 35,176 rows; on the frozen test set it did worse
-(4.3% left visible, 13.6% of decoys covered, against v1's 2.9% and 6.5%), so v1 stays live.
+(4.3% left visible, 13.6% of decoys covered, against v1's 2.9% and 6.5% on the same day; v1 re-run on 16 Dec with the current rules: 2.4% and 4.0%), so v1 stays live.
 470 of 1,250 Adaption credits used; every charge is in `ml/credit_log.md`.
 
 ## 8. Results
@@ -109,18 +109,18 @@ The model alone, same prompt: **100% → 6.5%** of personal data left visible af
 
 | Tool | Left visible ↓ | Look-alikes covered ↓ | Text intact ↑ | Time per text |
 |---|---|---|---|---|
-| **obscura-india (rules + model)** | **2.9%** | **6.5%** | **99.0%** | 3.0 s |
-| obscura-india, rules only | 42.5% | 4.9% | 99.2% | <1 ms |
+| **obscura-india (rules + model)** | **2.4%** | **4.0%** | **99.4%** | 3.0 s |
+| obscura-india, rules only | 38.3% | 2.5% | 99.6% | <1 ms |
 | OpenAI privacy filter | 12.0% | 88.3% | 80.9% | 231 ms |
 | Microsoft Presidio | 33.8% | 54.9% | 80.2% | 9 ms |
 | indic-pii | 38.7% | 48.1% | 78.6% | 5 ms |
 
 300 synthetic texts kept out of training: 698 planted values, 324 look-alike numbers. Time is
-the median per text on an L4 GPU, including the HTTP call.
+the median per text on an L4 GPU, including the HTTP call. Our two rows were re-run on 16 Dec; the
+three other tools were measured on 12 Dec.
 
-**One honest line:** names are still the hardest (6.8% left visible), and texts mixing
-Devanagari and Latin script are the weakest slice (8.6% left visible; 7 of 22 look-alikes
-covered).
+**One honest line:** names are still the hardest (6.3% left visible), and texts mixing
+Devanagari and Latin script are the weakest slice (8.6% left visible).
 
 ## 9. Works where the text already goes
 
@@ -145,9 +145,9 @@ huggingface.co/datasets/swaggerlatino/hinglish-pii-benchmark
 
 ## Questions to prepare (from the pitch plan)
 
-- **Why not regex?** Rules alone leave 42.5% visible: no names, addresses or dates of birth.
+- **Why not regex?** Rules alone leave 38.3% visible: no names, addresses or dates of birth.
 - **Why not GPT?** You would be sending the original to a third party, which is the problem.
-- **False positives?** 6.5% of look-alike numbers are covered by mistake; 4.9% with the rules alone.
+- **False positives?** 4.0% of look-alike numbers are covered by mistake; 2.5% with the rules alone.
 - **Any real data?** No. Every ID is synthetic and checksum-valid; the test set is generated.
 - **Licences?** Code Apache 2.0; model and datasets on Hugging Face.
 - **How would a company deploy it?** The Docker image (API and page) or the gateway in front of

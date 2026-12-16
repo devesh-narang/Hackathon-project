@@ -3,21 +3,21 @@ import { useEffect, useState } from 'react'
 import { formatLatency, getMetrics } from '../../api'
 
 // Shown until GET /api/metrics answers (and if it can't): data/results.json as ml/eval.py wrote
-// it on 12 Dec (rules + v1 re-run that night). The live response replaces every value, so the
+// it (our two systems re-run on 16 Dec, the other tools measured on 12 Dec). The live response replaces every value, so the
 // page always matches the file. Never type a number in here by hand.
 const FALLBACK = {
   rows: 300,
   entities: 698,
   decoys: 324,
   systems: {
-    finetuned: { leak: 0.0287, over: 0.0648, fid: 0.99, p50: 2982.82 },
-    regex: { leak: 0.4255, over: 0.0494, fid: 0.992, p50: 0.08 },
+    finetuned: { leak: 0.0244, over: 0.0401, fid: 0.9939, p50: 3004.04 },
+    regex: { leak: 0.3825, over: 0.0247, fid: 0.9959, p50: 0.19 },
     privacy_filter: { leak: 0.1203, over: 0.8827, fid: 0.809, p50: 231.28 },
     presidio: { leak: 0.3381, over: 0.5494, fid: 0.8018, p50: 8.59 },
     indic_pii: { leak: 0.3868, over: 0.4815, fid: 0.7862, p50: 5.19 },
     base_qwen: { leak: 1.0, over: 0.0, fid: 1.0, p50: 6107.57 },
   },
-  perLabel: { NAME: 0.0684, ADDRESS: 0.0385 },
+  perLabel: { NAME: 0.0632, ADDRESS: 0.0192 },
 }
 
 function pick(overall) {
