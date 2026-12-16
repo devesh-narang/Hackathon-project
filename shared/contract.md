@@ -7,7 +7,7 @@ GET  /api/samples     → [{id, title, text, tags:["hinglish","decoy",...]}]
 POST /api/redact      body {text:str (≤4000 chars), mode:"regex"|"finetuned", preset:"ai_prompt"|"support_screen"|"log_file"}
                       → {masked_text, spans:[{start,end,label,source:"rule"|"model",confidence,action:"masked"|"kept"|"ask"}],
                          vault_id, latency_ms, fallback_used:bool}
-POST /api/restore     body {text, vault_id} → {restored_text, replaced:int}
+POST /api/restore     body {text, vault_id} → {restored_text, replaced:int, reply_check:{placeholders_total:int, placeholders_used:int, unused:[str], unknown:[str], new_values:[{label,start,end}]}}
 POST /api/compare     body {text} or {sample_id} → {sample_id:str|null, results:{regex|presidio|indic_pii|privacy_filter|base_qwen|finetuned:
                          {masked_text, spans, latency_ms} | null}}   (precomputed for the samples, live only for regex + finetuned;
                          null = that system was not run for this input)
@@ -46,6 +46,7 @@ All values in the examples are synthetic. The Aadhaar numbers are Verhoeff-valid
 - `mode:"finetuned"` asks the fine-tuned model (on Modal) and merges its answer with the rules. If the model is not configured, is still waking up, takes longer than 8 s or answers with something unusable, the rules answer alone and `fallback_used` is `true`.
 - Labels the rules engine can return, beyond the fixed list in AGENTS.md section 5: `CVV` and `EXPIRY` (card details found next to a `cvv` / `exp` keyword), plus `IFSC` (always `kept`). `GSTIN` is also returned (since 16 Dec): a 15-character GST number with a valid PAN inside; a correct check character is `masked`, a mistyped one is `ask`. Also returned since 16 Dec, all `masked`: `PASSPORT` and `VOTER_ID` (only next to the word passport / voter / EPIC, in English or Devanagari), `DL` (driving licence: real state code, year, serial), `VEHICLE` (plate with a real state code, or the `BH` series) and `DOB` (a date only when a birth word such as DOB, born or जन्मतिथि sits within a few words of it; the one nearest the word).
 - `restore` also accepts a placeholder the AI has rewritten, as long as it names a placeholder in that vault: any case (`[aadhaar_1]`), a space or dash for the underscore (`[AADHAAR 1]`), markdown-escaped brackets (`\[AADHAAR\_1\]`), or `AADHAAR_1` without brackets.
+- `reply_check` (since 16 Dec, additive: the two old fields are unchanged) says what the AI's reply did with the placeholders, and never contains a value. `unused`: placeholders from this vault that the reply never mentions (a notice, the AI may have left them out on purpose). `unknown`: placeholders in the reply that this vault never issued, such as `[AADHAAR_9]`; they are left as they are. `new_values`: personal-data-looking values in the reply that are not placeholders (a phone number the AI made up, an ID copied from elsewhere), each as `{label, start, end}` with offsets in the reply as sent, never the value. Values the rules decided to keep (an order id next to "order") are not listed. The page shows these as plain notes under the restored text.
 - `POST /api/restore` with an unknown or expired `vault_id` returns HTTP 404 and `{error:{code:"vault_not_found", message}}`.
 
 ### `/api/compare` and `/api/metrics` (real data, 12 Dec)

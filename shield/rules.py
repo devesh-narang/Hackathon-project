@@ -50,6 +50,10 @@ _PRIORITY = {
 }  # fmt: skip
 
 
+# Every label the rules can produce (PHONE+ is an internal priority tier, not a label).
+LABELS = frozenset(_PRIORITY) - {"PHONE+"} | {"NAME", "ADDRESS"}
+
+
 @dataclass(frozen=True)
 class Span:
     """A detected value. ``start``/``end`` index the original text (Python characters)."""

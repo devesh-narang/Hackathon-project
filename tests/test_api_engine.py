@@ -32,7 +32,12 @@ def test_redact_then_restore_round_trip():
         "/api/restore", json={"text": redacted["masked_text"], "vault_id": redacted["vault_id"]}
     )
     assert r.status_code == 200
-    assert r.json() == {"restored_text": text, "replaced": 3}
+    body = r.json()
+    assert body["restored_text"] == text and body["replaced"] == 3
+    # A clean round trip: every placeholder came back, nothing invented, nothing new.
+    check = body["reply_check"]
+    assert check["placeholders_total"] == check["placeholders_used"] == 3
+    assert check["unused"] == [] and check["unknown"] == [] and check["new_values"] == []
 
 
 def test_finetuned_mode_reports_the_fallback():

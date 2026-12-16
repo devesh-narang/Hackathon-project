@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Built by scripts/prepare-engine.mjs (the in-browser engine); not committed
+public/pyodide
+public/engine

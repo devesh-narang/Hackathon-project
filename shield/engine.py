@@ -13,7 +13,7 @@ from . import model, policy, rules
 from .rules import Span
 from .vault import STORE, VaultNotFound, VaultStore
 
-__all__ = ["RedactResult", "RestoreResult", "VaultNotFound", "redact", "restore"]
+__all__ = ["RedactResult", "ReplyCheck", "RestoreResult", "VaultNotFound", "redact", "restore"]
 
 MODES = ("regex", "finetuned")
 
@@ -38,12 +38,45 @@ class RedactResult:
 
 
 @dataclass(frozen=True)
+class ReplyCheck:
+    """What the AI's reply did with the placeholders it was given. Never contains a value.
+
+    * ``unused``: placeholders from the vault that the reply never mentions (it may have left
+      them out on purpose, so this is a notice, not an error).
+    * ``unknown``: placeholders in the reply that this vault never issued (``[AADHAAR_9]``).
+      They stay as they are: there is nothing to put back.
+    * ``new_values``: personal-data-looking values in the reply that are not placeholders,
+      such as a phone number the AI made up or an ID it copied from elsewhere. Only the label and
+      the position in the reply (as sent) are given, never the value itself.
+    """
+
+    placeholders_total: int
+    placeholders_used: int
+    unused: tuple[str, ...]
+    unknown: tuple[str, ...]
+    new_values: tuple[dict, ...]
+
+    def to_dict(self) -> dict:
+        return {
+            "placeholders_total": self.placeholders_total,
+            "placeholders_used": self.placeholders_used,
+            "unused": list(self.unused),
+            "unknown": list(self.unknown),
+            "new_values": [dict(v) for v in self.new_values],
+        }
+
+
+@dataclass(frozen=True)
 class RestoreResult:
     restored_text: str
     replaced: int
+    reply_check: ReplyCheck | None = None
 
     def to_dict(self) -> dict:
-        return {"restored_text": self.restored_text, "replaced": self.replaced}
+        out = {"restored_text": self.restored_text, "replaced": self.replaced}
+        if self.reply_check is not None:
+            out["reply_check"] = self.reply_check.to_dict()
+        return out
 
 
 # Free-text labels the model decides. The rules find only a date of birth written next to a
@@ -147,4 +180,27 @@ def restore(text: str, vault_id: str, *, store: VaultStore | None = None) -> Res
     """
     vault = (STORE if store is None else store).get(vault_id)
     restored, replaced = vault.restore(text)
-    return RestoreResult(restored, replaced)
+    return RestoreResult(restored, replaced, _check_reply(vault, text))
+
+
+def _check_reply(vault, reply: str) -> ReplyCheck:
+    """Compare the reply with the vault: unused and made-up placeholders, and new personal data.
+
+    The rules look at the reply as it was sent (placeholders still in place), so any value they
+    find was written by the AI or copied from somewhere else, not put back by us. Values the
+    rules decided to leave alone (an order id next to "order") are not reported.
+    """
+    used, unknown = vault.placeholder_use(reply, frozenset(rules.LABELS))
+    issued = vault.placeholders()
+    new_values = tuple(
+        {"label": s.label, "start": s.start, "end": s.end}
+        for s in rules.find_spans(reply)
+        if s.action == "masked"
+    )
+    return ReplyCheck(
+        placeholders_total=len(issued),
+        placeholders_used=len(used),
+        unused=tuple(p for p in issued if p not in used),
+        unknown=tuple(unknown),
+        new_values=new_values,
+    )

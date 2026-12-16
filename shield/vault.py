@@ -85,6 +85,28 @@ class Vault:
 
         return _LOOSE_PLACEHOLDER.sub(swap, text), count
 
+    def placeholders(self) -> list[str]:
+        """Every placeholder this vault issued, such as ``[AADHAAR_1]``. Names only."""
+        return list(self._value_by_placeholder)
+
+    def placeholder_use(self, text: str, labels: frozenset[str]) -> tuple[set[str], list[str]]:
+        """Which placeholders ``text`` uses: (the ones this vault issued, the ones it did not).
+
+        A placeholder that is not in this vault counts only if its label is a real label
+        (``labels``): ``[AADHAAR_9]`` is a made-up locker number, while ``option_2`` is just text.
+        Placeholder names only; no value is returned or looked at.
+        """
+        used: set[str] = set()
+        unknown: list[str] = []
+        for m in _LOOSE_PLACEHOLDER.finditer(text):
+            label, number = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+            name = f"[{label.upper()}_{int(number)}]"
+            if name in self._value_by_placeholder:
+                used.add(name)
+            elif label.upper() in labels and name not in unknown:
+                unknown.append(name)
+        return used, unknown
+
     def __len__(self) -> int:
         return len(self._value_by_placeholder)
 
