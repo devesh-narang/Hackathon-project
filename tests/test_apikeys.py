@@ -382,3 +382,39 @@ def test_a_key_with_only_letters_is_the_known_blind_spot():
     # it cannot be told from an identifier, so it stays visible unless it has a known prefix.
     assert hidden("api_key = " + rnd(32, string.ascii_letters, seed=9)) == []
     assert hidden("key " + "gh" + "p_" + rnd(36, string.ascii_letters, seed=9)) != []
+
+
+# --- found in the final review: very long values and blocks are hidden whole ---
+
+
+def test_a_long_value_next_to_a_secret_name_is_hidden_whole():
+    for size in (600, 4000, 9000):  # 9000 is past the 8,192-character matching window
+        value = rnd(size, ALNUM + "+/", seed=size)
+        text = f'secret_key = "{value}" and more text'
+        assert hidden(text) == [value], size
+        bare = f"SECRET_TOKEN={value}\nnext line"
+        assert hidden(bare) == [value], size
+
+
+def test_a_long_private_key_block_is_hidden_whole():
+    body = "\n".join(rnd(64, ALNUM + "+/", seed=i) for i in range(190))  # about 12 KB
+    block = (
+        "-----BEGIN "
+        + "PGP PRIVATE KEY BLOCK-----\n"
+        + body
+        + "\n-----END "
+        + "PGP PRIVATE KEY BLOCK-----"
+    )
+    assert hidden(f"before\n{block}\nafter") == [block]
+    cut = block.split("-----END")[0]  # a paste cut off before the END line
+    assert hidden(cut) == [cut]
+
+
+def test_many_assignment_names_in_a_huge_file_stay_fast():
+    import time
+
+    line = "x.token=" + "q" * 300 + "\n"  # looks like an assignment, no real key
+    text = line * 3000  # about 1 MB
+    start = time.perf_counter()
+    apikeys.find_api_keys(text)
+    assert time.perf_counter() - start < 5.0

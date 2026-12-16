@@ -77,7 +77,7 @@ _PROVIDER_PATTERNS = [
 _JWT = re.compile(rf"{_B}eyJ[A-Za-z0-9_\-]{{6,}}\.[A-Za-z0-9_\-]{{6,}}\.[A-Za-z0-9_\-]*")
 _PEM = re.compile(
     r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----"
-    r"[\s\S]{0,8000}?"
+    r"[\s\S]{0,40000}?"
     r"(?:-----END (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----|\Z)"
 )
 _BASIC = re.compile(r"(?i)\bauthorization\s*[:=]\s*['\"]?basic\s+([A-Za-z0-9+/]{8,}={0,2})")
@@ -90,12 +90,19 @@ _SECRET_NAME = (
     r"|client[_\-]?secret|access[_\-]?key|access[_\-]?token|auth[_\-]?token|refresh[_\-]?token"
     r"|private[_\-]?key|signing[_\-]?key|secret|token)"
 )
+# The longest value matched in one go (bounds the work on huge minified files). A value that hits
+# this limit is extended to the end of its run, so a very long key is never hidden in part.
+_MAX_VALUE = 8192
+_RUN_TAIL = re.compile(r"[^\s'\"`]*")
+# quoted: anything but spaces and quotes (symbols are common in keys); bare: the usual alphabet
+_VALUE = (
+    r"(?:(['\"`])([^\s'\"`]{16," + str(_MAX_VALUE) + r"})\2"
+    r"|['\"`]?([A-Za-z0-9_\-+/=.~]{16," + str(_MAX_VALUE) + r"}))"
+)
 _ASSIGNMENT = re.compile(
     r"(?<![A-Za-z0-9])([A-Za-z0-9_\-]{0,40}?" + _SECRET_NAME + r"[A-Za-z0-9_\-]{0,20})"
     r"(?=['\"`]?\s*(?::=|=>|:|=))"
-    r"['\"`]?\s*(?::=|=>|:|=)\s*"
-    # quoted: anything but spaces and quotes (symbols are common in keys); bare: the usual alphabet
-    r"(?:(['\"`])([^\s'\"`]{16,200})\2|['\"`]?([A-Za-z0-9_\-+/=.~]{16,200}))",
+    r"['\"`]?\s*(?::=|=>|:|=)\s*" + _VALUE,
     re.IGNORECASE,
 )
 # A name that ends like this holds a file, a url or a setting about the secret, not the secret.
@@ -242,5 +249,8 @@ def find_api_keys(text: str) -> list[tuple[int, int, float]]:
             or not _random_enough(value)
         ):
             continue
-        add(start, start + len(value), CONF_CONTEXT)
+        end = start + len(value)
+        if len(value) >= _MAX_VALUE:
+            end = _RUN_TAIL.match(text, end).end()  # the rest of a very long value
+        add(start, end, CONF_CONTEXT)
     return sorted((s, e, c) for (s, e), c in found.items())

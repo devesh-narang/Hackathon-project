@@ -7,7 +7,7 @@ GET  /api/samples     → [{id, title, text, tags:["hinglish","decoy",...]}]
 POST /api/redact      body {text:str (≤4000 chars), mode:"regex"|"finetuned", preset:"ai_prompt"|"support_screen"|"log_file"}
                       → {masked_text, spans:[{start,end,label,source:"rule"|"model",confidence,action:"masked"|"kept"|"ask"}],
                          vault_id, latency_ms, fallback_used:bool}
-POST /api/restore     body {text, vault_id} → {restored_text, replaced:int, reply_check:{placeholders_total:int, placeholders_used:int, unused:[str], unknown:[str], new_values:[{label,start,end}]}}
+POST /api/restore     body {text (≤50,000 chars), vault_id} → {restored_text, replaced:int, reply_check:{placeholders_total:int, placeholders_used:int, unused:[str], unknown:[str], new_values:[{label,start,end}]}}
 POST /api/compare     body {text} or {sample_id} → {sample_id:str|null, results:{regex|presidio|indic_pii|privacy_filter|base_qwen|finetuned:
                          {masked_text, spans, latency_ms} | null}}   (precomputed for the samples, live only for regex + finetuned;
                          null = that system was not run for this input)

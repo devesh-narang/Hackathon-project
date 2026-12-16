@@ -101,7 +101,7 @@ and runs offline (rules and checksums only; no model, nothing leaves your machin
 ```
 pip install git+https://github.com/devesh-narang/obscura-india
 obscura-india scan src/ logs/          # exit 1 if a real-looking Aadhaar, PAN, card, GSTIN,
-                                       # account number or CVV is found; prints file:line only
+                                       # account number, CVV or API key is found; prints file:line only
 obscura-india mask ticket.txt          # a copy with personal data hidden ([AADHAAR:19d8])
 obscura-india mask --preset ai_prompt ticket.txt   # [AADHAAR_1] style placeholders
 ```

@@ -138,7 +138,11 @@ class RestoreRequest(BaseModel):
         }
     }
 
-    text: str = Field(description="Text that contains placeholders such as `[AADHAAR_1]`.")
+    text: str = Field(
+        max_length=50_000,
+        description="Text that contains placeholders such as `[AADHAAR_1]`. At most 50,000 "
+        "characters (the reply is also checked for new personal data).",
+    )
     vault_id: str = Field(description="The `vault_id` returned by `/api/redact` (kept 30 minutes).")
 
 
