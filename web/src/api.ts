@@ -64,6 +64,17 @@ export interface ApiResult<T> {
   isMock: boolean
 }
 
+/** The server or a proxy in front of it answered 5xx, so the same call may work a moment later. */
+export class ApiUnavailableError extends Error {
+  status: number
+
+  constructor(status: number) {
+    super(`Server unavailable (${status})`)
+    this.name = 'ApiUnavailableError'
+    this.status = status
+  }
+}
+
 export class ApiRequestError extends Error {
   code: string
   status: number
@@ -113,7 +124,7 @@ async function fetchJsonWithTimeout<T>(
     if (!response.ok) {
       // Treat 502/503/504 as unreachable/sleeping gateway so callers can handle or fall back.
       if (response.status >= 500) {
-        throw new Error(`Server unavailable (${response.status})`)
+        throw new ApiUnavailableError(response.status)
       }
 
       let message = `Request failed (${response.status})`

@@ -1,16 +1,28 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 
-import { ApiRequestError, getHealth, redactFileChunk, type RedactMode, type Span } from '@/api'
+import {
+  ApiRequestError,
+  ApiUnavailableError,
+  getHealth,
+  redactFileChunk,
+  type RedactMode,
+  type RedactResponse,
+  type Span,
+} from '@/api'
 
 const FILE_LIMITS = {
   regex: { bytes: 200 * 1024, chunkChars: 3999 },
-  finetuned: { bytes: 10 * 1024, chunkChars: 599 },
+  finetuned: { bytes: 10 * 1024, chunkChars: 399 },
 } as const
 const MODEL_POLL_MS = 4000
 const MODEL_WAIT_MS = 3 * 60 * 1000
 const REQUEST_GAP_MS = 2500
 const MAX_FALLBACK_RETRIES = 2
+// A restarting or overloaded gateway answers 502/503/504, so the same chunk is asked again.
+const RETRYABLE_STATUSES = new Set([502, 503, 504])
+const MAX_UNAVAILABLE_RETRIES = 3
+const UNAVAILABLE_RETRY_MS = 5000
 
 function splitLongLine(line: string, maxChunkChars: number): string[] {
   let content = line
@@ -123,6 +135,26 @@ async function waitForModelReady(signal: AbortSignal): Promise<void> {
   throw new Error('The AI model did not become ready within 3 minutes.')
 }
 
+/** One chunk, retrying the 502/503/504 answers of a gateway that is not up yet. */
+async function redactChunkWithRetry(
+  chunk: string,
+  mode: RedactMode,
+  signal: AbortSignal,
+  onRequestStart: () => void,
+): Promise<RedactResponse> {
+  for (let retry = 0; ; retry += 1) {
+    try {
+      onRequestStart()
+      return await redactFileChunk(chunk, mode, signal)
+    } catch (err) {
+      const retryable = err instanceof ApiUnavailableError && RETRYABLE_STATUSES.has(err.status)
+      if (!retryable || retry >= MAX_UNAVAILABLE_RETRIES) throw err
+      // wait() rejects with AbortError the moment Cancel is pressed.
+      await wait(UNAVAILABLE_RETRY_MS, signal)
+    }
+  }
+}
+
 function countSpansByAction(spans: Span[], kept: boolean): Array<[string, number]> {
   const counts = new Map<string, number>()
   for (const span of spans) {
@@ -213,8 +245,14 @@ export function FileMasker() {
           if (controller.signal.aborted) {
             throw new DOMException('Masking cancelled.', 'AbortError')
           }
-          lastRequestStarted = performance.now()
-          const response = await redactFileChunk(chunk, activeMode, controller.signal)
+          const response = await redactChunkWithRetry(
+            chunk,
+            activeMode,
+            controller.signal,
+            () => {
+              lastRequestStarted = performance.now()
+            },
+          )
           if (activeMode === 'finetuned' && response.fallback_used) {
             if (attempt === MAX_FALLBACK_RETRIES) {
               throw new Error('The AI model kept returning rules-only results. No file was downloaded.')

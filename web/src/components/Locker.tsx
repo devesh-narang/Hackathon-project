@@ -51,6 +51,11 @@ function countSpansByLabel(spans: Span[], isKept: boolean): Array<[string, numbe
   return Array.from(counts.entries()).sort(([a], [b]) => a.localeCompare(b))
 }
 
+/** True when the text is one of the built-in samples, which the browser can mask on its own. */
+function isSampleText(value: string): boolean {
+  return SAMPLES.some((sample) => sample.text === value)
+}
+
 /** The text that leaves, with every covered value drawn as a teal locker plate. */
 function Plates({ text }: { text: string }) {
   // split() with one capture group puts every covered value at an odd index: 1, 3, 5...
@@ -171,6 +176,8 @@ export function Locker() {
   const lastActive = useRef(0)
   const copyTimer = useRef<number | null>(null)
   const runs = useRef(0)
+  // The text on screen now, so a slow answer for an older text can be dropped.
+  const textRef = useRef(text)
 
   useEffect(
     () => () => {
@@ -211,7 +218,7 @@ export function Locker() {
     async function poll() {
       try {
         const health = await getHealth()
-        if (!active) return
+        if (!active || textRef.current !== request.text) return
         const status = health.model_status ?? 'off'
         setModelStatus(status)
         if (status === 'off') {
@@ -221,15 +228,35 @@ export function Locker() {
         }
         if (status === 'ready') {
           const response = await redactText(request)
-          if (!active) return
+          if (!active || textRef.current !== request.text) return
+          if (response.isMock && !isSampleText(request.text)) {
+            // Do not display a browser-generated mock for custom text.
+            setPendingRerun(null)
+            setWaitFailed(false)
+            setResult(null)
+            setError('The server cannot be reached right now, so this text was not covered. Try again in a minute.')
+            return
+          }
           runs.current += 1
           setResult({ data: response.data, isMock: response.isMock, run: runs.current })
           setPendingRerun(null)
           if (response.data.fallback_used) setWaitFailed(true)
           return
         }
-      } catch {
-        // Keep waiting; the rules-only copy stays on screen meanwhile.
+      } catch (err) {
+        if (!active || textRef.current !== request.text) return
+        if (!isSampleText(request.text)) {
+          setPendingRerun(null)
+          setWaitFailed(false)
+          setResult(null)
+          setError(
+            err instanceof ApiRequestError
+              ? err.message
+              : 'The server cannot be reached right now, so this text was not covered. Try again in a minute.',
+          )
+          return
+        }
+        // Keep waiting for built-in samples, which may use the browser-only mock.
       }
       if (Date.now() - started > MODEL_WAIT_MAX_MS) {
         setPendingRerun(null)
@@ -276,6 +303,7 @@ export function Locker() {
 
   // A new text (typed, picked or cleared) drops the old copy, so the two sides never disagree.
   function changeText(next: string) {
+    textRef.current = next
     setText(next)
     setResult(null)
     setPendingRerun(null)
@@ -310,15 +338,26 @@ export function Locker() {
       // model makes the copy below come back at once with the rules' part, not after 8 s.
       try {
         const health = await getHealth()
+        if (textRef.current !== request.text) return
         setModelStatus(health.model_status ?? null)
       } catch {
         // The copy below still works with the rules alone.
       }
+      // A new text while this ran makes the answer stale: drop it.
+      if (textRef.current !== request.text) return
       const response = await redactText(request)
+      if (textRef.current !== request.text) return
+      if (response.isMock && !isSampleText(request.text)) {
+        // Only the built-in samples can be covered in the browser; say so instead of showing one.
+        setResult(null)
+        setError('The server cannot be reached right now, so this text was not covered. Try again in a minute.')
+        return
+      }
       runs.current += 1
       setResult({ data: response.data, isMock: response.isMock, run: runs.current })
       if (response.data.fallback_used && !response.isMock) setPendingRerun(request)
     } catch (err) {
+      if (textRef.current !== request.text) return
       setError(
         err instanceof ApiRequestError ? err.message : 'Could not cover the text right now. Please try again.',
       )
