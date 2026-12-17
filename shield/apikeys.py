@@ -5,8 +5,8 @@ patterns instead of a model. Three layers, from most to least certain:
 
 1. Provider formats: a distinctive prefix with a fixed alphabet and length (AWS, GitHub, GitLab,
    Slack, Google, OpenAI, Anthropic, Stripe secret keys, Razorpay, SendGrid, Hugging Face, npm,
-   PyPI, Twilio, Telegram, Azure storage). A match is enough; only obvious placeholders (one
-   character repeated, almost no variety) are dropped.
+   PyPI, Twilio, Telegram, Discord, Mailchimp, Square, Azure storage). A match is enough; only
+   obvious placeholders (one character repeated, almost no variety) are dropped.
 2. Structures that can be checked: a JWT must decode to a JSON header, a private-key block must
    start with its BEGIN line, a Basic credential must decode to ``user:password``.
 3. A value next to a secret-ish name (``api_key = "..."``, ``X-API-Key: ...``,
@@ -69,18 +69,27 @@ _PROVIDER_PATTERNS = [
         rf"{_B}pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\-]{{50,}}",
         rf"{_B}SK[0-9a-f]{{32}}{_END}",
         rf"{_B}[0-9]{{8,10}}:[A-Za-z0-9_\-]{{35}}(?![A-Za-z0-9_\-])",
+        # Discord bot token (three dot-separated parts: user id, timestamp, hmac), Mailchimp API
+        # key (32 hex characters, then the data centre such as "-us21") and Square access token
+        # or OAuth secret.
+        rf"{_B}[MNO][A-Za-z0-9_\-]{{23,25}}\.[A-Za-z0-9_\-]{{6}}\.[A-Za-z0-9_\-]{{27,}}",
+        rf"{_B}[0-9a-f]{{32}}-us[0-9]{{1,2}}{_END}",
+        rf"{_B}sq0(?:atp-[A-Za-z0-9_\-]{{22}}|csp-[A-Za-z0-9_\-]{{43}})(?![A-Za-z0-9_\-])",
         # Azure storage account key: only the 88-character value after "AccountKey=".
         r"(?i)(?<=AccountKey=)[A-Za-z0-9+/]{86}==",
     )
 ]
 
 # One cheap pass that says whether ANY provider pattern could match: every pattern above starts
-# with one of these literals. Most text has none, so the 24 patterns are then skipped (about a
+# with one of these literals. Most text has none, so the provider patterns are then skipped (about a
 # quarter of the time of a 4,000-character scan). Keep this in step with the list above; the tests
 # check that every provider format passes it.
 _PROVIDER_HINT = re.compile(
     r"AKIA|ASIA|ABIA|ACCA|gh[pousr]_|github_pat_|glpat-|xox|xapp-|hooks\.slack\.com|AIza|sk-|"
-    r"sk_|rk_|whsec_|rzp_|SG\.|hf_|npm_|pypi-AgEI|SK[0-9a-f]{32}|[0-9]{8,10}:|(?i:accountkey=)"
+    r"sk_|rk_|whsec_|rzp_|SG\.|hf_|npm_|pypi-AgEI|SK[0-9a-f]{32}|[0-9]{8,10}:|(?i:accountkey=)|"
+    # Discord's token has no fixed prefix, so its hint is the shape of the last two parts; Mailchimp
+    # ends in the data centre; Square starts with "sq0".
+    r"\.[A-Za-z0-9_\-]{6}\.[A-Za-z0-9_\-]{27}|-us[0-9]|sq0"
 )
 
 _JWT = re.compile(rf"{_B}eyJ[A-Za-z0-9_\-]{{6,}}\.[A-Za-z0-9_\-]{{6,}}\.[A-Za-z0-9_\-]*")

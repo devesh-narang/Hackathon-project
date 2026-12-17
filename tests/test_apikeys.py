@@ -83,6 +83,12 @@ TOKENS = {
     "npm": lambda: "npm_" + rnd(36),
     "twilio_api_key": lambda: "SK" + rnd(32, HEX),
     "telegram_bot": lambda: rnd(9, string.digits) + ":" + rnd(35, URLSAFE),
+    "discord_bot": lambda: (
+        "M" + rnd(23, URLSAFE) + "." + rnd(6, URLSAFE, 2) + "." + rnd(27, URLSAFE, 3)
+    ),
+    "mailchimp": lambda: rnd(32, HEX) + "-" + "us21",
+    "square_access": lambda: "sq0" + "atp-" + rnd(22, URLSAFE),
+    "square_secret": lambda: "sq0" + "csp-" + rnd(43, URLSAFE),
     "jwt": jwt,
 }
 
