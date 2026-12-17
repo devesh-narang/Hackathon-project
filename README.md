@@ -134,7 +134,7 @@ text ──► fine-tuned model ───┘     (rules win on structured IDs; t
    offline (`desktop/`, see its README).
 3. **OpenAI-compatible gateway**: point any OpenAI client at `/v1/chat/completions`; prompts are
    masked before they leave, and the reply is restored on the way back. The gateway currently
-   masks with the rules only (IDs, phones, emails, UPI, accounts), not names and addresses.
+   masks with the rules only (IDs, phones, emails, UPI, accounts, API keys), not names and addresses.
 
 ### In a terminal or a pre-commit hook
 
@@ -291,7 +291,7 @@ The contract is in [`shared/contract.md`](shared/contract.md). In short:
 | Endpoint | Does |
 |---|---|
 | `POST /api/redact` | `{text, mode: "regex"\|"finetuned", preset}` → masked text, spans, `vault_id` |
-| `POST /api/restore` | `{text, vault_id}` → text with the real values back |
+| `POST /api/restore` | `{text, vault_id}` → text with the real values back, plus a `reply_check` (placeholders the reply skipped or made up, new personal data it wrote) |
 | `POST /api/compare` | the same text through every system in the results table |
 | `GET /api/metrics` | `data/results.json`, the numbers above |
 | `GET /api/health` | status; also wakes the model endpoint, which sleeps when idle |
