@@ -86,7 +86,7 @@ Three layers, from most to least certain:
 
 1. **Provider formats** with a distinctive prefix, alphabet and length: AWS access key IDs, GitHub,
    GitLab, Slack, Google, OpenAI, Anthropic, Stripe secret and restricted keys, Razorpay, SendGrid,
-   Hugging Face, npm, PyPI, Twilio, Telegram bot tokens and Azure storage keys.
+   Hugging Face, npm, PyPI, Twilio, Telegram, Discord, Mailchimp, Square and Azure storage keys.
 2. **Structures that can be checked:** a JWT must decode to a JSON header, a private-key block
    (`BEGIN ... PRIVATE KEY`) is hidden whole, a Basic credential must decode to `user:password`.
 3. **A value next to a secret-looking name** (`api_key = "..."`, `X-API-Key: ...`,
