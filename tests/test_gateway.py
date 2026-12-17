@@ -124,6 +124,21 @@ def test_upstream_receives_only_masked_text(upstream):
     assert payload["model"] == "gpt-x"
 
 
+def test_an_api_key_never_reaches_the_upstream_and_comes_back_in_the_reply(upstream):
+    # Built at run time from split literals so no realistic key sits in the source.
+    import random
+    import string
+
+    rng = random.Random(3)
+    key = "gh" + "p_" + "".join(rng.choice(string.ascii_letters + string.digits) for _ in range(36))
+    sent = upstream(lambda payload: payload["messages"][0]["content"])  # the upstream echoes
+    r = chat(f"Deploy failed with token {key}, please check")
+    assert r.status_code == 200
+    assert key not in json.dumps(sent)  # the upstream saw only a placeholder
+    assert "[API_KEY_1]" in sent[0]["messages"][0]["content"]
+    assert key in r.json()["choices"][0]["message"]["content"]  # restored for the caller
+
+
 def test_upstream_reply_is_restored(upstream):
     upstream("Done: verified [AADHAAR_1] and refunded to [UPI_1]. [NAME_7] untouched.")
     r = chat()
